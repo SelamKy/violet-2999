@@ -9146,7 +9146,7 @@ diffuseColor.a = 1.0;
 diffuseColor.a *= material.transmissionAlpha;
 #endif
 
-gl_FragColor = vec4( outgoingLight, diffuseColor.a );
+gl_FragColor = vec4( min( max( outgoingLight, vec3( 0.0 ) ), vec3( 40.0 ) ), diffuseColor.a );
 `;
 var Cp = `
 vec3 packNormalToRGB( const in vec3 normal ) {

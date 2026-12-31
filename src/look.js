@@ -1,6 +1,6 @@
 import { C } from './three.js'
 
-export const SIGN = { blue: '#0b4bd8', white: '#f6f8fa', yellow: '#ffc21a', green: '#22c878', red: '#ec3b30', grey: '#9aa3ae', ink: '#14171c' }
+export const SIGN = { ember: '#ff5426', white: '#f5f2ee', yellow: '#ffb13d', green: '#2fe08a', red: '#ff3348', ink: '#090a0d' }
 export const cut = { uCar: { value: new C(0, -999, 0) } }
 
 export function seeThru(m) {
@@ -23,23 +23,33 @@ const make = (w, h) => {
   return [c, c.getContext('2d')]
 }
 
-export function signCanvas(s) {
+export function signCanvas(s, line = SIGN.green, bg = 'rgba(6,12,10,.8)') {
   const [c, x] = make(s, s), k = s / 256
   x.scale(k, k)
-  x.fillStyle = SIGN.blue
-  x.beginPath()
-  x.roundRect(4, 4, 248, 248, 40)
-  x.fill()
-  x.strokeStyle = SIGN.white
-  x.lineWidth = 9
-  x.beginPath()
-  x.roundRect(17, 17, 222, 222, 29)
+  const path = m => {
+    x.beginPath()
+    x.moveTo(m + 44, m)
+    x.lineTo(256 - m, m)
+    x.lineTo(256 - m - 44, 256 - m)
+    x.lineTo(m, 256 - m)
+    x.closePath()
+  }
+  x.lineJoin = 'round'
+  if (bg) {
+    path(12)
+    x.fillStyle = bg
+    x.fill()
+  }
+  x.strokeStyle = line
+  x.lineWidth = 12
+  path(14)
   x.stroke()
   x.fillStyle = SIGN.white
-  x.font = '700 200px Saira, sans-serif'
+  x.font = 'italic 700 158px Saira, sans-serif'
+  x.fontStretch = 'expanded'
   x.textAlign = 'center'
   x.textBaseline = 'alphabetic'
-  x.fillText('P', 131, 199)
+  x.fillText('P', 130, 183)
   return c
 }
 
@@ -48,6 +58,7 @@ export function tableCanvas() {
   x.translate(1024, 1024)
   x.strokeStyle = x.fillStyle = '#d9dde1'
   x.lineWidth = 0.05 * k
+  x.strokeStyle = SIGN.ember
   x.beginPath()
   x.arc(0, 0, 3.6 * k, 0, 7)
   x.stroke()
@@ -76,19 +87,19 @@ export function tableCanvas() {
 }
 
 export function plateDraw(x, t) {
-  x.fillStyle = '#f4f5f6'
+  x.fillStyle = '#07080a'
   x.fillRect(0, 0, 512, 116)
-  x.fillStyle = SIGN.blue
+  x.fillStyle = SIGN.ember
   x.fillRect(0, 0, 54, 116)
-  x.fillStyle = '#fff'
+  x.fillStyle = '#160500'
   x.textAlign = 'center'
   x.textBaseline = 'middle'
-  x.font = '700 30px Saira, sans-serif'
-  x.fillText('99', 27, 88)
-  x.fillStyle = '#15181d'
-  x.font = '700 92px Saira, sans-serif'
+  x.font = '700 34px Saira, sans-serif'
+  x.fillText('99', 27, 62)
+  x.fillStyle = '#ffffff'
+  x.font = '600 88px Saira, sans-serif'
   x.fillText(t.toUpperCase().slice(0, 9), 283, 64, 430)
-  x.strokeStyle = '#15181d'
-  x.lineWidth = 6
-  x.strokeRect(3, 3, 506, 110)
+  x.strokeStyle = '#7d8088'
+  x.lineWidth = 4
+  x.strokeRect(2, 2, 508, 112)
 }

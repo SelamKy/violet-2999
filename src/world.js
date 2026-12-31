@@ -11,6 +11,13 @@ const ring = (x, z, r, n) => range(n, i => [x + Math.sin(i / n * Math.PI * 2) * 
 const lot = (x, z, s) => [row(x - 16.5, z - 2.8, 'x', 12, 0, s), row(x - 16.5, z + 2.8, 'x', 12, 180, s + 1), row(x - 16.5, z - 18, 'x', 12, 180, s + 2), row(x - 16.5, z + 18, 'x', 12, 0, s + 3)]
 const quad = (x, z, h) => [[-13, -13], [13, -13], [-13, 13], [13, 13]].map(([a, b], i) => [x + a, z + b, 17, 17, h[i]])
 const roads = [-96, -32, 32, 96], half = 132
+const cabs = (h, c, d, n) => range(n, i => ({ t: 'cab', h, c, d, off: (i + 0.3 * h % 1) / n, kind: (i * 5 + Math.round(h)) % 6, v: 8.5 }))
+const plant = (x, z) => {
+  const out = [], tower = x === 64 && z === 0, plaza = !x && !z, yard = x === -64 && !z, slalom = x === -64 && z === 64
+  for (const s of tower ? [-7, 7] : slalom ? [-17, 17] : [-17, -8.5, 8.5, 17]) out.push([x + s, z - 23.1], [x + s, z + 23.1])
+  if (!plaza) for (const s of tower ? [-7, 7] : yard ? [-19, -5, 5, 19] : [-17, -8.5, 8.5, 17]) out.push([x - 23.1, z + s], [x + 23.1, z + s])
+  return out
+}
 
 export const WD = {
   tr: 'Açık dünya', en: 'Open world', size: [half * 2, half * 2], start: [0, -13, 0],
@@ -33,16 +40,17 @@ export const WD = {
     { t: 'gate', x: -64, z: -12, w: 6.4, p: 6, open: 0.55 },
     { t: 'laser', x: -64, z: 0, w: 23.4, p: 3.4, on: 0.5 },
     { t: 'spin', x: -64, z: 12.5, l: 15, v: 0.7 },
-    { t: 'bot', a: [-100, -86], b: [-100, 86], v: 8 }, { t: 'bot', a: [100, 86], b: [100, -86], v: 8 },
-    { t: 'bot', a: [-86, 36], b: [86, 36], v: 7 }, { t: 'bot', a: [86, -36], b: [-86, -36], v: 7 },
-    { t: 'bot', a: [36, -118], b: [36, 118], v: 7 }, { t: 'bot', a: [-36, 118], b: [-36, -118], v: 7 }
+    ...cabs(28.5, 5, 1, 3), ...cabs(35.5, 9, -1, 4), ...cabs(92.5, 5, 1, 6), ...cabs(99.5, 9, -1, 6)
   ],
   lines: [
-    ...roads.flatMap(p => range(33, i => -128 + i * 8).filter(q => roads.every(r => Math.abs(q - r) > 9)).flatMap(q => [[p, q, 0.16, 3.4], [q, p, 3.4, 0.16]])),
     ...ring(0, 0, 9, 40).map(([x, z], i) => [x, z, 1.1, 0.14, i / 40 * Math.PI * 2]),
     ...ring(64, -64, 17, 60).map(([x, z], i) => [x, z, 1.5, 0.14, i / 60 * Math.PI * 2])
   ],
-  lamps: [-64, 0, 64].flatMap(x => [-64, 0, 64].flatMap(z => [[x - 25.5, z - 25.5, -Math.PI * 3 / 4], [x + 25.5, z + 25.5, Math.PI / 4]])),
+  lamps: [-64, 0, 64].flatMap(x => [-64, 0, 64].flatMap(z => [[x - 24.3, z - 24.3, -Math.PI * 3 / 4], [x + 24.3, z + 24.3, Math.PI / 4], [x + 24.3, z - 24.3, Math.PI * 3 / 4], [x - 24.3, z + 24.3, -Math.PI / 4]])),
+  trees: [
+    ...[-64, 0, 64].flatMap(x => [-64, 0, 64].flatMap(z => plant(x, z))),
+    ...[-78, -50, -14, 14, 50, 78].flatMap(s => [[s, 105], [s, -105], [105, s], [-105, s]])
+  ],
   chips: [
     ...roads.flatMap(x => roads.map(z => [x, z])), [-64, -64], [0, 64], [-64, -18], [-64, 6], [-64, 20],
     [64, -52], [64, -76], [52, -64], [76, -64], [-70, 60], [-58, 68], [-70, 80], [0, -72], [0, -56], [64, 56], [64, 72], [46, 0], [82, 0], [0, 110], [110, 0], [-110, 0], [0, -110]
@@ -85,12 +93,12 @@ class Tag {
       x.fillStyle = fg
       x.fillText(t, 320, y + 2, 590)
     }
-    line(this.name, '700 38px Saira, sans-serif', 130, 52, 'rgba(27,31,37,.86)', '#f6f8fa')
+    line(this.name, '700 38px Saira, sans-serif', 130, 52, 'rgba(9,10,13,.84)', '#f5f2ee')
     if (this.text && this.big) {
       x.font = '80px sans-serif'
       x.fillStyle = '#fff'
       x.fillText(this.text, 320, 52)
-    } else if (this.text) line(this.text, '600 36px Saira, sans-serif', 66, 56, '#f6f8fa', '#15181d')
+    } else if (this.text) line(this.text, '600 36px Saira, sans-serif', 66, 56, '#ff5426', '#160500')
     this.tex.needsUpdate = true
   }
   tick(x, y, z, cam) {
