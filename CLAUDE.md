@@ -1,0 +1,92 @@
+# Valet 2099
+
+Futuristic 3D parking game for the browser (WebGL): 20-job career, timed rush mode, garage, and an open world playable solo or online (WebRTC, up to 8 players). Vanilla JS + a bundled Three.js r188 + PeerJS. No framework, backend, tests or linter. Everything ships as one self-contained `index.html`.
+
+## Commands
+
+- `npm run build`: bundles `src/` into `index.html` (under a second). A clean build is the only automated check.
+- `npm run watch`: rebuilds on JS/CSS changes.
+- `node build.mjs --dev`: also exposes the game instance as `window.G` for the console.
+- Netlify builds to `dist/index.html`.
+
+`index.html`, `dist/`, `yedek/` (old versions) and `node_modules/` are gitignored. Edit `src/`, never `index.html`.
+
+## Do not read whole
+
+| File | Why | Instead |
+|---|---|---|
+| `src/three.js` | 724 KB, bundled Three.js | alias table below; never edit except to add an export |
+| `src/style.css` | 239 KB, only the base64 Saira font | nothing to edit here |
+| `index.html`, `yedek/` | build output / old copies | read `src/` |
+| `src/game.js` | 206 KB | grep a symbol from the map below, read that range |
+
+Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep on that file through `cut -c1-200`.
+
+## Files
+
+- `main.js`: entry; imports the CSS and calls `Ov.boot()`.
+- `game.js`: core game. Recovered from a minified build, so names are short and meaningless.
+- `world.js`: open world. `WD` map layout, `World` (rooms, rivals, chat, rewards, its HUD and menu), `Rival`, `Tag`.
+- `city.js`: `Town` (towers, trees, signs, traffic) and `Probe` (live reflections). Used only by layouts with `blds`.
+- `net.js`: PeerJS networking. The host relays; `clean()` validates every incoming message.
+- `save.js`: `fix()` sanitises saves; `pack`/`unpack` handle save codes.
+- `lang.js`: newer TR/EN strings, merged over `t0` in `game.js`.
+- `look.js`: `SIGN` colours and canvas-drawn textures (signs, turntable, plate), see-through shader.
+- `post.js`: post-processing GLSL (AO, final grade, output).
+- `ui.css`: colour variables and most screens. `extra.css`: open-world menu, room/chat, code box.
+
+## game.js symbol map
+
+Grep `<name> = class`, or `<name> = ` for data.
+
+| Classes | | Data and helpers | |
+|---|---|---|---|
+| `hh` | Game; instance `Ov`, often `this.g` elsewhere | `km` | themes: neon, sky, vault, orbit, day, studio |
+| `Zl` | UI: HTML, screens, HUD, minimap | `pr` / `Gm` | 20 career levels / rush map |
+| `El` | renderer, post chain, adaptive resolution | `mr` | cars (stats and body shape) |
+| `Bl` | car physics | `Xn` / `Lo` | paints / neon colours |
+| `Il` | car model | `lv` | quality presets |
+| `Ol` | level geometry | `Fo` | stars needed per district |
+| `kl` | moving obstacles | `r0` / `tidy` | default save / sanitise save |
+| `Hl` | parking target marker | `Ee(key)` / `No()` | translate / current language |
+| `Vl` / `Wl` | particles and skids / guide lines | `at(sel)` | querySelector |
+| `Xl` | camera rig | `Do(id)` | car spec by id |
+| `wl` | floor mirror | `Vm` | layout definition to colliders and bays |
+| `ql` / `Yl` | input / audio | `sh`, `oh`, `zl` | box hit, circle hit, collision response |
+
+## Runtime flow
+
+- `hh.frame` runs `play` (fixed 120 Hz `step`) or `menuTick`, then `world.tick` in the open world, then `draw`.
+- `state`: boot, menu, play, pause, done, fail. Modes: `free` = open world, `rush` = rush, otherwise career level `idx`.
+- `start(index | 'rush' | 'world')` builds a level and `menu(screen)` returns to the menu; both go through the `go()` fade.
+- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
+- The open world with theme `sky` renders as `day`. `vault` is career/rush only.
+- Render layers: 0 appears in the floor mirror, 1 does not.
+
+## Three.js aliases
+
+Import from `./three.js`, not `three`. If a class is missing, find its alias in `src/three.js` and add it to the export on the last line.
+
+`Fe` Mesh, `Ui` InstancedMesh, `At` Group, `nr` Scene, `go` Points, `nt` BufferGeometry, `Ot` BufferAttribute, `un` InstancedBufferAttribute, `ei` Box, `Mt` Plane, `$t` Cylinder, `ss` Sphere, `tn` Torus, `nl` Ring, `lr` Circle, `tl` Lathe, `fn` Extrude, `rl` ShapeGeometry, `ci` Shape, `ct` MeshBasicMaterial, `Ri` MeshStandardMaterial, `os` MeshPhysicalMaterial, `yt` ShaderMaterial, `Vi` CanvasTexture, `Ft` WebGLRenderTarget, `$` Vector2, `C` Vector3, `pt` Vector4, `Pe` Matrix4, `wi` Quaternion, `ve` Color, `Bt` PerspectiveCamera, `bo` DirectionalLight, `yo` HemisphereLight, `So` SpotLight, `Pt` DoubleSide, `cn` RepeatWrapping, `kt` SRGBColorSpace, `Dt` HalfFloatType.
+
+## Where to change things
+
+- Career level: `pr` (five per theme, in order). Fields: `size`, `start [x,z,deg]`, `target [x,z,deg,'any'|'out']`, `par`, `rows`, `walls`, `pillars`, `cones`, `movers`, `chips`. `out` means backing in.
+- Open-world map: `WD` in `world.js`; roads lie at x/z = -96, -32, 32, 96.
+- Car, paint, neon: `mr`, `Xn`, `Lo`. Saves store paint and neon by index and stars by level index, so append, never reorder.
+- Driving feel: `Bl.step` and `stats` in `mr`. Theme light, fog, grip: `km`.
+- Text: add every key to both `TR` and `EN` in `lang.js`, read it with `Ee('key')`. The menu text "20 görev, 4 bölge" and the `/60` star total are hardcoded.
+- Interface: HTML in `Zl` (open-world menu in `World.menu`), styles in `ui.css` or `extra.css`.
+
+## Rules
+
+- The localStorage key `valet2099` must not change; players have progress under it.
+- New save field: default in `r0()`, validation in `fix()` in `save.js`. Loaded saves always pass through `fix()`.
+- Raise `PROTO` in `net.js` when a message format or the open-world map changes; validate new messages in `clean()`.
+- Escape player text (`ch()` or `textContent`) before it reaches HTML.
+- `game.js` and `world.js` import each other: use neither's imports at module top level.
+- Assets are inlined into the HTML: keep images small and load nothing from external URLs.
+- Free GPU resources (`dispose`) for anything created per level.
+- No comments in the code. New modules follow `world.js` style: ES modules, no semicolons, single quotes, two spaces. In `game.js`, match the surrounding code and do not reformat or rename.
+- Look: car cockpit. Ember orange `--em` on near-black, segmented LED bars, slanted plates, wide Saira type. No blue interface, no lime-on-black. Use the variables in `ui.css`; canvas drawings use `SIGN` in `look.js`.
+- Commit messages are in Turkish.
