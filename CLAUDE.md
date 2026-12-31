@@ -29,6 +29,8 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `world.js`: open world. `WD` map layout, `World` (rooms, rivals, chat, rewards, its HUD and menu), `Rival`, `Tag`.
 - `city.js`: `Town` (towers, trees, signs, traffic) and `Probe` (live reflections). Used only by layouts with `blds`.
 - `coin.js`: `Coins`, the collectible credits of a level (instanced token, glow disc, beam, pickup animation).
+- `ring.js`: ring road around the open world. `at(s, d)` / `loc(x, z)` map lap distance and lateral offset, `wall` / `fence` are its analytic barriers, `Track` counts checkpoints, `Ring` is the mesh, `RINGFLOOR` the road shader (its constants repeat the JS geometry).
+- `race.js`: `Race`, sprint and lap races, speed trap, results and its UI; owned by `World` as `world.race`. The host starts a race, each client times itself.
 - `net.js`: PeerJS networking. The host relays; `clean()` validates every incoming message.
 - `save.js`: `fix()` sanitises saves; `pack`/`unpack` handle save codes.
 - `lang.js`: newer TR/EN strings, merged over `t0` in `game.js`.
@@ -73,7 +75,7 @@ Import from `./three.js`, not `three`. If a class is missing, find its alias in 
 ## Where to change things
 
 - Career level: `pr` (five per theme, in order). Fields: `size`, `start [x,z,deg]`, `target [x,z,deg,'any'|'out']`, `par`, `rows`, `walls`, `pillars`, `cones`, `movers`, `chips`. `out` means backing in.
-- Open-world map: `WD` in `world.js`; roads lie at x/z = -96, -32, 32, 96.
+- Open-world map: `WD` in `world.js`; roads lie at x/z = -96, -32, 32, 96. `ring: true` adds the ring road; its size, gates, start, finish and speed trap are the constants at the top of `ring.js`.
 - Car, paint, neon: `mr`, `Xn`, `Lo`. Saves store paint and neon by index and stars by level index, so append, never reorder.
 - Driving feel: `Bl.step` and `stats` in `mr` (`vmax` real top speed in m/s, `low` and `acc` the curve below 50 km/h, `pull` acceleration and braking above it). Theme light, fog, grip: `km`.
 - Text: add every key to both `TR` and `EN` in `lang.js`, read it with `Ee('key')`. The menu text "20 görev, 4 bölge" and the `/60` star total are hardcoded.

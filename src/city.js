@@ -22,7 +22,7 @@ export class Probe {
     this.n = n
     if (!n) return
     this.rt = new rn(n, { type: Dt, generateMipmaps: true, minFilter: pi })
-    this.cam = new nn(0.1, 900, this.rt)
+    this.cam = new nn(0.1, 1600, this.rt)
     this.cam.layers.enable(1)
     this.fresh = true
   }
@@ -424,6 +424,7 @@ export class Town {
     mesh(A, new ct({ color: new ve(7, 0.5, 0.3) }))
     const k = id === 'sky' ? 1.5 : 2.6
     mesh(S, new ct({ map: signs(), color: new ve(k, k, k), transparent: true, depthWrite: false }))
+    this.props = []
     const spots = lay.circles.filter(c => c.kind === 'tree'), M = new Pe(), Q = new Pe(), col = new ve()
     const inst = (g, m, n, cast, recv) => {
       const q = new Ui(g, m, n)
@@ -431,6 +432,7 @@ export class Town {
       q.receiveShadow = recv
       q.frustumCulled = false
       this.group.add(q)
+      this.props.push(q)
       return q
     }
     if (id === 'orbit') {
@@ -534,7 +536,8 @@ export class Town {
     }
   }
   fill(x, z, max, fx, fz) {
-    const M = this.M ||= new Pe(), v = this.v ||= new C()
+    const M = this.M ||= new Pe(), v = this.v ||= new C(), near = Math.max(Math.abs(x), Math.abs(z)) < 320
+    for (const q of this.props) q.visible = near
     for (const s of this.sets.values()) s.n = 0
     let n = 0, h = 0
     for (const p of this.items) {

@@ -17,6 +17,7 @@ export function fix(e, n, { cars, paints, neons, themes }) {
     stars: n.stars.map((_, i) => Math.min(3, Math.floor(num(e.stars?.[i])))),
     best: n.best.map((_, i) => num(e.best?.[i])),
     rush: num(e.rush),
+    race: { top: Math.min(600, num(e.race?.top)), sprint: Math.min(3600, num(e.race?.sprint)), lap: Math.min(3600, num(e.race?.lap)) },
     set: {
       quality: pick(s.quality, ['auto', 'low', 'medium', 'high', 'ultra'], 'auto'),
       sfx: Math.min(1, num(s.sfx, 0.8)),

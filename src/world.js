@@ -1,6 +1,8 @@
 import { Vi, kt, Fe, Mt, ct } from './three.js'
 import { Il, Do, Xn, Lo, mr, jm, sh, ht, Qt, fr, Ee, No, at } from './game.js'
 import { Net, tidyCode } from './net.js'
+import { Race } from './race.js'
+import { fence, wall, BOUND } from './ring.js'
 
 export const THEMES = ['sky', 'neon', 'orbit']
 
@@ -20,12 +22,12 @@ const plant = (x, z) => {
 }
 
 export const WD = {
-  tr: 'Açık dünya', en: 'Open world', size: [half * 2, half * 2], start: [0, -13, 0],
+  tr: 'Açık dünya', en: 'Open world', ring: true, size: [half * 2, half * 2], start: [0, -13, 0],
   rows: [
     row(21.3, -15, 'z', 11, 90, 1), row(-21.3, -15, 'z', 11, -90, 2),
     ...lot(0, -64, 1), ...lot(64, 64, 3),
-    row(129, -72, 'z', 14, 90, 1), row(129, 34, 'z', 14, 90, 4), row(-129, -72, 'z', 14, -90, 2), row(-129, 34, 'z', 14, -90, 3),
-    row(-72, 129, 'x', 14, 0, 3), row(34, 129, 'x', 14, 0, 2), row(-72, -129, 'x', 14, 180, 4), row(34, -129, 'x', 14, 180, 1)
+    row(129, -72, 'z', 14, 90, 1), row(129, 40, 'z', 12, 90, 4), row(-129, -72, 'z', 14, -90, 2), row(-129, 40, 'z', 12, -90, 3),
+    row(-72, 129, 'x', 12, 0, 3), row(34, 129, 'x', 14, 0, 2), row(-72, -129, 'x', 14, 180, 4), row(40, -129, 'x', 12, 180, 1)
   ],
   blds: [
     ...quad(-64, -64, [34, 22, 46, 28]), ...quad(0, 64, [26, 40, 30, 20]),
@@ -139,7 +141,7 @@ class Rival {
     g.scene.add(c.root, this.tag.mesh)
   }
   push(d) {
-    this.buf.push({ t: performance.now(), d: [ht(d[0], -half, half), ht(d[1], -half, half), ...d.slice(2)] })
+    this.buf.push({ t: performance.now(), d: [ht(d[0], -BOUND[0], BOUND[0]), ht(d[1], -BOUND[1], BOUND[1]), ...d.slice(2)] })
     if (this.buf.length > 20) this.buf.shift()
   }
   tick(dt, now) {
@@ -188,7 +190,8 @@ class Rival {
       const s = Math.random() < 0.5 ? 1 : -1, sx = Math.cos(r) * s * this.spec.W * 0.4, sz = -Math.sin(r) * s * this.spec.W * 0.4
       this.g.fx.smoke(x + sx + Math.sin(r) * this.spec.zr, z + sz + Math.cos(r) * this.spec.zr, vx, vz, 0.7)
     }
-    this.car.root.visible = this.tag.mesh.visible = this.seen = true
+    this.seen = true
+    this.car.root.visible = this.tag.mesh.visible = Math.hypot(x - this.g.rig.cam.position.x, z - this.g.rig.cam.position.z) < 700
     this.tag.tick(x, 2.3, z, this.g.rig.cam)
   }
   dispose() {
@@ -210,10 +213,37 @@ export class World {
     this.sendT = 0
     this.zoom = 1
     this.msgText = ''
+    this.race = new Race(this)
     addEventListener('pagehide', () => this.net?.close())
   }
   get theme() {
     return this.roomTheme || this.g.save.set.world
+  }
+  get out() {
+    const { x, z } = this.g.v
+    return Math.max(Math.abs(x), Math.abs(z)) > 140
+  }
+  get held() {
+    return this.on && this.race.held
+  }
+  grip(k) {
+    const { x, z } = this.g.v
+    return k + (Math.max(k, 1.6) - k) * ht((Math.max(Math.abs(x), Math.abs(z)) - half) / 40, 0, 1)
+  }
+  fence(dt) {
+    const g = this.g, h = fence(g.v, dt)
+    if (!h) return
+    g.damage(h.v * 0.32, h.px, h.pz, h.nx, h.nz, 'wall')
+    if (g.v.speed > 9 && Math.random() < dt * 34) g.fx.sparks(h.px, h.pz, h.nx, h.nz, 2)
+  }
+  raceInfo() {
+    return this.race.info()
+  }
+  trapInfo() {
+    return this.race.trapInfo()
+  }
+  redo() {
+    this.race.redo()
   }
   clock() {
     return (performance.now() - this.t0) / 1000
@@ -249,9 +279,11 @@ export class World {
     } else if (e === 'w-emo') this.emote(+v)
     else if (e === 'w-say') this.chat()
     else if (e === 'w-tp') this.teleport(+v)
+    else this.race.act(e, v)
   }
-  ready(id, ps, th, t) {
+  ready(id, ps, th, t, rc = null, tv = []) {
     this.me = id
+    this.race.load(rc, tv)
     this.t0 = performance.now() - (t || 0) * 1000
     this.roomTheme = THEMES.includes(th) ? th : this.g.save.set.world
     this.ps.clear()
@@ -265,10 +297,14 @@ export class World {
   }
   lost() {
     this.net = null
-    for (const id of [...this.ps.keys()]) this.remove(id)
+    for (const id of [...this.ps.keys()]) {
+      this.remove(id)
+      this.race.left(id)
+    }
     if (!this.on) return
     this.g.ui.pop(Ee('lost'), 'b')
     this.panel()
+    this.race.bar()
   }
   note(t, bad) {
     this.msgText = t
@@ -287,7 +323,7 @@ export class World {
 <button class="cta" data-a="w-solo">${Ee('solo')}</button></div>
 <div class="panel"><p class="lab">${Ee('hostS')}</p><button class="cta alt" data-a="w-host">${Ee('host')}</button>
 <label class="lab" for="wcode">${Ee('joinS')}</label><div class="jn"><input id="wcode" class="txt" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ABCDE"><button class="cta alt" data-a="w-join">${Ee('join')}</button></div>
-<p id="wmsg"></p></div>`
+<p id="wmsg"></p></div>${this.race.menu()}`
     const n = at('#wname')
     n.value = s.name
     n.placeholder = s.plate
@@ -306,9 +342,11 @@ export class World {
     at('#soc .log').replaceChildren()
     at('#soc').classList.add('on')
     this.panel()
+    this.race.enter()
   }
   leave() {
     if (!this.on) return
+    this.race.clear()
     this.on = false
     for (const r of this.rivals.values()) r.dispose()
     this.rivals.clear()
@@ -322,6 +360,7 @@ export class World {
     this.ps.clear()
     this.roomTheme = null
     this.leave()
+    this.race.reset()
   }
   add(id, p) {
     this.rivals.get(id)?.dispose()
@@ -335,6 +374,7 @@ export class World {
   msg(m) {
     const r = this.rivals.get(m.id)
     if (m.k === 's') return r?.push(m.d)
+    if ('gfqv'.includes(m.k)) return this.race.msg(m)
     if (m.k === 'in') {
       if (m.id === this.me) return
       const p = this.prof(m.p)
@@ -349,6 +389,7 @@ export class World {
     if (!p) return
     if (m.k === 'out') {
       this.remove(m.id)
+      this.race.left(m.id)
       if (this.on) {
         this.line(p.n, Ee('left'))
         this.panel()
@@ -371,6 +412,8 @@ export class World {
     else if (c === 'KeyH') {
       this.horn()
       this.net?.send({ k: 'h' })
+    } else if (c === 'KeyF') {
+      if (!this.race.mine) this.race.start()
     } else if (/^Digit[1-4]$/.test(c)) this.emote(+c[5] - 1)
     else return false
     return true
@@ -436,7 +479,7 @@ export class World {
     for (const [id, p] of this.ps) b('w-tp', id, p.n, `${Ee('tp')}: ${p.n}`)
   }
   boxes() {
-    return [...this.rivals.values()].filter(r => r.seen).map(r => r.box)
+    return [...this.rivals.values()].filter(r => r.seen && !r.ghost).map(r => r.box)
   }
   place(x, z, r) {
     const g = this.g
@@ -451,11 +494,12 @@ export class World {
   }
   clear(x, z, r) {
     const g = this.g, c = { x, z, r, hl: g.v.hl + 0.3, hw: g.v.hw + 0.3 }
-    return Math.abs(x) < half - 3 && Math.abs(z) < half - 3 && ![...g.boxes, ...this.boxes()].some(b => sh(c, b).hit) && !g.circles.some(o => Math.hypot(o.x - x, o.z - z) < 3.4)
+    const a = Math.max(Math.abs(x), Math.abs(z)), gap = a > half - 3 && a < half + 6
+    return !gap && ![[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]].some(([i, j]) => wall(x + i, z + j)) && ![...g.boxes, ...this.boxes()].some(b => sh(c, b).hit) && !g.circles.some(o => Math.hypot(o.x - x, o.z - z) < 3.4)
   }
   teleport(id) {
     const o = this.rivals.get(id)
-    if (!o?.seen) return
+    if (!o?.seen || this.race.mine) return
     const { x, z, r } = o.box, s = Math.sin(r), c = Math.cos(r)
     for (const [a, b] of [[3.2, 0], [-3.2, 0], [0, -6.5], [0, 6.5], [6, -6], [-6, -6]]) {
       const px = x + a * c + b * s, pz = z - a * s + b * c
@@ -509,7 +553,11 @@ export class World {
         this.net.send({ k: 's', d: [v.x, v.z, v.r, live ? v.vf : 0, v.steer, fl, live ? v.vx : 0, live ? v.vz : 0, v.lat, v.lon].map(r3) })
       }
     }
-    for (const r of this.rivals.values()) r.tick(dt, now)
+    for (const r of this.rivals.values()) {
+      r.tick(dt, now)
+      r.ghost = this.race.on || !!r.ghost && Math.hypot(r.box.x - v.x, r.box.z - v.z) < 6.5
+    }
+    this.race.tick(dt, now, live)
     if (live && g.rig.mode < 2) this.unblock(dt)
   }
   unblock(dt) {
@@ -525,13 +573,15 @@ export class World {
     c.lookAt(g.rig.lk)
   }
   hud(e) {
+    if (this.race.mine) return this.race.hud()
     const g = this.g, v = g.v, cam = v.gear < 0 && g.rig.mode !== 2 && Math.abs(v.vf) > 0.05, warn = e.dist < 6 && e.inside && !e.okDir
     g.showCam = cam
-    g.ui.hud({ num: g.parks, title: Ee('world'), sub: warn ? Ee('turn') : Ee(g.tg.mode === 'out' ? 'jobOut' : 'jobAny'), warn, clock: g.save.credits.toLocaleString(No() === 'tr' ? 'tr-TR' : 'en-US'), csub: Ee('credits'), coin: true, low: false, kmh: Math.round(Math.abs(v.vf) * 3.6), gear: Math.abs(v.vf) < 0.1 && !g.input.k.KeyW && !v.throttle ? 'P' : v.gear < 0 ? 'R' : 'D', nitro: v.nitro, shield: g.shield, cam, hold: e.ok ? Ee(v.speed < 0.5 ? 'hold' : 'stop') : '', prog: ht(g.hold, 0, 1), hint: '' })
+    g.ui.hud({ num: g.parks, title: Ee('world'), sub: warn ? Ee('turn') : Ee(g.tg.mode === 'out' ? 'jobOut' : 'jobAny'), warn, clock: g.save.credits.toLocaleString(No() === 'tr' ? 'tr-TR' : 'en-US'), csub: Ee('credits'), coin: true, low: false, kmh: Math.round(Math.abs(v.vf) * 3.6), gear: Math.abs(v.vf) < 0.1 && !g.input.k.KeyW && !v.throttle ? 'P' : v.gear < 0 ? 'R' : 'D', nitro: v.nitro, shield: g.shield, cam, hold: e.ok ? Ee(v.speed < 0.5 ? 'hold' : 'stop') : '', prog: ht(g.hold, 0, 1), hint: this.race.hint() })
     g.ui.mapDraw(v, g.tg, g.movers.items, Math.sin(g.time.value * 6) > 0)
     g.ui.padDraw(v, g.tg, e, g.sens)
   }
   map(s, c) {
+    this.race.map(s, c)
     s.font = '700 11px Saira, sans-serif'
     s.textAlign = 'center'
     for (const r of this.rivals.values()) if (r.seen) {

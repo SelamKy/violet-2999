@@ -1,6 +1,7 @@
 import { px, g0, w0, br, ca, To, Si, An, En, nt, ke, Fe, yt, $, up, oi, C, ft, Ft, Dt, ec, cl, tp, nl, ci, Nt, ss, nr, rn, pi, nn, ei, ct, ve, lr, Gn, cn, Mt, bn, Bt, Pe, vi, pt, rp, sc, id, dd, ln, td, tc, al, yx, rr, Ri, zx, rc, ru, vd, nv, sp, rf, ws, tr, en, In, hx, Ge, Ti, wi, z0, fn, zf, zr, cs, $t, tl, x0, tn, wf, wr, Vi, Pt, os, At, kt, So, vr, vp, em, Ui, fl, wc, gl, ed, un, vx, ax, wx, Ot, mo, hl, lf, vf, vl, nx, ar, Bn, lx, Ln, zo, ko, xr, go, sg, sa, si, gm, eg, wh, bo, ld, Ba, ba, la, ip, il, el, On, is, M0, st, pd, ho, dn, mx, yo, fx, oo, rl, tg, Oi } from './three.js'
 import { World, WD, THEMES } from './world.js'
 import { Coins } from './coin.js'
+import { Ring, RINGFLOOR, GATES, ringMap, clearOf, atGate } from './ring.js'
 import { Town, CITYFLOOR, shine, still, live, lap } from './city.js'
 import { TR, EN } from './lang.js'
 import { fix, pack, unpack } from './save.js'
@@ -341,14 +342,14 @@ vec2 g=vWP.xz/2.;vec2 e=abs(fract(g-.5)-.5)*2.;vec2 fw4=fwidth(g)*2.;
 float ln=(1.-min(smoothstep(.006,.012+fw4.x,e.x),smoothstep(.006,.012+fw4.y,e.y)))*step(4.,rr);
 base=mix(base,vec3(.012),max(ln,ring));
 float rgh=.16+.16*n1.a+.08*n2.b;
-nrm=(n0.xy-.5)*.10;float met=0.;`, CITYFLOOR];
+nrm=(n0.xy-.5)*.10;float met=0.;`, CITYFLOOR, RINGFLOOR];
 function Tl(n, e, t, i = {}) {
   let r = { uNoise: { value: uv(n) }, uRefl: { value: null }, uReflM: { value: t.matrix }, uReflOn: { value: 0 }, uTime: { value: 0 }, uRain: { value: i.rain || 0 }, uReflK: { value: i.reflect ?? 1 }, uWet: { value: i.wet ?? 0 }, uAcc: { value: new C(...i.acc || [0, 0, 0]) } }, s = new Ri({ color: 16777215, roughness: 0.4, metalness: 0, envMapIntensity: i.env ?? 0.5 });
   return s.onBeforeCompile = (o) => {
     Object.assign(o.uniforms, r), o.vertexShader = o.vertexShader.replace("#include <common>", `#include <common>
 varying vec3 vWP;`).replace("#include <begin_vertex>", `#include <begin_vertex>
 vWP=(modelMatrix*vec4(position,1.)).xyz;`), o.fragmentShader = o.fragmentShader.replace("#include <common>", `#include <common>
-varying vec3 vWP;uniform sampler2D uNoise,uRefl;uniform mat4 uReflM;uniform float uReflOn,uTime,uRain,uReflK,uWet;uniform vec3 uAcc;`).replace("#include <emissivemap_fragment>", e === 5 ? "totalEmissiveRadiance+=emi;" : "").replace("#include <color_fragment>", `vec4 n0=texture2D(uNoise,vWP.xz*.42);vec4 n1=texture2D(uNoise,vWP.zx*.071+.3);vec4 n2=texture2D(uNoise,vWP.xz*.021+.6);vec2 nrm;
+varying vec3 vWP;uniform sampler2D uNoise,uRefl;uniform mat4 uReflM;uniform float uReflOn,uTime,uRain,uReflK,uWet;uniform vec3 uAcc;`).replace("#include <emissivemap_fragment>", e >= 5 ? "totalEmissiveRadiance+=emi;" : "").replace("#include <color_fragment>", `vec4 n0=texture2D(uNoise,vWP.xz*.42);vec4 n1=texture2D(uNoise,vWP.zx*.071+.3);vec4 n2=texture2D(uNoise,vWP.xz*.021+.6);vec2 nrm;
 ${fv[e]}
 diffuseColor.rgb*=base;`).replace("#include <roughnessmap_fragment>", "float roughnessFactor=rgh;").replace("#include <metalnessmap_fragment>", "float metalnessFactor=met;").replace("#include <normal_fragment_maps>", "vec3 wN=normalize(vec3(nrm.x,1.,nrm.y)/(vec3(1.+dot(cameraPosition-vWP,cameraPosition-vWP)*.004,1.,1.+dot(cameraPosition-vWP,cameraPosition-vWP)*.004)));normal=normalize((viewMatrix*vec4(wN,0.)).xyz);").replace("#include <opaque_fragment>", `if(uReflOn>.5){
 vec4 rc=uReflM*vec4(vWP,1.);vec2 ru=rc.xy/rc.w;
@@ -369,7 +370,11 @@ km.day = { ...km.sky, sky: 5, far: "day", sun: [-0.62, 0.5, 0.62], sunColor: 167
 var Rl = Math.PI / 180, Ze = (n, e, t, i, r, s = [], o = 3, a = {}) => ({ x: n, z: e, axis: t, n: i, rot: r, empty: s, step: o, ...a }), Ro = (n, e, t, i, r) => Array.from({ length: r }, (s, o) => [n + (t - n) * o / (r - 1), e + (i - e) * o / (r - 1)]), pr = [{ theme: "neon", tr: "İlk Vardiya", en: "First Shift", size: [26, 46], start: [0, -17, 0], target: [0, 17, 0, "any"], par: 13, rows: [Ze(-9, 17, "x", 7, 0, [0, 3, 6])], chips: [[0, -4], [0, 4]] }, { theme: "neon", tr: "Dik Açı", en: "Right Angle", size: [28, 46], start: [0, -18, 0], target: [10.6, 6, 90, "any"], par: 16, rows: [Ze(10.6, -12, "z", 10, 90, [2, 6]), Ze(-10.6, -12, "z", 10, -90, [4, 9])], chips: [[0, -8], [0, 0], [3, 6]] }, { theme: "neon", tr: "Geri Vites", en: "In Reverse", size: [28, 48], start: [0, -19, 0], target: [-10.6, 3, -90, "out"], par: 22, rows: [Ze(10.6, -12, "z", 11, 90, [3]), Ze(-10.6, -12, "z", 11, -90, [5])], chips: [[0, -6], [2, 6], [0, 14]] }, { theme: "neon", tr: "Koni Dansı", en: "Cone Dance", size: [20, 66], start: [0, -28, 0], target: [-4.5, 28, 0, "any"], par: 24, rows: [Ze(-7.5, 28, "x", 6, 0, [1, 4])], cones: [...Ro(-9, -16, 1, -16, 7), ...Ro(-1, -4, 9, -4, 7), ...Ro(-9, 8, 1, 8, 7)], chips: [[5, -16], [-5, -4], [5, 8]] }, { theme: "neon", tr: "Kaldırım Kenarı", en: "Kerbside", size: [18, 58], start: [-1, -24, 0], target: [7.1, 7, 0, "any", 6.7], par: 24, rows: [Ze(7.1, -21, "z", 7, 0, [4], 7, { l: 6.7 }), Ze(-7.1, -21, "z", 7, 180, [0], 7, { l: 6.7 })], chips: [[0, -12], [0, 0], [0, 14]] }, { theme: "sky", tr: "Bulut Virajı", en: "Cloud Bend", size: [38, 58], start: [-14, -22, 90], target: [3, 22, 45, "any"], par: 34, walls: [[-5, -9, 28, 0.6], [5, 7, 28, 0.6]], rows: [Ze(-15, -5.9, "x", 6, 180, [2]), Ze(-9.6, 22, "x", 5, 45, [3], 4.2)], chips: [[14, -9], [0, 1], [-14, 7]] }, { theme: "sky", tr: "Servis Trafiği", en: "Service Traffic", size: [34, 62], start: [0, -26, 0], target: [0, 26.5, 0, "out"], par: 30, rows: [Ze(13.8, -18, "z", 11, 90, [1, 7]), Ze(-13.8, -18, "z", 11, -90, [4]), Ze(-9, 26.5, "x", 7, 0, [3])], movers: [{ t: "bot", a: [-9.4, -14], b: [9.4, -14], v: 4 }, { t: "bot", a: [9.4, -3], b: [-9.4, -3], v: 5 }, { t: "bot", a: [-9.4, 8], b: [9.4, 8], v: 6 }], chips: [[0, -14], [0, -3], [0, 8]] }, { theme: "sky", tr: "Kapı Zamanı", en: "Gate Timing", size: [28, 64], start: [0, -27, 0], target: [-7.5, 28, 0, "any"], par: 34, walls: [[-8.5, -11, 11, 0.6], [8.5, -11, 11, 0.6], [-4.5, 8, 19, 0.6]], rows: [Ze(-10.6, -7, "z", 5, -90, [2]), Ze(-10.5, 28, "x", 8, 0, [1, 6])], movers: [{ t: "gate", x: 0, z: -11, w: 6, p: 5.2, open: 0.5 }, { t: "gate", x: 9.4, z: 8, w: 8.8, p: 6, open: 0.5, off: 0.4 }], chips: [[0, -11], [9.4, 8], [0, 18]] }, { theme: "sky", tr: "U Dönüşü", en: "Hairpin", size: [32, 62], start: [-5, -26, 0], target: [12.6, -6, 90, "out"], par: 36, walls: [[0, -7, 0.6, 46]], rows: [Ze(12.6, -24, "z", 11, 90, [6]), Ze(-12.6, -24, "z", 12, -90, [3])], cones: [[-4, 6], [-6, 6], [5, 10], [3, 10]], chips: [[-5, 0], [0, 24], [5, 4]] }, { theme: "sky", tr: "Dar Boşluk", en: "Tight Gap", size: [19, 70], start: [-2, -30, 0], target: [7.6, 13.2, 0, "any", 6.3], par: 36, rows: [Ze(7.6, -26.4, "z", 9, 0, [6], 6.6, { l: 6.3 }), Ze(-7.6, -26.4, "z", 9, 180, [0, 7], 6.6, { l: 6.3 })], movers: [{ t: "bot", a: [-3.2, 30], b: [-3.2, -18], v: 5 }, { t: "bot", a: [2.6, -10], b: [2.6, 30], v: 3.6 }], chips: [[0, -14], [0, 0], [0, 26]] }, { theme: "vault", tr: "Kolon Ormanı", en: "Pillar Forest", size: [42, 52], start: [0, -21, 90], target: [-1.5, 2.8, 180, "any"], par: 36, rows: [Ze(-7.5, -2.8, "x", 6, 0, [4]), Ze(-7.5, 2.8, "x", 6, 180, [2]), Ze(17.6, -15, "z", 11, 90, [3, 8]), Ze(-17.6, -15, "z", 11, -90, [6])], pillars: [[10.6, 0], [-10.6, 0], [10.6, -12], [-10.6, -12], [10.6, 12], [-10.6, 12], [0, 12], [0, -12]], chips: [[13.5, -6], [6, 9], [-6, 9]] }, { theme: "vault", tr: "Lazer Hattı", en: "Laser Line", size: [22, 66], start: [0, -28, 0], target: [4.5, 28.5, 0, "out"], par: 34, rows: [Ze(-7.5, 28.5, "x", 6, 0, [4])], cones: [...Ro(-9, -8, -1, -8, 5), ...Ro(1, 4, 9, 4, 5)], movers: [{ t: "laser", x: 0, z: -16, w: 21, p: 3.6, on: 0.5 }, { t: "laser", x: 0, z: -2, w: 21, p: 3.2, on: 0.5, off: 0.5 }, { t: "laser", x: 0, z: 11, w: 21, p: 2.8, on: 0.5 }], chips: [[4, -8], [-4, 4], [0, 18]] }, { theme: "vault", tr: "Çıkmaz", en: "Dead End", size: [30, 52], start: [-8, 13, 0], target: [11.6, 9, 90, "out"], par: 36, walls: [[-10.6, 5, 0.5, 30], [-5.4, 5, 0.5, 30], [-8, 20, 5.7, 0.5]], rows: [Ze(11.6, -15, "z", 12, 90, [8]), Ze(-1.5, 22.6, "x", 4, 0, []), Ze(-8, -22.6, "x", 4, 180, [1])], chips: [[-8, 2], [-8, -8], [3, 0]] }, { theme: "vault", tr: "Dönen Kol", en: "The Spinner", size: [46, 46], start: [-12, -18.5, 90], target: [3, 19.6, 0, "any"], par: 24, rows: [Ze(-12, 19.6, "x", 9, 0, [5]), Ze(19.6, -12, "z", 9, 90, [2]), Ze(-19.6, -12, "z", 9, -90, [6])], movers: [{ t: "spin", x: 0, z: 0, l: 21, v: 0.7 }], cones: [[14, 14], [-14, 14]], chips: [[0, -6], [6, 0], [0, 7]] }, { theme: "vault", tr: "Tam Güvenlik", en: "Full Security", size: [28, 78], start: [0, -34, 0], target: [-10.6, 24, -90, "out"], par: 46, walls: [[-8.5, -20, 11, 0.6], [8.5, -20, 11, 0.6], [4.5, 12, 19, 0.6]], rows: [Ze(10.6, 18, "z", 6, 90, [4]), Ze(-10.6, 18, "z", 6, -90, [2]), Ze(10.6, -15, "z", 6, 90, [])], pillars: [[-4, -4], [2, 2]], movers: [{ t: "gate", x: 0, z: -20, w: 6, p: 5, open: 0.48 }, { t: "bot", a: [-9.5, -9], b: [6, -9], v: 5 }, { t: "laser", x: -9.4, z: 12, w: 8.8, p: 3.2, on: 0.5 }], chips: [[0, -20], [-8, 0], [-9.4, 12]] }, { theme: "orbit", tr: "Düşük Tutunma", en: "Low Traction", size: [44, 54], start: [0, -23, 0], target: [18.6, 9, 90, "any"], par: 26, rows: [Ze(18.6, -15, "z", 11, 90, [3, 8]), Ze(-18.6, -15, "z", 11, -90, [5]), Ze(-9, 23.5, "x", 7, 0, [3])], cones: [[-5, -8], [-3, -8], [3, -8], [5, -8], [-4, 4], [-2, 4], [0, 4], [2, 4]], chips: [[0, -8], [8, 2], [10, 9]] }, { theme: "orbit", tr: "İkiz Rotor", en: "Twin Rotors", size: [30, 72], start: [0, -32, 0], target: [-4.5, 31.5, 0, "out"], par: 36, rows: [Ze(-10.5, 31.5, "x", 8, 0, [2])], movers: [{ t: "spin", x: 0, z: -14, l: 17, v: 0.75 }, { t: "spin", x: 0, z: 8, l: 17, v: -0.9 }], walls: [[-10, -3, 9, 0.6], [10, -3, 9, 0.6]], chips: [[11, -14], [0, -3], [-11, 8]] }, { theme: "orbit", tr: "Halka", en: "The Ring", size: [54, 54], start: [-12, -21, 90], target: [-3, 10.4, 180, "any"], par: 28, walls: [[0, 0, 22, 14]], rows: [Ze(-9, 10.4, "x", 7, 180, [2]), Ze(-12, 23.6, "x", 9, 0, [6]), Ze(23.6, -12, "z", 9, 90, [1])], movers: [{ t: "bot", a: [16, -14], b: [16, 14], v: 6 }], chips: [[16, -20], [18, 0], [8, 17]] }, { theme: "orbit", tr: "Labirent", en: "Labyrinth", size: [44, 60], start: [16, -25, -90], target: [12, 25.5, 0, "out"], par: 56, walls: [[5, -17, 34, 0.6], [-5, -5, 34, 0.6], [5, 7, 34, 0.6], [-5, 18, 22, 0.6]], rows: [Ze(3, 25.5, "x", 6, 0, [3]), Ze(-15, -26, "x", 3, 180, [])], movers: [{ t: "laser", x: -17, z: -17, w: 9.4, p: 3.4, on: 0.5 }, { t: "laser", x: 17, z: -5, w: 9.4, p: 3, on: 0.5, off: 0.3 }, { t: "bot", a: [-8, 1], b: [10, 1], v: 6 }], chips: [[-17, -11], [17, 1], [-17, 12]] }, { theme: "orbit", tr: "Usta Vale", en: "Master Valet", size: [34, 92], start: [0, -42, 0], target: [13.6, 36, 90, "out"], par: 56, walls: [[-10, -30, 13, 0.6], [10, -30, 13, 0.6], [-6, 6, 21, 0.6], [6, 24, 21, 0.6]], rows: [Ze(13.6, 30, "z", 5, 90, [2]), Ze(-13.6, 27, "z", 6, -90, [1]), Ze(-13.6, 10, "z", 4, -90, [])], movers: [{ t: "gate", x: 0, z: -30, w: 7, p: 5, open: 0.48 }, { t: "spin", x: 0, z: -13, l: 19, v: 0.85 }, { t: "laser", x: 10.7, z: 6, w: 12.2, p: 3, on: 0.5 }, { t: "bot", a: [-9, 15], b: [12, 15], v: 6 }, { t: "laser", x: -10.7, z: 24, w: 12.2, p: 2.8, on: 0.5, off: 0.5 }], chips: [[0, -30], [11, 6], [-10, 24]] }], Gm = { size: [62, 62], start: [0, -8, 0], rows: [Ze(-16.5, 27.6, "x", 12, 0, [], 3), Ze(-16.5, -27.6, "x", 12, 180, [], 3), Ze(27.6, -16.5, "z", 12, 90, [], 3), Ze(-27.6, -16.5, "z", 12, -90, [], 3), Ze(-6, 11, "x", 5, 180, [], 3), Ze(-6, 5.4, "x", 5, 0, [], 3), Ze(13, -12, "z", 4, -90, [], 3), Ze(-13, -12, "z", 4, 90, [], 3)], cones: [[-16, 16], [16, 16], [-16, -20], [16, -20], [5, -14], [-5, -14]], movers: [{ t: "bot", a: [-19, 20.5], b: [19, 20.5], v: 5 }, { t: "bot", a: [19, -21], b: [-19, -21], v: 6 }, { t: "bot", a: [21, -16], b: [21, 16], v: 6 }, { t: "bot", a: [-21, 16], b: [-21, -16], v: 7 }] }, pv = 6, Hm = [9278873, 1711648, 5967894, 1192e3, 12106940, 2964016, 9062930, 805464, 3817282, 13685970];
 function Vm(n, e = 1, t = false) {
   let i = ps(e * 977 + 13), r = [], s = [], o = [], a = [], l = [], c = [], [h, f] = n.size, u = (g, x, d, m, _ = 0, M = "wall") => r.push({ x: g, z: x, hx: d / 2, hz: m / 2, r: _, kind: M });
-  u(h / 2 + 0.3, 0, 0.6, f + 1.2, 0, "edge"), u(-h / 2 - 0.3, 0, 0.6, f + 1.2, 0, "edge"), u(0, f / 2 + 0.3, h, 0.6, 0, "edge"), u(0, -f / 2 - 0.3, h, 0.6, 0, "edge");
+  if (n.ring) for (let [g, x, d, m] of [["e", h / 2 + 0.3, 0, f / 2 + 0.6], ["w", -h / 2 - 0.3, 0, f / 2 + 0.6], ["n", f / 2 + 0.3, 1, h / 2], ["s", -f / 2 - 0.3, 1, h / 2]]) for (let [_, M] of [[-m, GATES[g] - GATES.hw], [GATES[g] + GATES.hw, m]]) {
+    let y = (_ + M) / 2, T = M - _;
+    d ? u(y, x, T, 0.6, 0, "edge") : u(x, y, 0.6, T, 0, "edge");
+  }
+  else u(h / 2 + 0.3, 0, 0.6, f + 1.2, 0, "edge"), u(-h / 2 - 0.3, 0, 0.6, f + 1.2, 0, "edge"), u(0, f / 2 + 0.3, h, 0.6, 0, "edge"), u(0, -f / 2 - 0.3, h, 0.6, 0, "edge");
   for (let g of n.blds || []) u(g[0], g[1], g[2], g[3], 0, "bld"), r[r.length - 1].h = g[4];
   for (let g of n.walls || []) u(g[0], g[1], g[2], g[3], (g[4] || 0) * Rl);
   for (let [g, x] of n.pillars || []) s.push({ x: g, z: x, r: 0.62, kind: "pillar" });
@@ -386,7 +391,7 @@ function Vm(n, e = 1, t = false) {
     let [g, x, d, m, _] = n.target;
     p = { x: g, z: x, r: d * Rl, w: 2.9, l: _ || 5.4, mode: m };
   }
-  return { W: h, H: f, boxes: r, circles: s, parked: o, bays: a, cones: l, movers: c, target: p, lines: n.lines || [], lamps: n.lamps || [], start: { x: n.start[0], z: n.start[1], r: n.start[2] * Rl }, chips: (n.chips || []).map(([g, x]) => ({ x: g, z: x })) };
+  return { W: h, H: f, ring: !!n.ring, boxes: r, circles: s, parked: o, bays: a, cones: l, movers: c, target: p, lines: n.lines || [], lamps: n.lamps || [], start: { x: n.start[0], z: n.start[1], r: n.start[2] * Rl }, chips: (n.chips || []).map(([g, x]) => ({ x: g, z: x })) };
 }
 var Ke = () => ({ pos: [], nor: [], idx: [] });
 function fe(n, e) {
@@ -925,13 +930,14 @@ float fg=1.-exp(-d*fogK);fg=max(fg,smoothstep(haze+26.,haze-34.,vW.y));
 c=mix(c,fogC,clamp(fg,0.,1.));
 gl_FragColor=vec4(c,1.);}`, wv = { neon: { n: 300, body: [0.05, 0.062, 0.066], amb: [0.45, 0.6, 0.62], sunC: [0.12, 0.15, 0.16], winA: [2.2, 1.35, 0.62], winB: [0.75, 1.5, 1.7], neonA: [0.2, 2.4, 2.7], neonB: [3.2, 1, 0.2], fog: [0.052, 0.088, 0.092], k: 42e-4, lit: 0.42, haze: -48, rMin: 34, rMax: 330, hMin: -4, hMax: 92 }, sky: { n: 90, body: [0.42, 0.4, 0.4], amb: [0.42, 0.46, 0.58], sunC: [2.1, 1.2, 0.72], winA: [1.2, 0.8, 0.45], winB: [0.4, 0.6, 0.7], neonA: [0.2, 1.6, 1.4], neonB: [2.4, 0.8, 0.3], fog: [0.95, 0.52, 0.33], k: 26e-4, lit: 0.06, haze: -20, rMin: 60, rMax: 420, hMin: -14, hMax: 70 } };
 wv.day = { ...wv.sky, n: 150, body: [0.46, 0.47, 0.49], amb: [0.42, 0.5, 0.62], sunC: [1.6, 1.42, 1.15], fog: [0.60, 0.70, 0.82], winA: [0.6, 0.55, 0.45], winB: [0.4, 0.55, 0.7], neonA: [0, 0, 0], neonB: [0, 0, 0], k: 24e-4, lit: 0.03, hMax: 110 };
-function Qm(n, e, t, i) {
+function Qm(n, e, t, i, k) {
   let r = new At(), s = wv[n.far || n.id], o = ps(4711);
   if (s) {
     let a = [], l = Math.hypot(e, t) / 2;
-    for (let x = 0; x < s.n * 3 && a.length < s.n; x++) {
-      let d = o() * Math.PI * 2, m = Math.pow(o(), 0.72), _ = l * 0.8 + s.rMin * 0.6 + m * (s.rMax - s.rMin), M = Math.sin(d) * _, y = Math.cos(d) * _, T = 9 + o() * 17, S = 9 + o() * 17;
-      if (Math.abs(M) < e / 2 + T / 2 + 14 && Math.abs(y) < t / 2 + S / 2 + 14 || a.some((P) => Math.abs(P.x - M) < (P.w + T) * 0.5 && Math.abs(P.z - y) < (P.d + S) * 0.5)) continue;
+    let far = k ? 1050 : s.rMax, max = k ? s.n * 2.4 : s.n;
+    for (let x = 0; x < max * 4 && a.length < max; x++) {
+      let d = o() * Math.PI * 2, m = Math.pow(o(), 0.72), _ = l * 0.8 + s.rMin * 0.6 + m * (far - s.rMin), M = Math.sin(d) * _, y = Math.cos(d) * _, T = 9 + o() * 17, S = 9 + o() * 17;
+      if (Math.abs(M) < e / 2 + T / 2 + 14 && Math.abs(y) < t / 2 + S / 2 + 14 || k && !clearOf(M, y, Math.max(T, S) * 0.75 + 5) || a.some((P) => Math.abs(P.x - M) < (P.w + T) * 0.5 && Math.abs(P.z - y) < (P.d + S) * 0.5)) continue;
       let v = Math.max(0, 1 - m * 2.4), E = s.hMin + (s.hMax - s.hMin) * Math.pow(o(), 1.7) * (0.35 + m * 0.9) - v * 8;
       a.push({ x: M, z: y, w: T, d: S, top: E });
     }
@@ -942,16 +948,20 @@ function Qm(n, e, t, i) {
     }
     let h = new ei(1, 1, 1);
     h.setAttribute("aSeed", new un(new Float32Array(c.map((x) => x[6])), 1));
-    let f = (x) => ({ value: new C(...x) }), u = new yt({ vertexShader: bv, fragmentShader: Ev, uniforms: { fogC: f(s.fog), sun: { value: new C(...n.sun).normalize() }, sunC: f(s.sunC), amb: f(s.amb), body: f(s.body), winA: f(s.winA), winB: f(s.winB), neonA: f(s.neonA), neonB: f(s.neonB), fogK: { value: s.k }, lit: { value: s.lit }, haze: { value: s.haze }, time: i } }), p = new Ui(h, u, c.length), g = new Pe();
-    c.forEach((x, d) => p.setMatrixAt(d, g.makeScale(x[2], x[5] - x[4], x[3]).setPosition(x[0], (x[4] + x[5]) / 2, x[1]))), p.frustumCulled = false, r.add(p), r.add($m(n, e, t, i, o));
+    let f = (x) => ({ value: new C(...x) }), u = new yt({ vertexShader: bv, fragmentShader: Ev, uniforms: { fogC: f(s.fog), sun: { value: new C(...n.sun).normalize() }, sunC: f(s.sunC), amb: f(s.amb), body: f(s.body), winA: f(s.winA), winB: f(s.winB), neonA: f(s.neonA), neonB: f(s.neonB), fogK: { value: s.k * (k ? 0.5 : 1) }, lit: { value: s.lit }, haze: { value: s.haze }, time: i } }), p = new Ui(h, u, c.length), g = new Pe();
+    c.forEach((x, d) => p.setMatrixAt(d, g.makeScale(x[2], x[5] - x[4], x[3]).setPosition(x[0], (x[4] + x[5]) / 2, x[1]))), p.frustumCulled = false, r.add(p), r.add($m(n, e, t, i, o, k));
   }
-  return n.id === "orbit" && r.add(Tv(e, t, o), $m(n, e, t, i, o)), r;
+  if (n.id === "orbit") {
+    let a = Tv(e, t, o);
+    k && (a.position.y = -16), r.add(a, $m(n, e, t, i, o, k));
+  }
+  return r;
 }
-function $m(n, e, t, i, r) {
+function $m(n, e, t, i, r, k) {
   let s = n.id === "neon" ? 340 : 90, o = new ei(0.55, 0.22, 1.9), a = new Float32Array(s * 4), l = new Float32Array(s * 4), c = 12;
   for (let g = 0; g < s; g++) {
     let x = g % c, d = x & 1, m = x & 2 ? 1 : -1, _ = (d ? t : e) / 2 + 22 + (x >> 2) * 24 + (r() - 0.5) * 2.4;
-    a.set([d ? 0 : _ * m, -9 + (x >> 2) * 9 + x % 3 * 5 + (r() - 0.5) * 0.6, d ? _ * m : 0, r()], g * 4), l.set([d ? 1 : 0, x % 4 < 2 ? 1 : -1, 14 + r() * 9, r()], g * 4);
+    a.set([d ? 0 : _ * m, (k ? 7 : -9) + (x >> 2) * 9 + x % 3 * 5 + (r() - 0.5) * 0.6, d ? _ * m : 0, r()], g * 4), l.set([d ? 1 : 0, x % 4 < 2 ? 1 : -1, 14 + r() * 9, r()], g * 4);
   }
   o.setAttribute("aA", new un(a, 4)), o.setAttribute("aB", new un(l, 4));
   let h = n.id === "sky" ? 0.35 : 1, f = new yt({ uniforms: { time: i, day: { value: h } }, vertexShader: `attribute vec4 aA,aB;uniform float time;varying vec3 vN;varying float vF;varying float vZ;
@@ -999,7 +1009,12 @@ var Ol = class {
   constructor(e, t, i, r, s, o, a) {
     this.group = new At(), this.time = s, this.disposables = [];
     let l = this.group, { W: c, H: h } = t, f = Av[i.id], u = 3.4, city = t.boxes.some((H) => H.h);
-    this.floorMat = Tl(e, city ? 5 : i.floor, r, { wet: { neon: 1, sky: 0.72, orbit: 0.1 }[i.id], acc: { neon: [0.3, 3, 3.4], sky: [1.5, 1.1, 0.7], orbit: [0.9, 2, 3.4] }[i.id], rain: i.rain, reflect: i.reflect, env: { sky: 0.62, neon: 0.2, vault: 0.62, orbit: 0.7 }[i.id] });
+    let wet = { wet: { neon: 1, sky: 0.72, orbit: 0.1 }[i.id], acc: { neon: [0.3, 3, 3.4], sky: [1.5, 1.1, 0.7], orbit: [0.9, 2, 3.4] }[i.id], rain: i.rain, reflect: i.reflect, env: { sky: 0.62, neon: 0.2, vault: 0.62, orbit: 0.7 }[i.id] };
+    this.floorMat = Tl(e, city ? 5 : i.floor, r, wet);
+    if (t.ring) {
+      let H = Tl(e, 6, r, wet), ae = this.floorMat.userData.u;
+      Object.assign(H.userData.u, { uRefl: ae.uRefl, uReflOn: ae.uReflOn, uTime: ae.uTime }), this.ring = new Ring(i, H), l.add(this.ring.group);
+    }
     let p = new Fe(new Mt(c + u * 2, h + u * 2).rotateX(-Math.PI / 2), this.floorMat);
     p.receiveShadow = true, p.layers.set(1), l.add(p);
     let g = Ke(), x = Ke(), d = Ke(), m = Ke(), _ = (H) => {
@@ -1040,16 +1055,16 @@ var Ol = class {
     let v = Ke(), E = Ke(), P = [], A = (H, ae, Te) => {
       let Y = me(H, 0, ae, 0, Te);
       fe(v, Xe(0.16, 5.6, 0.26, Y.clone().multiply(me(0, 2.8, 0)))), fe(v, Xe(0.1, 0.12, 2.9, Y.clone().multiply(me(0, 5.72, 1.25, -0.1)))), fe(v, Xe(0.42, 0.5, 0.5, Y.clone().multiply(me(0, 0.25, 0)))), fe(E, Xe(0.14, 0.035, 2.3, Y.clone().multiply(me(0, 5.66, 1.45, -0.1)))), fe(E, Xe(0.03, 2.4, 0.02, Y.clone().multiply(me(0, 2.6, 0.14)))), P.push([H + Math.sin(Te) * 2.4, ae + Math.cos(Te) * 2.4]);
-    }, I = Math.max(2, Math.round(h / 15)), O = Math.max(1, Math.round(c / 17));
+    }, edge = (H, ae, Te) => t.ring && atGate(H, ae) || A(H, ae, Te), I = Math.max(2, Math.round(h / 15)), O = Math.max(1, Math.round(c / 17));
     for (let H of t.lamps) A(...H);
     if (i.id !== "vault") {
       for (let H = 0; H < I; H++) {
         let ae = -h / 2 + h * (H + 0.5) / I;
-        A(c / 2 + 1.6, ae, -Math.PI / 2), A(-c / 2 - 1.6, ae, Math.PI / 2);
+        edge(c / 2 + 1.6, ae, -Math.PI / 2), edge(-c / 2 - 1.6, ae, Math.PI / 2);
       }
       for (let H = 0; H < O; H++) {
         let ae = -c / 2 + c * (H + 0.5) / O;
-        A(ae, h / 2 + 1.6, Math.PI), A(ae, -h / 2 - 1.6, 0);
+        edge(ae, h / 2 + 1.6, Math.PI), edge(ae, -h / 2 - 1.6, 0);
       }
     } else this.room(c, h, u, E, d, i, P);
     let N = seeThru(gr(f.wall)), B = seeThru(gr({ color: f.cap, roughness: 0.5, metalness: 0.3 })), z = seeThru(new ct({ color: rh(i.accent, 2.4) })), Z = seeThru(new ct({ color: rh(i.accent2, 2.6) })), k = i.id === "sky" ? 1.6 : 7, ie = seeThru(new ct({ color: new ve(0.92 * k, 1 * k, 1.02 * k) })), q = (H, ae, Te, Y, oe) => {
@@ -1063,7 +1078,7 @@ var Ol = class {
       let H = new Mt(1, 1).rotateX(-Math.PI / 2), ae = new ct({ map: ih(), color: rh(i.id === "neon" ? 8366512 : 12108996, i.id === "orbit" ? 0.05 : 0.17), transparent: true, blending: oi, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), Te = new Ui(H, ae, P.length), Y = new Pe();
       P.forEach(([oe, ue, De = 13, de = 13], ze) => Te.setMatrixAt(ze, Y.makeScale(De, 1, de).setPosition(oe, 0.01, ue))), Te.layers.set(1), Te.frustumCulled = false, l.add(Te);
     }
-    city ? (this.town = new Town(t, i, (H) => ({ ...Sv(o[H], true), car: o[H], wheelM: Io.wheel, L: o[H].L, W: o[H].W }), [["paint", nh], ["dark", Io.dark], ["glass", gs.glass], ["rim", Io.rim], ["em", Io.em]], (Fl.map ||= Ul(), Fl), ih()), l.add(this.town.group)) : t.parked.length && l.add(Jm(t.parked, o)), l.add(Qm(i, c, h, s)), this.cones(t.cones, i), i.id !== "vault" && this.boards(c, h, i), i.rain && a > 0 && this.rain(a);
+    city ? (this.town = new Town(t, i, (H) => ({ ...Sv(o[H], true), car: o[H], wheelM: Io.wheel, L: o[H].L, W: o[H].W }), [["paint", nh], ["dark", Io.dark], ["glass", gs.glass], ["rim", Io.rim], ["em", Io.em]], (Fl.map ||= Ul(), Fl), ih()), l.add(this.town.group)) : t.parked.length && l.add(Jm(t.parked, o)), l.add(Qm(i, c, h, s, t.ring)), this.cones(t.cones, i), i.id !== "vault" && this.boards(c, h, i), i.rain && a > 0 && this.rain(a);
   }
   room(e, t, i, r, s, o, a) {
     let l = e + i * 2, c = t + i * 2, h = gr({ color: 4870740, roughness: 0.7, metalness: 0.05 }), f = Ke(), u = 7.2;
@@ -1133,7 +1148,7 @@ p.y+=e*.55-1.;p.x+=e*.035;a=(1.-e)*.8+.2;gl_Position=projectionMatrix*viewMatrix
     l.frustumCulled = false, l.layers.set(1), this.group.add(l);
   }
   dispose(e) {
-    this.group.traverse((t) => {
+    this.ring?.dispose(), this.group.traverse((t) => {
       t.geometry && !e.has(t.geometry) && t.geometry.dispose(), t.isInstancedMesh && t.dispose();
       let i = t.material ? Array.isArray(t.material) ? t.material : [t.material] : [];
       for (let r of i) e.has(r) || (r.uniforms?.map?.value?.dispose?.(), r.dispose());
@@ -1472,7 +1487,7 @@ a*=vC.a;gl_FragColor=vec4(vC.rgb*a,vK>.5?0.:a);}`, transparent: true, depthWrite
 };
 var Xl = class {
   constructor(e) {
-    this.cam = new Bt(52, e, 0.12, 1400), this.cam.layers.enable(1), this.mode = 0, this.yaw = 0, this.off = 0, this.pit = 0, this.idle = 9, this.zoom = 1, this.shake = 0, this.look = new C(), this.pos = new C(), this.tmp = new C(), this.cine = 0;
+    this.cam = new Bt(52, e, 0.12, 2600), this.cam.layers.enable(1), this.mode = 0, this.yaw = 0, this.off = 0, this.pit = 0, this.idle = 9, this.zoom = 1, this.shake = 0, this.look = new C(), this.pos = new C(), this.tmp = new C(), this.cine = 0;
   }
   snap(e) {
     this.yaw = e.r, this.off = this.pit = 0, this.first = true, this.cine = 0;
@@ -1687,12 +1702,14 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
 <div class="obj"><b class="num"></b><div><strong></strong><span></span></div></div>
 <div class="clock">${Coin}<b class="num"></b><span class="num"></span></div>
 <button class="pz" data-a="pause" aria-label="${Ee("paused")}"><svg width="16" height="18"><path fill="currentColor" d="M1 0h4v18H1zM11 0h4v18h-4z"/></svg></button>
+<div class="cnt num"></div>
+<div id="res"></div>
 <div class="cam"><svg viewBox="0 0 390 180" fill="none" stroke-width="4"><path stroke="#ff3348" d="M112 172h166"/><path stroke="#ffb13d" d="M132 128h126"/><path stroke="#2fe08a" d="M150 92h90M112 172L156 80M278 172L234 80"/></svg><span>${Ee("rear")}</span></div>
 <div class="msg"></div>
 <div class="hold"><span></span><i><b></b></i></div>
 <div class="hint"></div>
 <canvas id="pad"></canvas>
-  <div id="soc"><div class="room"></div><div class="emo">${["👋", "😂", "🔥", "👍"].map((o, a) => `<button data-a="w-emo" data-v="${a}">${o}</button>`).join("")}<button data-a="w-say">T</button></div><div class="log"></div></div>
+  <div id="soc"><div class="race"></div><div class="trap"></div><div class="room"></div><div class="emo">${["👋", "😂", "🔥", "👍"].map((o, a) => `<button data-a="w-emo" data-v="${a}">${o}</button>`).join("")}<button data-a="w-say">T</button></div><div class="log"></div></div>
   <input id="say" maxlength="80" autocomplete="off" placeholder="${Ee("say")}">
 <div class="spd"><div class="tach"><i></i></div><div class="v"><b class="num">0</b><small>km/h</small><div class="gr">${["P", "R", "D"].map((o) => `<em data-g="${o}">${o}</em>`).join("")}</div></div>
   <div class="bar">${Ee("nitro")}<i><b></b></i></div><div class="bar sh">${Ee("shield")}<i><b></b></i></div></div>
@@ -1804,7 +1821,7 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
   }
   hud(e) {
     let t = this.h;
-    this.set("num", t.num, e.num), this.set("ttl", t.ttl, e.title), this.set("sub", t.sub, e.sub), this.cls("warn", t.obj, "warn", e.warn), this.set("clk", t.clk, e.clock), this.set("csub", t.csub, e.csub), this.cls("low", t.clock, "low", e.low), this.cls("cr", t.clock, "cr", !!e.coin), this.set("v", t.v, String(e.kmh)), this.set("tac", t.tac.style, Math.min(100, Math.round(e.kmh / (this.g.spec.stats.vmax * 3.6) * 34) / 34 * 100) + "%", "width"), this.c.gear !== e.gear && (this.c.gear = e.gear, t.gear.forEach((i) => i.classList.toggle("on", i.dataset.g === e.gear))), this.set("nit", t.nit.style, Math.round(e.nitro * 100) + "%", "width"), this.set("shw", t.shb.style, Math.round(e.shield) + "%", "width"), this.cls("shl", t.sh, "low", e.shield < 35), this.cls("cam", t.cam, "on", e.cam), this.cls("hold", t.hold, "on", !!e.hold), e.hold && this.set("holdT", t.holdT, e.hold), this.set("holdB", t.holdB.style, Math.round(e.prog * 100) + "%", "width"), this.set("hint", t.hint, e.hint || ""), this.set("hinto", t.hint.style, e.hint ? "1" : "0", "opacity");
+    this.set("num", t.num, e.num), this.set("ttl", t.ttl, e.title), this.set("sub", t.sub, e.sub), this.cls("warn", t.obj, "warn", e.warn), this.set("clk", t.clk, e.clock), this.set("csub", t.csub, e.csub), this.cls("low", t.clock, "low", e.low), this.cls("cr", t.clock, "cr", !!e.coin), this.set("v", t.v, String(e.kmh)), this.set("tac", t.tac.style, Math.min(100, Math.round(e.kmh / (this.g.v.s.vmax * 3.6) * 34) / 34 * 100) + "%", "width"), this.c.gear !== e.gear && (this.c.gear = e.gear, t.gear.forEach((i) => i.classList.toggle("on", i.dataset.g === e.gear))), this.set("nit", t.nit.style, Math.round(e.nitro * 100) + "%", "width"), this.set("shw", t.shb.style, Math.round(e.shield) + "%", "width"), this.cls("shl", t.sh, "low", e.shield < 35), this.cls("cam", t.cam, "on", e.cam), this.cls("hold", t.hold, "on", !!e.hold), e.hold && this.set("holdT", t.holdT, e.hold), this.set("holdB", t.holdB.style, Math.round(e.prog * 100) + "%", "width"), this.set("hint", t.hint, e.hint || ""), this.set("hinto", t.hint.style, e.hint ? "1" : "0", "opacity");
   }
   pop(e, t = "") {
     let i = this.h.msg;
@@ -1827,9 +1844,19 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
     for (let h of e.boxes) h.kind !== "edge" && c(h, Math.max(h.hx, 0.4), Math.max(h.hz, 0.4), "#c3cad1");
     l.fillStyle = "#c3cad1";
     for (let h of e.circles) h.kind !== "post" && (l.fillStyle = h.kind === "tree" ? "#2c6b45" : "#c3cad1"), h.kind !== "post" && (l.beginPath(), l.arc(s / 2 - h.x * r, o / 2 - h.z * r, h.kind === "tree" ? 1.3 : 2, 0, 7), l.fill());
-    this.mx = t.getContext("2d");
+    this.mx = t.getContext("2d"), this.maps = null;
+    if (e.ring) {
+      let h = this.pd, f = 190 / 1040, u = 202, p = Math.round(740 * f) + 12, g = document.createElement("canvas"), x = g.getContext("2d");
+      g.width = u * h, g.height = p * h, x.scale(h, h), x.fillStyle = "rgba(9,10,13,.78)", x.fillRect(0, 0, u, p), ringMap(x, f, (d, m) => [u / 2 - d * f, p / 2 - m * f]), this.maps = [{ ms: a, mk: this.mk }, { ms: g, mk: { k: f, w: u, h: p } }], this.mapN = 0;
+    }
+  }
+  mapSwap(e) {
+    let t = this.h.map, { ms: i, mk: r } = this.maps[e];
+    this.mapN = e, this.ms = i, this.mk = r, t.width = i.width, t.height = i.height, t.style.width = r.w + "px", t.style.height = r.h + "px";
   }
   mapDraw(e, t, i, r) {
+    let n = this.g.free && this.g.world.out ? 1 : 0;
+    this.maps && n !== this.mapN && this.mapSwap(n);
     let s = this.mx, { k: o, w: a, h: l } = this.mk;
     s.setTransform(1, 0, 0, 1, 0, 0), s.clearRect(0, 0, this.ms.width, this.ms.height), s.drawImage(this.ms, 0, 0), s.scale(this.pd, this.pd);
     let c = (h, f) => [a / 2 - h * o, l / 2 - f * o];
@@ -1876,7 +1903,7 @@ ${e.rows ? `<div class="rows">${e.rows.map((s) => i(...s)).join("")}${i(Ee("earn
     }
   }
 };
-var n0 = "valet2099", Jl = 1 / 120, r0 = () => ({ credits: 0, owned: ["kite"], car: "kite", paint: {}, paints: [], neon: 3, plate: "VLT-2099", name: "", stars: pr.map(() => 0), best: pr.map(() => 0), rush: 0, set: { quality: "auto", sfx: 0.8, mus: 0.5, guide: 1, world: "sky", lang: (navigator.language || "tr").startsWith("tr") ? "tr" : "en" } });
+var n0 = "valet2099", Jl = 1 / 120, r0 = () => ({ credits: 0, owned: ["kite"], car: "kite", paint: {}, paints: [], neon: 3, plate: "VLT-2099", name: "", stars: pr.map(() => 0), best: pr.map(() => 0), rush: 0, race: { top: 0, sprint: 0, lap: 0 }, set: { quality: "auto", sfx: 0.8, mus: 0.5, guide: 1, world: "sky", lang: (navigator.language || "tr").startsWith("tr") ? "tr" : "en" } });
 var tidy = (n) => fix(n, r0(), { cars: mr.map((e) => e.id), paints: Xn.length, neons: Lo.length, themes: THEMES });
 function Uv() {
   let n = r0();
@@ -1891,7 +1918,7 @@ var hh = class {
   constructor() {
     this.save = Uv(), this.world = new World(this), lh(this.save.set.lang), this.input = new ql(), this.audio = new Yl(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.gfx = new El(document.getElementById("c")), this.scene = new nr(), this.time = { value: 0 }, this.rig = new Xl(innerWidth / innerHeight), this.mirror = new wl(), this.skies = /* @__PURE__ */ new Map(), this.hemi = new yo(), this.sun = new bo(), this.sun.castShadow = true;
     let e = this.sun.shadow;
-    e.camera.near = 1, e.camera.far = 90, e.bias = -5e-4, e.normalBias = 0.03, e.radius = 2, this.scene.add(this.hemi, this.sun, this.sun.target), this.state = "boot", this.spec = Do(this.save.car), this.view = this.spec, this.fx = new Vl(this.scene, [0.3, 0.32, 0.33]), this.guide = new Wl(this.scene), this.guide.mesh.visible = false, this.target = new Hl(this.time), this.target.group.visible = false, this.scene.add(this.target.group), this.arrow = this.makeArrow(), this.scene.add(this.arrow), this.rear = new Bt(78, 520 / 240, 0.05, 300), this.rear.layers.enable(1), this.menuCam = { p: new C(0, 1.4, 9), l: new C(0, 0.7, 0) }, this.menuYaw = -0.62, this.fade = 1, this.fadeTo = 0, this.v = new Bl(this.spec), this.quality(), matchMedia("(pointer:coarse)").matches && document.body.classList.add("tch"), this.ui = new Zl(this), this.ui.bind(), this.events();
+    e.camera.near = 1, e.camera.far = 90, e.bias = -5e-4, e.normalBias = 0.03, e.radius = 2, this.scene.add(this.hemi, this.sun, this.sun.target), this.state = "boot", this.spec = Do(this.save.car), this.view = this.spec, this.fx = new Vl(this.scene, [0.3, 0.32, 0.33]), this.guide = new Wl(this.scene), this.guide.mesh.visible = false, this.target = new Hl(this.time), this.target.group.visible = false, this.scene.add(this.target.group), this.arrow = this.makeArrow(), this.scene.add(this.arrow), this.rear = new Bt(78, 520 / 240, 0.05, 900), this.rear.layers.enable(1), this.menuCam = { p: new C(0, 1.4, 9), l: new C(0, 0.7, 0) }, this.menuYaw = -0.62, this.fade = 1, this.fadeTo = 0, this.v = new Bl(this.spec), this.quality(), matchMedia("(pointer:coarse)").matches && document.body.classList.add("tch"), this.ui = new Zl(this), this.ui.bind(), this.events();
   }
   store() {
     try {
@@ -2005,9 +2032,9 @@ var hh = class {
         let l = this.save.stars.reduce((h, f) => h + f, 0), c = Al.filter((h, f) => l >= Fo[f]);
         this.rt = ((this.rt ?? -1) + 1) % c.length, i = c[this.rt];
       }
-      this.def = t, this.setTheme(this.free && i === "sky" ? "day" : i);
+      this.def = t, this.setTheme(this.free && i === "sky" ? "day" : i), this.free && this.scene.fog && (this.scene.fog.density *= 0.42);
       let r = this.lay = Vm(t, this.rush ? Math.floor(Math.random() * 1e6) : this.free ? 99 : e + 1, this.rush), s = mr;
-      this.level = new Ol(this.gfx.r, r, this.theme, this.mirror, this.time, s, this.gfx.q.detail), this.floorMat = this.level.floorMat, this.floorMat.envMap = this.scene.environment, this.scene.add(this.level.group), this.movers = new kl(r.movers, this.theme), this.level.town?.traffic(this.movers.items.filter((l) => l.t === "cab"), Hm), this.scene.add(this.movers.group), this.rush && this.movers.items.forEach((l, c) => this.activate(l, c < 1)), this.boxes = [...r.boxes, ...r.parked.map((l) => ({ x: l.x, z: l.z, r: l.r, hx: s[l.type].W / 2 - 0.05, hz: s[l.type].L / 2 - 0.05, kind: "car" }))], this.circles = [...r.circles, ...this.movers.items.filter((l) => l.hub).map((l) => l.hub)];
+      this.level = new Ol(this.gfx.r, r, this.theme, this.mirror, this.time, s, this.gfx.q.detail), this.floorMat = this.level.floorMat, this.floorMat.envMap = this.scene.environment, this.level.ring && (this.level.ring.floor.material.envMap = this.scene.environment), this.scene.add(this.level.group), this.movers = new kl(r.movers, this.theme), this.level.town?.traffic(this.movers.items.filter((l) => l.t === "cab"), Hm), this.scene.add(this.movers.group), this.rush && this.movers.items.forEach((l, c) => this.activate(l, c < 1)), this.boxes = [...r.boxes, ...r.parked.map((l) => ({ x: l.x, z: l.z, r: l.r, hx: s[l.type].W / 2 - 0.05, hz: s[l.type].L / 2 - 0.05, kind: "car" }))], this.circles = [...r.circles, ...this.movers.items.filter((l) => l.hub).map((l) => l.hub)];
       this.coins = new Coins(r.chips), this.chips = this.coins.items, this.scene.add(this.coins.group), this.spec = Do(this.save.car), this.view = this.spec, this.setCar(this.spec), this.car.spot.intensity = { neon: 140, vault: 70, orbit: 80, sky: 0 }[i], this.car.on = i === "sky" ? 0.75 : 1, this.audio.key = { neon: 0, sky: 3, vault: -2, orbit: 5 }[i], this.ui.mapInit(r), this.reset(), this.ui.show("hud"), this.free && this.world.enter(), this.probes();
     });
   }
@@ -2028,7 +2055,7 @@ var hh = class {
   }
   restart() {
     if (this.rush) return this.start("rush");
-    if (this.free) return this.world.home(), this.shield = 100, this.state = "play", this.ui.show("hud");
+    if (this.free) return this.world.redo(), this.shield = 100, this.state = "play", this.ui.show("hud");
     this.reset(), this.ui.show("hud");
   }
   pick() {
@@ -2119,12 +2146,13 @@ var hh = class {
   }
   sub(e, t) {
     let i = this.v;
-    i.step(e, t, this.theme.grip), this.cool -= e, this.zapC -= e;
-    for (let r of this.boxes) {
+    let far = this.free && this.world.out;
+    i.step(e, t, this.free ? this.world.grip(this.theme.grip) : this.theme.grip), this.cool -= e, this.zapC -= e, this.free && this.world.fence(e);
+    if (!far) for (let r of this.boxes) {
       let s = sh(i, r);
       s.hit && this.damage(zl(i, s), s.px, s.pz, s.nx, s.nz, r.kind);
     }
-    for (let r of this.circles) {
+    if (!far) for (let r of this.circles) {
       let s = oh(i, r.x, r.z, r.r);
       s.hit && this.damage(zl(i, s), s.px, s.pz, s.nx, s.nz, "pillar");
     }
@@ -2140,7 +2168,7 @@ var hh = class {
       this.damage(zl(i, s, o, a), s.px, s.pz, s.nx, s.nz, r.t);
     }
     if (this.free) for (let r of this.world.rivals.values()) {
-      if (!r.seen) continue;
+      if (!r.seen || r.ghost) continue;
       let s = sh(i, r.box);
       s.hit && this.damage(zl(i, s, r.vx, r.vz) * 0.5, s.px, s.pz, s.nx, s.nz, "car");
     }
@@ -2186,7 +2214,7 @@ var hh = class {
   }
   play(e) {
     let t = this.v, i = this.input.read(), r = this.state === "play";
-    for (r || Object.assign(i, { steer: 0, throttle: 0, boost: false, hand: true }), r && !this.started && (i.throttle || i.boost) && (this.started = true), this.movers.update(e, t.x, t.z), this.acc += e; this.acc >= Jl; ) this.step(Jl, i), this.acc -= Jl;
+    for (r || Object.assign(i, { steer: 0, throttle: 0, boost: false, hand: true }), this.free && this.world.held && Object.assign(i, { throttle: 0, boost: false, hand: true }), r && !this.started && (i.throttle || i.boost) && (this.started = true), this.movers.update(e, t.x, t.z), this.acc += e; this.acc >= Jl; ) this.step(Jl, i), this.acc -= Jl;
     let s = this.acc / Jl, o = hi(this.prev.x, t.x, s), a = hi(this.prev.z, t.z, s), l = this.prev.r + fr(t.r - this.prev.r) * s, c = this.car;
     c.root.position.set(o, 0, a), c.root.rotation.y = l, c.update(e, { brake: t.braking || t.hand && t.speed > 0.3 || !r, boost: t.boost, lat: t.lat, lon: t.lon, steer: t.steer, v: t.vf, hand: t.hand });
     let h = Math.sin(l), f = Math.cos(l), u = t.slip > 1.5 || t.hand && t.speed > 2.5;
@@ -2200,7 +2228,7 @@ var hh = class {
     }
     this.level.updateCones(e), this.fx.update(e), this.coins.tick(e, this.time.value);
     let p = this.pv || (this.pv = Object.create(t));
-    if (Object.setPrototypeOf(p, t), p.x = o, p.z = a, p.r = l, this.rig.update(e, p, this.time.value), this.audio.drive(true, t.vf, Math.abs(t.throttle), t.slip + (t.hand && t.speed > 2 ? 1.4 : 0), t.boost, this.spec.stats.vmax), !r) {
+    if (Object.setPrototypeOf(p, t), p.x = o, p.z = a, p.r = l, this.rig.update(e, p, this.time.value), this.audio.drive(true, t.vf, Math.abs(t.throttle), t.slip + (t.hand && t.speed > 2 ? 1.4 : 0), t.boost, t.s.vmax), !r) {
       this.endT += e, this.endT > (this.state === "done" ? 1.5 : 0.9) && !this.shown && (this.shown = true, this.showResult());
       return;
     }
@@ -2215,7 +2243,7 @@ var hh = class {
     if (this.rush && this.clock <= 0) return this.fail("time");
     let m = Math.min(this.sens[0].d, this.sens[1].d, this.sens[2].d), _ = Math.min(this.sens[3].d, this.sens[4].d, this.sens[5].d), M = t.gear < 0 ? _ : m;
     Math.abs(t.vf) > 0.15 && Math.abs(t.vf) < 7 && M < 1.7 ? (this.beepT -= e, this.beepT <= 0 && (this.audio.beep(t.gear < 0 ? 1180 : 1560), this.beepT = 0.07 + M * 0.26)) : this.beepT = 0, this.guide.update(p, !!this.save.set.guide && x.dist < 18 && t.speed < 9, M < 0.7 && Math.abs(t.vf) > 0.2);
-    let y = x.dist > 8.5;
+    let y = x.dist > 8.5 && !(this.free && this.world.out);
     if (this.arrow.visible = y && this.rig.mode !== 3, y) {
       let T = Math.atan2(this.tg.x - o, this.tg.z - a), S = 3.4 + Math.sin(this.time.value * 5) * 0.12;
       this.arrow.position.set(o + Math.sin(T) * S, 0.03, a + Math.cos(T) * S), this.arrow.rotation.y = T;
@@ -2269,13 +2297,14 @@ var hh = class {
     this.draw();
   }
   draw() {
-    let e = this.gfx, t = this.rig.cam, i = this.car.root.position, r = this.sun, w = this.state !== "menu" && this.level?.town, s = this.state === "menu" ? 8 : w ? 62 : 24, o = r.shadow.camera;
+    let e = this.gfx, t = this.rig.cam, i = this.car.root.position, r = this.sun, w = this.state !== "menu" && this.level?.town, far = w && this.world.out, s = this.state === "menu" ? 8 : far ? 92 : w ? 62 : 24, o = r.shadow.camera;
     o.right !== s && (o.left = o.bottom = -s, o.right = o.top = s, o.far = w ? 380 : 90, r.shadow.bias = w ? -2e-4 : -5e-4, r.shadow.normalBias = w ? 0.05 : 0.03, o.updateProjectionMatrix());
     let a = s * 2 / r.shadow.mapSize.x * 8, dx = Math.sin(this.car.root.rotation.y), dz = Math.cos(this.car.root.rotation.y);
     w && (dx = t.matrixWorld.elements[8] * -5, dz = t.matrixWorld.elements[10] * -5);
     let l = this.state === "menu" ? 0 : i.x + dx * 7, c = this.state === "menu" ? 0 : i.z + dz * 7;
     r.target.position.set(Math.round(l / a) * a, 0, Math.round(c / a) * a), r.position.copy(r.target.position).addScaledVector(this.sunDir, w ? 220 : 45);
     this.state === "menu" || this.rig.mode === 3 ? cut.uCar.value.set(0, -999, 0) : cut.uCar.value.set(i.x, 1, i.z);
+    w && this.level.ring?.cull(i.x, i.z);
     let h = this.floorMat.userData.u;
     h.uReflOn.value = 0;
     if (live.rt && this.state !== "menu" && this.car.root.visible) w && w.fill(i.x, i.z, 42), h.uRefl.value = null, this.car.root.visible = false, live.step(e.r, this.scene, i.x, 0.85, i.z), this.car.root.visible = true, live.u.uPK.value = 0.85;
