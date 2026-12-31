@@ -147,14 +147,12 @@ class Rival {
     while (b.length > 2 && b[1].t <= T) b.shift()
     const a = b[0], c = b[1]
     if (!a) return
-    let [x, z, r, vf, st, fl, vx, vz, lat, lon] = a.d
+    let [x, z, r, , , fl, vx, vz, lat, lon] = a.d
     if (c) {
-      const far = Math.hypot(c.d[0] - x, c.d[1] - z) > 14, k = far ? 1 : ht((T - a.t) / Math.max(1, c.t - a.t), 0, 1), m = i => a.d[i] + (c.d[i] - a.d[i]) * k
+      const far = Math.hypot(c.d[0] - x, c.d[1] - z) > 40, k = far ? 1 : ht((T - a.t) / Math.max(1, c.t - a.t), 0, 1), m = i => a.d[i] + (c.d[i] - a.d[i]) * k
       x = m(0)
       z = m(1)
       r += fr(c.d[2] - r) * k
-      vf = m(3)
-      st = m(4)
       fl = c.d[5]
       vx = m(6)
       vz = m(7)
@@ -164,13 +162,28 @@ class Rival {
     const e = ht((T - (c ? Math.max(c.t, a.t) : a.t)) / 1000, 0, 0.25)
     x += vx * e
     z += vz * e
-    if (e >= 0.25) vf = vx = vz = 0
+    if (e >= 0.25) vx = vz = 0
+    const p = this.pose
+    if (!p || Math.hypot(x - p.x, z - p.z) > 25) this.pose = { x, z, r, v: 0, steer: 0 }
+    else if (dt > 0) {
+      const q = 1 - Math.exp(-16 * dt), px = p.x, pz = p.z, pr = p.r
+      p.x += vx * dt
+      p.z += vz * dt
+      p.x += (x - p.x) * q
+      p.z += (z - p.z) * q
+      p.r = fr(pr + fr(r - pr) * q)
+      const go = (p.x - px) * Math.sin(p.r) + (p.z - pz) * Math.cos(p.r)
+      p.v = go / dt
+      if (Math.abs(p.v) > 0.4) p.steer = Qt(p.steer, ht(Math.atan(fr(p.r - pr) / go * (this.spec.zf - this.spec.zr)), -0.65, 0.65), 9, dt)
+    }
+    const { v, steer } = this.pose
+    ;({ x, z, r } = this.pose)
     Object.assign(this.box, { x, z, r })
     this.vx = vx
     this.vz = vz
     this.car.root.position.set(x, 0, z)
     this.car.root.rotation.y = r
-    this.car.update(dt, { brake: !!(fl & 1), boost: fl & 2 ? 1 : 0, hand: !!(fl & 4), lat, lon, steer: ht(st, -1, 1), v: vf })
+    this.car.update(dt, { brake: !!(fl & 1), boost: fl & 2 ? 1 : 0, hand: false, lat, lon, steer, v: dt > 0 ? v : 0 })
     if (fl & 8 && Math.random() < dt * 40) {
       const s = Math.random() < 0.5 ? 1 : -1, sx = Math.cos(r) * s * this.spec.W * 0.4, sz = -Math.sin(r) * s * this.spec.W * 0.4
       this.g.fx.smoke(x + sx + Math.sin(r) * this.spec.zr, z + sz + Math.cos(r) * this.spec.zr, vx, vz, 0.7)
@@ -483,7 +496,6 @@ export class World {
       } else if (now > c.back) {
         c.back = 0
         c.got = false
-        c.m.visible = true
       }
     }
     if (this.net) {
@@ -515,7 +527,7 @@ export class World {
   hud(e) {
     const g = this.g, v = g.v, cam = v.gear < 0 && g.rig.mode !== 2 && Math.abs(v.vf) > 0.05, warn = e.dist < 6 && e.inside && !e.okDir
     g.showCam = cam
-    g.ui.hud({ num: g.parks, title: Ee('world'), sub: warn ? Ee('turn') : Ee(g.tg.mode === 'out' ? 'jobOut' : 'jobAny'), warn, clock: g.save.credits.toLocaleString(No() === 'tr' ? 'tr-TR' : 'en-US'), csub: Ee('credits'), low: false, kmh: Math.round(Math.abs(v.vf) * 3.6), gear: Math.abs(v.vf) < 0.1 && !g.input.k.KeyW && !v.throttle ? 'P' : v.gear < 0 ? 'R' : 'D', nitro: v.nitro, shield: g.shield, cam, hold: e.ok ? Ee(v.speed < 0.5 ? 'hold' : 'stop') : '', prog: ht(g.hold, 0, 1), hint: '' })
+    g.ui.hud({ num: g.parks, title: Ee('world'), sub: warn ? Ee('turn') : Ee(g.tg.mode === 'out' ? 'jobOut' : 'jobAny'), warn, clock: g.save.credits.toLocaleString(No() === 'tr' ? 'tr-TR' : 'en-US'), csub: Ee('credits'), coin: true, low: false, kmh: Math.round(Math.abs(v.vf) * 3.6), gear: Math.abs(v.vf) < 0.1 && !g.input.k.KeyW && !v.throttle ? 'P' : v.gear < 0 ? 'R' : 'D', nitro: v.nitro, shield: g.shield, cam, hold: e.ok ? Ee(v.speed < 0.5 ? 'hold' : 'stop') : '', prog: ht(g.hold, 0, 1), hint: '' })
     g.ui.mapDraw(v, g.tg, g.movers.items, Math.sin(g.time.value * 6) > 0)
     g.ui.padDraw(v, g.tg, e, g.sens)
   }

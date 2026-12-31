@@ -481,7 +481,7 @@ export class Town {
     this.night = id === 'sky' ? 0 : 1
   }
   traffic(list, colors) {
-    list.forEach((m, i) => this.items.push({ box: m.box, type: m.kind, color: new ve(colors[i % colors.length]), run: true }))
+    list.forEach((m, i) => this.items.push({ box: m.box, m, type: m.kind, color: new ve(colors[i % colors.length]), run: true }))
     const types = new Map()
     for (const p of this.items) types.set(p.type, (types.get(p.type) || 0) + 1)
     for (const [t, n] of types) {
@@ -494,7 +494,11 @@ export class Town {
         this.group.add(q)
         return q
       })
-      this.sets.set(t, { ms, n: 0, L: g.L, W: g.W })
+      const c = g.car, w = new Ui(g.wheel, g.wheelM, n * 4)
+      w.castShadow = true
+      w.frustumCulled = false
+      this.group.add(w)
+      this.sets.set(t, { ms, w, car: c, axles: [[c.zf, c.rf, c.wf, 1], [c.zr, c.rr, c.wr, 0]], n: 0, L: g.L, W: g.W })
     }
     const flat = new Mt(1, 1).rotateX(-Math.PI / 2)
     this.sh = new Ui(flat, this.blob, this.items.length)
@@ -504,6 +508,29 @@ export class Town {
       q.renderOrder = 3
       q.frustumCulled = false
       this.group.add(q)
+    }
+  }
+  wheels(s, b, m) {
+    const a = s.w.instanceMatrix.array, c = s.car, sr = Math.sin(b.r), cr = Math.cos(b.r)
+    let k = s.n * 64
+    for (const [z, r, w, front] of s.axles) {
+      const y = b.r + (m && front ? m.steer : 0), sy = Math.sin(y), cy = Math.cos(y), q = m ? m.roll / r : 0, kr = r / c.rf, kw = w / c.wf, sq = Math.sin(q) * kr, cq = Math.cos(q) * kr, off = c.W / 2 - w / 2 - 0.025
+      for (let d = 1; d > -2; d -= 2, k += 16) {
+        a[k] = cy * d * kw
+        a[k + 1] = 0
+        a[k + 2] = -sy * d * kw
+        a[k + 4] = sy * sq
+        a[k + 5] = cq
+        a[k + 6] = cy * sq
+        a[k + 8] = sy * cq * d
+        a[k + 9] = -sq * d
+        a[k + 10] = cy * cq * d
+        a[k + 12] = b.x + off * d * cr + z * sr
+        a[k + 13] = r
+        a[k + 14] = b.z - off * d * sr + z * cr
+        a[k + 3] = a[k + 7] = a[k + 11] = 0
+        a[k + 15] = 1
+      }
     }
   }
   fill(x, z, max, fx, fz) {
@@ -517,6 +544,7 @@ export class Town {
       M.makeRotationY(b.r).setPosition(b.x, 0, b.z)
       for (const q of s.ms) M.toArray(q.instanceMatrix.array, s.n * 16)
       p.color.toArray(s.ms[0].instanceColor.array, s.n * 3)
+      this.wheels(s, b, p.m)
       s.n++
       M.makeRotationY(b.r).scale(v.set(s.W * 1.32, 1, s.L * 1.2)).setPosition(b.x, 0.014, b.z)
       M.toArray(this.sh.instanceMatrix.array, n++ * 16)
@@ -525,8 +553,8 @@ export class Town {
         M.toArray(this.pool.instanceMatrix.array, h++ * 16)
       }
     }
-    for (const s of this.sets.values()) for (const q of s.ms) {
-      q.count = s.n
+    for (const s of this.sets.values()) for (const q of [...s.ms, s.w]) {
+      q.count = q === s.w ? s.n * 4 : s.n
       q.visible = s.n > 0
       q.instanceMatrix.needsUpdate = true
       if (q.instanceColor) q.instanceColor.needsUpdate = true
