@@ -1,0 +1,94 @@
+import { C } from './three.js'
+
+export const SIGN = { blue: '#0b4bd8', white: '#f6f8fa', yellow: '#ffc21a', green: '#22c878', red: '#ec3b30', grey: '#9aa3ae', ink: '#14171c' }
+export const cut = { uCar: { value: new C(0, -999, 0) } }
+
+export function seeThru(m) {
+  m.onBeforeCompile = o => {
+    Object.assign(o.uniforms, cut)
+    o.vertexShader = o.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;').replace('#include <project_vertex>', '#include <project_vertex>\nvCut=(modelMatrix*vec4(transformed,1.)).xyz;')
+    o.fragmentShader = o.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCut;uniform vec3 uCar;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+vec3 cs=uCar-cameraPosition,cp=vCut-cameraPosition;float ct=dot(cp,cs)/dot(cs,cs);
+if(uCar.y>-9.&&ct<.8){float cd=length(cp-cs*max(ct,0.));
+if(smoothstep(.55,1.5,cd)<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.02)discard;}`)
+  }
+  m.customProgramCacheKey = () => 'cut'
+  return m
+}
+
+const make = (w, h) => {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  return [c, c.getContext('2d')]
+}
+
+export function signCanvas(s) {
+  const [c, x] = make(s, s), k = s / 256
+  x.scale(k, k)
+  x.fillStyle = SIGN.blue
+  x.beginPath()
+  x.roundRect(4, 4, 248, 248, 40)
+  x.fill()
+  x.strokeStyle = SIGN.white
+  x.lineWidth = 9
+  x.beginPath()
+  x.roundRect(17, 17, 222, 222, 29)
+  x.stroke()
+  x.fillStyle = SIGN.white
+  x.font = '700 200px Saira, sans-serif'
+  x.textAlign = 'center'
+  x.textBaseline = 'alphabetic'
+  x.fillText('P', 131, 199)
+  return c
+}
+
+export function tableCanvas() {
+  const [c, x] = make(2048, 2048), k = 2048 / 9
+  x.translate(1024, 1024)
+  x.strokeStyle = x.fillStyle = '#d9dde1'
+  x.lineWidth = 0.05 * k
+  x.beginPath()
+  x.arc(0, 0, 3.6 * k, 0, 7)
+  x.stroke()
+  x.font = `600 ${0.2 * k}px Saira, sans-serif`
+  x.textAlign = 'center'
+  x.textBaseline = 'middle'
+  for (let i = 0; i < 72; i++) {
+    const big = i % 6 === 0
+    x.save()
+    x.rotate(i * Math.PI / 36)
+    x.fillRect(-0.0125 * k, -3.6 * k, 0.025 * k, (big ? 0.26 : 0.12) * k)
+    if (big) {
+      x.rotate(Math.PI)
+      x.fillText((180 + i * 5) % 360, 0, 3.86 * k)
+    }
+    x.restore()
+  }
+  x.globalCompositeOperation = 'destination-out'
+  let r = 7
+  const rnd = () => (r = r * 16807 % 2147483647) / 2147483647
+  for (let i = 0; i < 2600; i++) {
+    x.globalAlpha = rnd() * 0.5
+    x.fillRect((rnd() - 0.5) * 2048, (rnd() - 0.5) * 2048, 2 + rnd() * 16, 1 + rnd() * 3)
+  }
+  return c
+}
+
+export function plateDraw(x, t) {
+  x.fillStyle = '#f4f5f6'
+  x.fillRect(0, 0, 512, 116)
+  x.fillStyle = SIGN.blue
+  x.fillRect(0, 0, 54, 116)
+  x.fillStyle = '#fff'
+  x.textAlign = 'center'
+  x.textBaseline = 'middle'
+  x.font = '700 30px Saira, sans-serif'
+  x.fillText('99', 27, 88)
+  x.fillStyle = '#15181d'
+  x.font = '700 92px Saira, sans-serif'
+  x.fillText(t.toUpperCase().slice(0, 9), 283, 64, 430)
+  x.strokeStyle = '#15181d'
+  x.lineWidth = 6
+  x.strokeRect(3, 3, 506, 110)
+}

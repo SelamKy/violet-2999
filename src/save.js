@@ -1,0 +1,41 @@
+const num = (v, d = 0) => Number.isFinite(+v) && +v >= 0 ? +v : d
+const pick = (v, list, d) => list.includes(v) ? v : d
+
+export function fix(e, n, { cars, paints, neons, themes }) {
+  e = e && typeof e === 'object' ? e : {}
+  const s = { ...n.set, ...e.set }, owned = cars.filter(c => c === 'kite' || Array.isArray(e.owned) && e.owned.includes(c))
+  const okPaint = i => Number.isInteger(i) && i >= 0 && i < paints
+  return {
+    ...n, ...e, owned,
+    credits: Math.floor(num(e.credits)),
+    car: pick(e.car, owned, 'kite'),
+    paint: Object.fromEntries(Object.entries(e.paint || {}).filter(([c, i]) => cars.includes(c) && okPaint(i))),
+    paints: Array.isArray(e.paints) ? e.paints.filter(okPaint) : [],
+    neon: Number.isInteger(e.neon) && e.neon >= 0 && e.neon < neons ? e.neon : 0,
+    plate: String(e.plate || n.plate).slice(0, 9),
+    name: String(e.name || '').slice(0, 14),
+    stars: n.stars.map((_, i) => Math.min(3, Math.floor(num(e.stars?.[i])))),
+    best: n.best.map((_, i) => num(e.best?.[i])),
+    rush: num(e.rush),
+    set: {
+      quality: pick(s.quality, ['auto', 'low', 'medium', 'high', 'ultra'], 'auto'),
+      sfx: Math.min(1, num(s.sfx, 0.8)),
+      mus: Math.min(1, num(s.mus, 0.5)),
+      guide: +s.guide ? 1 : 0,
+      lang: pick(s.lang, ['tr', 'en'], n.set.lang),
+      world: pick(s.world, themes, n.set.world)
+    }
+  }
+}
+
+export const pack = s => 'VLT1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s))))
+
+export function unpack(t) {
+  if (!t.startsWith('VLT1.')) return null
+  try {
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(5)), c => c.charCodeAt(0))))
+    return o && typeof o === 'object' && Array.isArray(o.stars) ? o : null
+  } catch {
+    return null
+  }
+}

@@ -1,0 +1,6 @@
+[build]
+  command = "mkdir -p dist && node build.mjs --out=dist/index.html"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
