@@ -1,5 +1,5 @@
 export const TR = {
-  fxT: 'Sarsıntı ve hız efektleri', tow: 'Hava koridoru', driftX: 'Temiz drift çıkışı',
+  gearT: 'Vites', man: 'Manuel', shiftU: 'Vites artır', shiftD: 'Vites düşür', fxT: 'Sarsıntı ve hız efektleri', tow: 'Hava koridoru', driftX: 'Temiz drift çıkışı',
   horn: 'Korna',
   camera: 'Kamera',
   respawn: 'Başlangıca dön',
@@ -38,11 +38,11 @@ export const TR = {
   hostN: 'Kurucu', readyY: 'Hazır', readyN: 'Bekliyor', readyB: 'Hazırım', unready: 'Hazır değilim', startM: 'Maçı başlat', carT: 'Araç', lenT: 'Süre', minute: 'dk',
   needP: 'Başlamak için en az 2 oyuncu gerekli.', waitR: 'Herkesin hazır olması bekleniyor.', waitH: 'Kurucunun başlatması bekleniyor.', allR: 'Herkes hazır.', matchOn: 'Maç sürüyor.', toLobby: 'Lobiye dön', leaveR: 'Odadan ayrıl', lostR: 'Kurucu ayrıldı, oda kapandı.',
   goldB: 'Altın alan', fineB: 'Hassas', backB: 'Geri park', nitroP: 'Nitro', shockP: 'Şok dalgası', oilP: 'Yağ',
-  ctl2: ['E', 'Güç kullan (online Rush)', 'T', 'Sohbet (açık dünya)', '1 2 3 4', 'İfade (açık dünya)', 'F', 'Yarış başlat (açık dünya)'],
+  ctl2: ['Z / X', 'Vites düşür / artır (manuel)', 'E', 'Güç kullan (online Rush)', 'T', 'Sohbet (açık dünya)', '1 2 3 4', 'İfade (açık dünya)', 'F', 'Yarış başlat (açık dünya)'],
   race: 'Yarış', raceS: 'Halka yolda sprint ya da tam tur. Tek başına rekorunu kır, odada kurucu başlatır.', raceT: 'Yarış türü', sprint: 'Sprint', lap: 'Tur', eq: 'Eşit araç', eqS: 'Herkes kurucunun aracının performansıyla yarışır', raceGo: 'Yarışı başlat', raceRun: 'Yarış sürüyor', raceOut: 'Yarıştan çık', raceK: 'F ile yarışı başlat', raceH: 'Yarışı oda kurucusu başlatır', toRing: 'Starta git', ready2: 'Hazır ol', go2: 'BAŞLA', wrong: 'Ters yöndesin', miss: 'Kontrol noktası atlandı, geri dön', cp: 'Kontrol', topS: 'En yüksek', trap: 'Hız kapısı', results: 'Sonuçlar', rematch: 'Rövanş', close: 'Kapat', dnf: 'Bitiremedi', racing: 'Yolda', newBest: 'Yeni rekor', rank: 'Sıra', pbTop: 'En yüksek hız', leftR: 'yarıştan çıktı', specR: 'Yarış sürüyor, sıradakine katılırsın'
 }
 export const EN = {
-  fxT: 'Shake and speed effects', tow: 'Slipstream', driftX: 'Clean drift exit',
+  gearT: 'Gearbox', man: 'Manual', shiftU: 'Shift up', shiftD: 'Shift down', fxT: 'Shake and speed effects', tow: 'Slipstream', driftX: 'Clean drift exit',
   horn: 'Horn',
   camera: 'Camera',
   respawn: 'Back to spawn',
@@ -82,6 +82,6 @@ export const EN = {
   hostN: 'Host', readyY: 'Ready', readyN: 'Waiting', readyB: 'Ready', unready: 'Not ready', startM: 'Start match', carT: 'Car', lenT: 'Length', minute: 'min',
   needP: 'At least 2 players are needed to start.', waitR: 'Waiting for everyone to be ready.', waitH: 'Waiting for the host to start.', allR: 'Everyone is ready.', matchOn: 'Match in progress.', toLobby: 'Back to lobby', leaveR: 'Leave room', lostR: 'The host left, the room is closed.',
   goldB: 'Golden bay', fineB: 'Precise', backB: 'Backed in', nitroP: 'Nitro', shockP: 'Shockwave', oilP: 'Oil slick',
-  ctl2: ['E', 'Use power-up (online Rush)', 'T', 'Chat (open world)', '1 2 3 4', 'Emote (open world)', 'F', 'Start race (open world)'],
+  ctl2: ['Z / X', 'Shift down / up (manual)', 'E', 'Use power-up (online Rush)', 'T', 'Chat (open world)', '1 2 3 4', 'Emote (open world)', 'F', 'Start race (open world)'],
   race: 'Race', raceS: 'A sprint or a full lap on the ring road. Beat your best solo, or let the host start it in a room.', raceT: 'Race type', sprint: 'Sprint', lap: 'Lap', eq: 'Equal cars', eqS: "Everyone races with the host's car performance", raceGo: 'Start race', raceRun: 'Race in progress', raceOut: 'Leave race', raceK: 'Press F to start the race', raceH: 'The host starts the race', toRing: 'Go to start', ready2: 'Get ready', go2: 'GO', wrong: 'Wrong way', miss: 'Checkpoint missed, go back', cp: 'Checkpoint', topS: 'Top', trap: 'Speed trap', results: 'Results', rematch: 'Rematch', close: 'Close', dnf: 'Not finished', racing: 'Racing', newBest: 'New best', rank: 'Rank', pbTop: 'Top speed', leftR: 'left the race', specR: 'Race in progress, you join the next one'
 }

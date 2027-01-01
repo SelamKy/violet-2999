@@ -188,6 +188,7 @@ export class Rival {
     this.vz = vz
     this.car.root.position.set(x, 0, z)
     this.car.root.rotation.y = r
+    this.honk = !!(fl & 16)
     this.car.update(dt, { brake: !!(fl & 1), boost: fl & 2 ? 1 : 0, hand: false, lat, lon, steer, v: dt > 0 ? v : 0 })
     if (fl & 8 && Math.random() < dt * 40) {
       const s = Math.random() < 0.5 ? 1 : -1, sx = Math.cos(r) * s * this.spec.W * 0.4, sz = -Math.sin(r) * s * this.spec.W * 0.4
@@ -410,19 +411,10 @@ export class World {
       this.line(p.n, m.d)
       this.g.audio.click()
     } else if (m.k === 'e') r?.tag.say(EMO[m.d], true)
-    else if (m.k === 'h' && r) this.horn(ht(1 - Math.hypot(r.box.x - this.g.v.x, r.box.z - this.g.v.z) / 90, 0, 1))
-  }
-  horn(k = 1) {
-    if (k < 0.03) return
-    this.g.audio.tone(415, 0.4, 'square', 0.09 * k)
-    this.g.audio.tone(523, 0.4, 'square', 0.08 * k)
   }
   key(c) {
     if (c === 'KeyT') this.chat()
-    else if (c === 'KeyH') {
-      this.horn()
-      this.net?.send({ k: 'h' })
-    } else if (c === 'KeyF') {
+    else if (c === 'KeyF') {
       if (!this.race.mine) this.race.start()
     } else if (/^Digit[1-4]$/.test(c)) this.emote(+c[5] - 1)
     else return false
@@ -560,7 +552,7 @@ export class World {
       this.sendT -= dt
       if (this.sendT <= 0) {
         this.sendT = 1 / 18
-        const fl = (v.braking ? 1 : 0) | (v.boost > 0.3 ? 2 : 0) | (v.hand ? 4 : 0) | (v.slip > 1.5 ? 8 : 0)
+        const fl = (v.braking ? 1 : 0) | (v.boost > 0.3 ? 2 : 0) | (v.hand ? 4 : 0) | (v.slip > 1.5 ? 8 : 0) | (g.hornOn ? 16 : 0)
         this.net.send({ k: 's', d: [v.x, v.z, v.r, live ? v.vf : 0, v.steer, fl, live ? v.vx : 0, live ? v.vz : 0, v.lat, v.lon, now].map(r3) })
       }
     }
@@ -585,7 +577,7 @@ export class World {
   }
   hud(e) {
     if (this.race.mine) return this.race.hud()
-    const g = this.g, v = g.v, cam = v.gear < 0 && g.rig.mode !== 2 && Math.abs(v.vf) > 0.05, warn = e.dist < 6 && e.inside && !e.okDir
+    const g = this.g, v = g.v, cam = v.gear < 0 && g.rig.mode < 2 && Math.abs(v.vf) > 0.05, warn = e.dist < 6 && e.inside && !e.okDir
     g.showCam = cam
     g.ui.hud({ num: g.parks, title: Ee('world'), sub: warn ? Ee('turn') : Ee(g.tg.mode === 'out' ? 'jobOut' : 'jobAny'), warn, clock: g.save.credits.toLocaleString(No() === 'tr' ? 'tr-TR' : 'en-US'), csub: Ee('credits'), coin: true, low: false, kmh: Math.round(Math.abs(v.vf) * 3.6), gear: Math.abs(v.vf) < 0.1 && !g.input.k.KeyW && !v.throttle ? 'P' : v.gear < 0 ? 'R' : 'D', nitro: v.nitro, shield: g.shield, cam, hold: e.ok ? Ee(v.speed < 0.5 ? 'hold' : 'stop') : '', prog: ht(g.hold, 0, 1), hint: this.race.hint() })
     g.ui.mapDraw(v, g.tg, g.movers.items, Math.sin(g.time.value * 6) > 0)

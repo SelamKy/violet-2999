@@ -700,7 +700,7 @@ export class Arena {
     }
   }
   pose() {
-    const v = this.g.v, fl = (v.braking ? 1 : 0) | (v.boost > 0.3 ? 2 : 0) | (v.hand ? 4 : 0) | (v.slip > 1.5 ? 8 : 0)
+    const v = this.g.v, fl = (v.braking ? 1 : 0) | (v.boost > 0.3 ? 2 : 0) | (v.hand ? 4 : 0) | (v.slip > 1.5 ? 8 : 0) | (this.g.hornOn ? 16 : 0)
     this.net?.send({ k: 's', d: [v.x, v.z, v.r, v.vf, v.steer, fl, v.vx, v.vz, v.lat, v.lon, performance.now()].map(r3) })
   }
   tick(dt) {
@@ -800,7 +800,7 @@ export class Arena {
     return [...this.st.p].sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[0] - b[0])
   }
   hud(x) {
-    const g = this.g, v = g.v, p = this.mine || [this.me, 0, 0, 0, 0, 0], t = Math.ceil(this.left), cam = v.gear < 0 && g.rig.mode !== 2 && Math.abs(v.vf) > 0.05
+    const g = this.g, v = g.v, p = this.mine || [this.me, 0, 0, 0, 0, 0], t = Math.ceil(this.left), cam = v.gear < 0 && g.rig.mode < 2 && Math.abs(v.vf) > 0.05
     g.showCam = cam
     g.ui.hud({
       num: p[1], title: Ee('rushO'), sub: `${Ee('rank')} ${this.order().findIndex(o => o[0] === this.me) + 1}/${this.st.p.length}`, warn: false,

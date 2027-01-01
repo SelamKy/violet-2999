@@ -30,6 +30,7 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `arena.js`: online Rush. `AD` arena layout, `Arena` (lobby, match, bays, power-ups, car contact, HUD, podium). The host owns `st` and broadcasts it whole (`m`) plus one-off events (`x`); clients only ask (`b` claim, `u` use, `y` ready, `p` profile).
 - `cars.js`: `CARS`, the cars appended to `mr`.
 - `city.js`: `Town` (towers, trees, signs, traffic) and `Probe` (live reflections). Used only by layouts with `blds`.
+- `cockpit.js`: `Cockpit`, `g.cab`, the first-person interior (camera mode 3). Exists only while that view is active; `BASE`/`CABS` hold the per-car layout, colours, wheel and cluster. Everything is in eye space (x left, y up, z forward) in its own scene, drawn over the world after a depth clear. `tick` runs wheel, hands (`grab`, `target`, two-bone `reach`) and screens, `place` the head and camera, `views` the mirror and reversing camera.
 - `coin.js`: `Coins`, the collectible credits of a level (instanced token, glow disc, beam, pickup animation).
 - `ring.js`: ring road around the open world. `at(s, d)` / `loc(x, z)` map lap distance and lateral offset, `wall` / `fence` are its analytic barriers, `Track` counts checkpoints, `Ring` is the mesh, `RINGFLOOR` the road shader (built from the same constants).
 - `race.js`: `Race`, sprint and lap races, speed trap, results and its UI; owned by `World` as `world.race`. The host starts a race, each client times itself.
@@ -83,7 +84,7 @@ Import from `./three.js`, not `three`. If a class is missing, find its alias in 
 - Career level: `pr` (five per theme, in order). Fields: `size`, `start [x,z,deg]`, `target [x,z,deg,'any'|'out']`, `par`, `rows`, `walls`, `pillars`, `cones`, `movers`, `chips`. `out` means backing in.
 - Open-world map: `WD` in `world.js`; roads lie at x/z = -96, -32, 32, 96. `ring: true` adds the ring road; its size, gates, start, finish and speed trap are the constants at the top of `ring.js`.
 - Car, paint, neon: `mr` (newer cars in `cars.js`), `Xn`, `Lo`. Saves store paint and neon by index and stars by level index, so append, never reorder.
-- Driving feel: `Bl.step` and `stats` in `mr` (`vmax` real top speed in m/s, `low` and `acc` the launch curve, `pull` the multiplier of the shared `PULL` curve above 60 km/h). `GEARS` holds the 7 shift points as fractions of `vmax`. Keep behaviour below 60 km/h (16.7 m/s) as it is: parking depends on it. Theme light, fog, grip: `km`.
+- Driving feel: `Bl.step` and `stats` in `mr` (`vmax` real top speed in m/s, `low` and `acc` the launch curve, `pull` the multiplier of the shared `PULL` curve above 60 km/h). `GEARS` holds the 7 shift points as fractions of `vmax`. `man`/`ask` are the manual gearbox. Keep behaviour below 60 km/h (16.7 m/s) as it is: parking depends on it. Theme light, fog, grip: `km`.
 - Text: add every key to both `TR` and `EN` in `lang.js`, read it with `Ee('key')`. The menu text "20 görev, 4 bölge" and the `/60` star total are hardcoded.
 - Interface: HTML in `Zl` (open-world menu in `World.menu`), styles in `ui.css` or `extra.css`.
 

@@ -24,6 +24,7 @@ export function fix(e, n, { cars, paints, neons, themes }) {
       mus: Math.min(1, num(s.mus, 0.5)),
       guide: +s.guide ? 1 : 0,
       fx: +s.fx ? 1 : 0,
+      gear: pick(s.gear, ['auto', 'man'], 'auto'),
       steer: pick(s.steer, ['slider', 'arrows', 'wheel'], 'slider'),
       bsize: Math.min(1.3, Math.max(0.8, num(s.bsize, 1))),
       bop: Math.min(1, Math.max(0.3, num(s.bop, 0.8))),

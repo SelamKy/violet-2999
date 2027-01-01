@@ -57,6 +57,8 @@
 .tch #hud .spd .v>b{font-size:42px}
 .tch #hud .v+.bar{margin-top:10px}
 .tch #hud .bar{margin-top:6px;font-size:13px}
+.tch .ckp #hud .spd .v,.tch .ckp #hud .tach,.tch .ckp #hud .spd::before{display:none}
+.tch .ckp #hud .bar{text-shadow:0 1px 3px #000}
 .tch #hud .gr{gap:6px}
 .tch #hud .gr em{font-size:14px;padding-bottom:3px}
 .tch #hud .hold,.tch #hud .hint,.tch #hud .tow{bottom:calc(var(--b) + 112px)}
@@ -108,7 +110,10 @@
 #touch .tb.nt::before{background:linear-gradient(0deg,#ffb13d73 var(--n,0%),#0000 var(--n,0%)),linear-gradient(#20242bf0,#0d0f13f0)}
 .tch #touch .tb.dn{transform:translateY(2px) scale(.95);color:#160500}
 #touch .tb.dn::before{background:var(--white);box-shadow:0 0 22px #ff5426b3,inset 0 -4px var(--em)}
-#touch .tb.no{display:none}
+#touch .tb.no,.tch #touch:not(.man) .pdl{display:none}
+#touch .tb.pdl::before{box-shadow:inset 0 0 0 1.5px #ff5426cc,inset 0 3px #ffffff1f,0 3px 10px #0006}
+#touch .act .pdl{width:var(--m);height:var(--m)}
+#touch.man .act,#touch.man .mini{gap:7px}
 #touch .o-item{padding:0}
 #touch .o-item img{width:80%;height:80%;pointer-events:none;justify-self:center;align-self:center}
 #touch .o-menu svg+svg,#touch .o-menu.net svg{display:none}

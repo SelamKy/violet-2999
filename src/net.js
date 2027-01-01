@@ -1,12 +1,12 @@
 import { Peer } from 'peerjs'
 import { BOUND } from './ring.js'
 
-const PROTO = 6, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const PROTO = 7, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('')
 
 export const tidyCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)
 
-const LIM = [...BOUND, 7, 160, 3, 15, 160, 160, 9999, 9999, 1e11]
+const LIM = [...BOUND, 7, 160, 3, 31, 160, 160, 9999, 9999, 1e11]
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b
 const near = (v, a, b) => Number.isFinite(v) && v >= a && v <= b
 
@@ -57,7 +57,7 @@ export const clean = m => {
   if (m.k === 'b') return int(m.d, 1, 1e6) ? { k: 'b', d: m.d } : null
   if (m.k === 'y') return int(m.d, 0, 1) ? { k: 'y', d: m.d } : null
   if (m.k === 'u') return { k: 'u' }
-  return m.k === 'h' ? { k: 'h' } : null
+  return null
 }
 
 export class Net {
