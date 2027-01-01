@@ -310,7 +310,7 @@ export class Race {
       const seg = el('div', 'rt')
       NAMES.forEach((k, i) => seg.append(btn('w-rt', i, Ee(k), this.opt.t === i ? 'on' : '')))
       if (this.w.net) seg.append(btn('w-eq', null, Ee('eq'), this.opt.q ? 'on' : '', Ee('eqS')))
-      e.append(seg, btn('w-race', null, `${Ee('raceGo')} (F)`, 'go'))
+      e.append(seg, btn('w-race', null, Ee('raceGo') + (this.g.mob.on ? '' : ' (F)'), 'go'))
     } else e.append(el('span', '', Ee(this.on ? 'raceRun' : 'raceH')))
     e.append(btn('w-ring', null, Ee('toRing')))
   }
@@ -352,7 +352,7 @@ export class Race {
   }
   hint() {
     const { x, z, speed } = this.g.v, o = loc(x, z)
-    return !this.on && Math.abs(o.d) < 18 && Math.abs(o.s - START) < 45 && speed < 12 ? Ee(this.can ? 'raceK' : 'raceH') : ''
+    return !this.on && Math.abs(o.d) < 18 && Math.abs(o.s - START) < 45 && speed < 12 ? Ee(this.can ? this.g.mob.on ? 'raceM' : 'raceK' : 'raceH') : ''
   }
   map(x, c) {
     const p = spot(START), { w, h } = this.g.ui.mk, [a, b] = c(p.x, p.z), mx = Math.max(7, Math.min(w - 7, a)), my = Math.max(7, Math.min(h - 7, b))

@@ -434,6 +434,7 @@ export class World {
   chat() {
     const i = at('#say')
     i.classList.add('on')
+    if (this.g.mob.on) i.focus()
     setTimeout(() => i.focus(), 0)
   }
   chatOff() {

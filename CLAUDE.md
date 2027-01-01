@@ -7,7 +7,7 @@ Futuristic 3D parking game for the browser (WebGL): 20-job career, timed rush mo
 - `npm run build`: bundles `src/` into `index.html` (under a second). A clean build is the only automated check.
 - `npm run watch`: rebuilds on JS/CSS changes.
 - `node build.mjs --dev`: also exposes the game instance as `window.G` for the console.
-- Netlify builds to `dist/index.html`.
+- Netlify builds to `dist/index.html`. Any `--out` ending in `index.html` outside the root also gets the PWA files (manifest, icons, `sw.js`) from `pwa.mjs`; the root `index.html` stays a single file without them.
 
 `index.html`, `dist/`, `yedek/` (old versions) and `node_modules/` are gitignored. Edit `src/`, never `index.html`.
 
@@ -33,6 +33,9 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `coin.js`: `Coins`, the collectible credits of a level (instanced token, glow disc, beam, pickup animation).
 - `ring.js`: ring road around the open world. `at(s, d)` / `loc(x, z)` map lap distance and lateral offset, `wall` / `fence` are its analytic barriers, `Track` counts checkpoints, `Ring` is the mesh, `RINGFLOOR` the road shader (its constants repeat the JS geometry).
 - `race.js`: `Race`, sprint and lap races, speed trap, results and its UI; owned by `World` as `world.race`. The host starts a race, each client times itself.
+- `mobile.js`: `Mobile`, `g.mob`, everything for touch devices (`mob.on`, body class `tch`): touch controls (`data-k` held, `data-p` key press), steering types, race/room drawer, fullscreen, install, service worker. Inactive on desktop.
+- `mobile.css`: all touch styles, scoped under `.tch`; phones are `max-height:520px`.
+- `sw.js`: service worker template, network first; `pwa.mjs` fills in the build id.
 - `net.js`: PeerJS networking. The host relays; `clean()` validates every incoming message.
 - `save.js`: `fix()` sanitises saves; `pack`/`unpack` handle save codes.
 - `lang.js`: newer TR/EN strings, merged over `t0` in `game.js`.
@@ -50,7 +53,7 @@ Grep `<name> = class`, or `<name> = ` for data.
 | `Zl` | UI: HTML, screens, HUD, minimap | `pr` / `Gm` | 20 career levels / rush map |
 | `El` | renderer, post chain, adaptive resolution | `mr` | cars (stats and body shape) |
 | `Bl` | car physics | `Xn` / `Lo` | paints / neon colours |
-| `Il` | car model | `lv` | quality presets |
+| `Il` | car model | `lv` | quality presets (`phone` is the automatic one on phones) |
 | `Ol` | level geometry | `Fo` | stars needed per district |
 | `kl` | moving obstacles | `r0` / `tidy` | default save / sanitise save |
 | `Hl` | parking target marker | `Ee(key)` / `No()` | translate / current language |
@@ -65,7 +68,7 @@ Grep `<name> = class`, or `<name> = ` for data.
 - `state`: boot, menu, play, pause, done, fail. Modes: `free` = open world, `rush` = rush, `duel` = online Rush, otherwise career level `idx`.
 - Online (`g.online`) pause and settings never stop the game: `g.block` only mutes the driving input.
 - `start(index | 'rush' | 'world' | 'duel')` builds a level and `menu(screen)` returns to the menu; both go through the `go()` fade.
-- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`, `a-` to `Arena.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
+- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`, `a-` to `Arena.act()`, `m-` to `Mobile.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
 - The open world with theme `sky` renders as `day`. `vault` is career/rush only.
 - Render layers: 0 appears in the floor mirror, 1 does not.
 

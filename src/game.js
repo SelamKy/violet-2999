@@ -2,6 +2,7 @@ import { px, g0, w0, br, ca, To, Si, An, En, nt, ke, Fe, yt, $, up, oi, C, ft, F
 import { World, WD, THEMES } from './world.js'
 import { Arena, AD } from './arena.js'
 import { CARS } from './cars.js'
+import { Mobile } from './mobile.js'
 import { Coins } from './coin.js'
 import { Ring, RINGFLOOR, GATES, ringMap, clearOf, atGate } from './ring.js'
 import { Town, CITYFLOOR, shine, still, live, lap } from './city.js'
@@ -69,6 +70,7 @@ void main(){vec3 o=s(0.,0.)*4.+(s(-1.,0.)+s(1.,0.)+s(0.,-1.)+s(0.,1.))*2.+s(-1.,
 gl_FragColor=vec4(o*amt/16.,1.);}`, av = `varying vec2 vUv;uniform sampler2D tex;uniform float exposure;
 void main(){vec2 u=vec2(1.-vUv.x,vUv.y);vec3 c=texture2D(tex,u).rgb*exposure;c=c/(c+.55)*1.25;float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,.7);
 c=pow(clamp(c,0.,1.),vec3(1./2.2));c*=.93+.07*sin(vUv.y*700.);gl_FragColor=vec4(c,1.);}`, lv = {
+  phone: { msaa: 2, shadow: 1024, reflect: 0, dpr: 1.5, ss: 1, detail: 1, bloom: 4, ao: 0, probe: 0 },
   low: { msaa: 0, shadow: 1024, reflect: 0, dpr: 1, ss: 1, detail: 0, bloom: 4, ao: 0, probe: 0 },
   medium: { msaa: 2, shadow: 1536, reflect: 0.4, dpr: 1.25, ss: 1, detail: 1, bloom: 5, ao: 8, probe: 128 },
   high: { msaa: 4, shadow: 2048, reflect: 0.6, dpr: 1.6, ss: 1, detail: 2, bloom: 6, ao: 12, probe: 256 },
@@ -89,7 +91,7 @@ c=pow(clamp(c,0.,1.),vec3(1./2.2));c*=.93+.07*sin(vUv.y*700.);gl_FragColor=vec4(
   }
   resize() {
     let e = window.innerWidth, t = window.innerHeight;
-    this.w = e, this.h = t, this.dpr = Math.min(window.devicePixelRatio || 1, this.q.dpr), this.r.setPixelRatio(this.dpr), this.r.setSize(e, t, false), this.alloc();
+    this.w = e, this.h = t, this.dpr = Math.min(window.devicePixelRatio || 1, this.q.dpr, this.lim || 9), this.r.setPixelRatio(this.dpr), this.r.setSize(e, t, false), this.alloc();
   }
   alloc() {
     let k = this.dpr * this.scale * this.q.ss, e = Math.max(2, Math.round(this.w * k)), t = Math.max(2, Math.round(this.h * k));
@@ -1537,7 +1539,7 @@ var ql = class {
     }), addEventListener("keyup", (e) => this.k[e.code] = 0), addEventListener("blur", () => this.k = {}), this.pad = {};
   }
   read() {
-    let e = this.k, t = this.t, i = (e.KeyA || e.ArrowLeft ? 1 : 0) - (e.KeyD || e.ArrowRight ? 1 : 0), r = (e.KeyW || e.ArrowUp || t.gas ? 1 : 0) - (e.KeyS || e.ArrowDown || t.brake ? 1 : 0), s = e.Space || t.hand, o = e.ShiftLeft || e.ShiftRight || t.boost, a = false;
+    let e = this.k, t = this.t, i = (e.KeyA || e.ArrowLeft || t.left ? 1 : 0) - (e.KeyD || e.ArrowRight || t.right ? 1 : 0), r = (e.KeyW || e.ArrowUp || t.gas ? 1 : 0) - (e.KeyS || e.ArrowDown || t.brake ? 1 : 0), s = e.Space || t.hand, o = e.ShiftLeft || e.ShiftRight || t.boost, a = false;
     this.touchSteer && (i = this.touchSteer, a = true);
     let l = navigator.getGamepads?.()?.[0];
     if (l?.connected) {
@@ -1713,7 +1715,7 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
 <div class="hold"><span></span><i><b></b></i></div>
 <div class="hint"></div>
 <canvas id="pad"></canvas>
-  <div id="soc"><div class="race"></div><div class="trap"></div><div class="room"></div><div class="emo">${["👋", "😂", "🔥", "👍"].map((o, a) => `<button data-a="w-emo" data-v="${a}">${o}</button>`).join("")}<button data-a="w-say">T</button></div><div class="log"></div></div>
+  <div id="soc"><div class="dr"><div class="race"></div><div class="trap"></div><div class="room"></div><div class="emo">${["👋", "😂", "🔥", "👍"].map((o, a) => `<button data-a="w-emo" data-v="${a}">${o}</button>`).join("")}<button data-a="w-say">${e.mob.on ? "\u{1F4AC}" : "T"}</button></div></div><div class="log"></div></div>
   <input id="say" maxlength="80" autocomplete="off" placeholder="${Ee("say")}">
 <div class="spd"><div class="tach"><i></i></div><div class="v"><b class="num">0</b><small>km/h</small><div class="gr">${["P", "R", "D"].map((o) => `<em data-g="${o}">${o}</em>`).join("")}</div></div>
   <div class="bar">${Ee("nitro")}<i><b></b></i></div><div class="bar sh">${Ee("shield")}<i><b></b></i></div></div>
@@ -1736,15 +1738,15 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
 <div class="scr" id="lobby">${t("rushO", "a-leave")}<div class="cols"><div class="panel"></div></div></div>
 <div class="scr" id="crew">${t("crew")}<div class="cols"><div class="panel"><p class="lab">${Ee("crewS")}</p><h2>Abdulselam Kaya</h2><h2>Serhat Enes Uçan</h2></div></div></div>
 <div class="scr" id="settings">${t("settings", "closeset")}<div class="cols"><div class="panel" id="opts"></div>
-<div class="panel"><h2>${Ee("controls")}</h2><div class="keys">${Ee("ctl").map((o, a) => a % 2 ? `<span>${o}</span>` : `<b>${o}</b>`).join("")}</div></div></div></div>
+${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${Ee("controls")}</h2><div class="keys">${Ee("ctl").map((o, a) => a % 2 ? `<span>${o}</span>` : `<b>${o}</b>`).join("")}</div></div>`}</div></div>
 <div class="scr modal" id="pause"><div class="box"><h2>${Ee("paused")}</h2><div class="btns"><button class="p" data-a="resume">${Ee("resume")}</button><button class="rs" data-a="restart">${Ee("restart")}</button><button data-a="settings">${Ee("settings")}</button><button data-a="quit">${Ee("menu")}</button></div></div></div>
 <div class="scr modal" id="result"><div class="box"></div></div>
 <div class="wallet num"></div>
-<div id="touch"><div class="st"><i></i></div><div class="pd"><button data-k="hand">${Ee("hand")}</button><button class="gas" data-k="gas">${Ee("gas")}</button><button data-k="boost">${Ee("nitro")}</button><button data-k="brake" style="grid-column:span 2">${Ee("brake")}</button></div></div>`;
+<div id="touch"></div>`;
     let i = at("#hud");
     this.h = { obj: at(".obj", i), num: at(".obj b", i), ttl: at(".obj strong", i), sub: at(".obj span", i), clock: at(".clock", i), clk: at(".clock b", i), csub: at(".clock span", i), tac: at(".tach i", i), v: at(".spd .v b", i), gear: [...i.querySelectorAll(".gr em")], nit: at(".bar i b", i), sh: at(".bar.sh", i), shb: at(".bar.sh i b", i), msg: at(".msg", i), hold: at(".hold", i), holdT: at(".hold span", i), holdB: at(".hold i b", i), hint: at(".hint", i), cam: at(".cam", i), map: at("#map"), pad: at("#pad") }, this.c = {};
     let r = this.h.pad, s = Math.min(2, devicePixelRatio || 1);
-    r.width = r.height = 196 * s, r.style.width = r.style.height = "196px", this.pd = s, this.px = r.getContext("2d"), at("#plate").addEventListener("input", (o) => e.setPlate(o.target.value)), this.touch(), e.world.bind(), this.cur && this.show(this.cur);
+    r.width = r.height = 196 * s, r.style.width = r.style.height = "196px", this.pd = s, this.px = r.getContext("2d"), at("#plate").addEventListener("input", (o) => e.setPlate(o.target.value)), e.mob.bind(), e.world.bind(), this.cur && this.show(this.cur);
   }
   bind() {
     let e = this.g;
@@ -1756,29 +1758,10 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
       i && i !== this.ho && e.audio.hover(), this.ho = i;
     }), this.el.addEventListener("input", (t) => t.target.dataset.s && e.setting(t.target.dataset.s, +t.target.value));
   }
-  touch() {
-    let e = this.g.input, t = at("#touch .st"), i = at("#touch .st i"), r = null, s = (a) => {
-      let l = t.getBoundingClientRect(), c = Math.max(-1, Math.min(1, (a.clientX - l.left) / l.width * 2 - 1));
-      e.touchSteer = -c, i.style.left = 50 + c * 39 + "%";
-    };
-    t.addEventListener("pointerdown", (a) => {
-      r = a.pointerId, t.setPointerCapture(r), s(a);
-    }), t.addEventListener("pointermove", (a) => a.pointerId === r && s(a));
-    let o = () => {
-      r = null, e.touchSteer = 0, i.style.left = "50%";
-    };
-    t.addEventListener("pointerup", o), t.addEventListener("pointercancel", o);
-    for (let a of document.querySelectorAll("#touch [data-k]")) {
-      let l = (c) => (h) => {
-        h.preventDefault(), e.t[a.dataset.k] = c, a.classList.toggle("dn", !!c), this.g.audio.unlock();
-      };
-      a.addEventListener("pointerdown", l(1)), a.addEventListener("pointerup", l(0)), a.addEventListener("pointercancel", l(0)), a.addEventListener("pointerleave", l(0));
-    }
-  }
   show(e) {
     this.cur = e;
     for (let t of this.el.querySelectorAll(".scr")) t.classList.toggle("on", t.id === e);
-    at(".wallet").classList.toggle("on", ["home", "garage", "career", "result", "settings", "world", "rush", "lobby"].includes(e)), at("#pause .rs").style.display = this.g.duel ? "none" : "", at("#touch").classList.toggle("on", e === "hud"), this.wallet(), e === "home" && this.home(), e === "garage" && this.garage(), e === "career" && this.career(), e === "settings" && this.settings(), e === "world" && this.g.world.menu(), e === "rush" && this.g.arena.menu(), e === "lobby" && this.g.arena.lobby();
+    at(".wallet").classList.toggle("on", ["home", "garage", "career", "result", "settings", "world", "rush", "lobby"].includes(e)), at("#pause .rs").style.display = this.g.duel ? "none" : "", at("#touch").classList.toggle("on", e === "hud"), this.wallet(), e === "home" && this.home(), e === "garage" && this.garage(), e === "career" && this.career(), e === "settings" && this.settings(), e === "world" && this.g.world.menu(), e === "rush" && this.g.arena.menu(), e === "lobby" && this.g.arena.lobby(), this.g.mob.screen(e);
   }
   wallet() {
     let e = this.g.save.credits.toLocaleString(No() === "tr" ? "tr-TR" : "en-US"), t = at(".wallet");
@@ -1786,6 +1769,7 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
   }
   home() {
     let e = this.g.spec, t = this.g.save, i = t.stars.findIndex((r, s) => !r && this.g.unlocked(s)), n = t.stars.reduce((r, s) => r + s, 0), a = [["career", `${n}/60 ${Ee("stars")}`], ["world", Ee("worldS")], ["rush", t.rush ? `${Ee("record1")} ${t.rush}` : Ee("rushS")], ["garage", `${t.owned.length}/${mr.length} ${Ee("cars")}`], ["settings", ""], ["crew", ""]];
+    this.g.mob.install && a.push(["m-inst", Ee("instS")]);
     at("#home nav").innerHTML = (i < 0 ? "" : `<button class="go" data-a="level" data-v="${i}"><div><b>${Ee(n ? "cont" : "first")}</b><span class="num">${i + 1}. ${ch(pr[i][No()])}</span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7l7 7-7 7"/></svg></button>`) + a.map(([r, s]) => `<button data-a="${r}"><b>${Ee(r)}</b><span class="num">${s}</span></button>`).join("");
     at("#home .car h2").textContent = e.name, at("#home .car p").textContent = Ee(e.cls), at("#home .lic span").textContent = t.plate.toLocaleUpperCase("tr-TR");
   }
@@ -1820,7 +1804,7 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
 ${m ? `<div class="opt"><label for="code">${Ee("code")}</label><div class="cd2"><input id="code" class="txt" autocomplete="off" spellcheck="false" placeholder="${Ee("codeH")}"><button data-a="code">${Ee("apply")}</button></div></div>` : ""}
 <div class="opt"><span>${Ee("saveL")}</span><button class="sv" data-a="savecopy">${Ee("saveC")}</button></div>
 <p id="codem"></p>
-${m ? `<button class="ghost" data-a="reset">${Ee(this.g.askReset ? "resetQ" : "reset")}</button>` : ""}`, at("#code")?.addEventListener("keydown", (i) => i.key === "Enter" && this.g.action("code"));
+${m ? `<button class="ghost" data-a="reset">${Ee(this.g.askReset ? "resetQ" : "reset")}</button>` : ""}`, at("#code")?.addEventListener("keydown", (i) => i.key === "Enter" && this.g.action("code")), this.g.mob.on && (at("#tset").innerHTML = this.g.mob.panel(t));
   }
   set(e, t, i, r = "textContent") {
     this.c[e] !== i && (this.c[e] = i, t[r] = i);
@@ -1830,6 +1814,7 @@ ${m ? `<button class="ghost" data-a="reset">${Ee(this.g.askReset ? "resetQ" : "r
   }
   hud(e) {
     let t = this.h;
+    this.g.mob.sync(e);
     this.set("num", t.num, e.num), this.set("ttl", t.ttl, e.title), this.set("sub", t.sub, e.sub), this.cls("warn", t.obj, "warn", e.warn), this.set("clk", t.clk, e.clock), this.set("csub", t.csub, e.csub), this.cls("low", t.clock, "low", e.low), this.cls("cr", t.clock, "cr", !!e.coin), this.set("v", t.v, String(e.kmh)), this.set("tac", t.tac.style, Math.min(100, Math.round(e.kmh / (this.g.v.s.vmax * 3.6) * 34) / 34 * 100) + "%", "width"), this.c.gear !== e.gear && (this.c.gear = e.gear, t.gear.forEach((i) => i.classList.toggle("on", i.dataset.g === e.gear))), this.set("nit", t.nit.style, Math.round(e.nitro * 100) + "%", "width"), this.set("shw", t.shb.style, Math.round(e.shield) + "%", "width"), this.cls("shl", t.sh, "low", e.shield < 35), this.cls("cam", t.cam, "on", e.cam), this.cls("hold", t.hold, "on", !!e.hold), e.hold && this.set("holdT", t.holdT, e.hold), this.set("holdB", t.holdB.style, Math.round(e.prog * 100) + "%", "width"), this.set("hint", t.hint, e.hint || ""), this.set("hinto", t.hint.style, e.hint ? "1" : "0", "opacity");
   }
   pop(e, t = "") {
@@ -1858,10 +1843,11 @@ ${m ? `<button class="ghost" data-a="reset">${Ee(this.g.askReset ? "resetQ" : "r
       let h = this.pd, f = 190 / 1040, u = 202, p = Math.round(740 * f) + 12, g = document.createElement("canvas"), x = g.getContext("2d");
       g.width = u * h, g.height = p * h, x.scale(h, h), x.fillStyle = "rgba(9,10,13,.78)", x.fillRect(0, 0, u, p), ringMap(x, f, (d, m) => [u / 2 - d * f, p / 2 - m * f]), this.maps = [{ ms: a, mk: this.mk }, { ms: g, mk: { k: f, w: u, h: p } }], this.mapN = 0;
     }
+    this.g.mob.fit();
   }
   mapSwap(e) {
     let t = this.h.map, { ms: i, mk: r } = this.maps[e];
-    this.mapN = e, this.ms = i, this.mk = r, t.width = i.width, t.height = i.height, t.style.width = r.w + "px", t.style.height = r.h + "px";
+    this.mapN = e, this.ms = i, this.mk = r, t.width = i.width, t.height = i.height, t.style.width = r.w + "px", t.style.height = r.h + "px", this.g.mob.fit();
   }
   mapDraw(e, t, i, r) {
     let n = this.g.free && this.g.world.out ? 1 : 0;
@@ -1912,7 +1898,7 @@ ${e.rows ? `<div class="rows">${e.rows.map((s) => i(...s)).join("")}${i(Ee("earn
     }
   }
 };
-var n0 = "valet2099", Jl = 1 / 120, r0 = () => ({ credits: 0, owned: ["kite"], car: "kite", paint: {}, paints: [], neon: 3, plate: "VLT-2099", name: "", stars: pr.map(() => 0), best: pr.map(() => 0), rush: 0, race: { top: 0, sprint: 0, lap: 0 }, set: { quality: "auto", sfx: 0.8, mus: 0.5, guide: 1, world: "sky", lang: (navigator.language || "tr").startsWith("tr") ? "tr" : "en" } });
+var n0 = "valet2099", Jl = 1 / 120, r0 = () => ({ credits: 0, owned: ["kite"], car: "kite", paint: {}, paints: [], neon: 3, plate: "VLT-2099", name: "", stars: pr.map(() => 0), best: pr.map(() => 0), rush: 0, race: { top: 0, sprint: 0, lap: 0 }, set: { quality: "auto", sfx: 0.8, mus: 0.5, guide: 1, steer: "slider", bsize: 1, bop: 0.8, world: "sky", lang: (navigator.language || "tr").startsWith("tr") ? "tr" : "en" } });
 var tidy = (n) => fix(n, r0(), { cars: mr.map((e) => e.id), paints: Xn.length, neons: Lo.length, themes: THEMES });
 function Uv() {
   let n = r0();
@@ -1927,7 +1913,7 @@ var hh = class {
   constructor() {
     this.save = Uv(), this.world = new World(this), this.arena = new Arena(this), lh(this.save.set.lang), this.input = new ql(), this.audio = new Yl(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.gfx = new El(document.getElementById("c")), this.scene = new nr(), this.time = { value: 0 }, this.rig = new Xl(innerWidth / innerHeight), this.mirror = new wl(), this.skies = /* @__PURE__ */ new Map(), this.hemi = new yo(), this.sun = new bo(), this.sun.castShadow = true;
     let e = this.sun.shadow;
-    e.camera.near = 1, e.camera.far = 90, e.bias = -5e-4, e.normalBias = 0.03, e.radius = 2, this.scene.add(this.hemi, this.sun, this.sun.target), this.state = "boot", this.spec = Do(this.save.car), this.view = this.spec, this.fx = new Vl(this.scene, [0.3, 0.32, 0.33]), this.guide = new Wl(this.scene), this.guide.mesh.visible = false, this.target = new Hl(this.time), this.target.group.visible = false, this.scene.add(this.target.group), this.arrow = this.makeArrow(), this.scene.add(this.arrow), this.rear = new Bt(78, 520 / 240, 0.05, 900), this.rear.layers.enable(1), this.menuCam = { p: new C(0, 1.4, 9), l: new C(0, 0.7, 0) }, this.menuYaw = -0.62, this.fade = 1, this.fadeTo = 0, this.v = new Bl(this.spec), this.quality(), matchMedia("(pointer:coarse)").matches && document.body.classList.add("tch"), this.ui = new Zl(this), this.ui.bind(), this.events();
+    e.camera.near = 1, e.camera.far = 90, e.bias = -5e-4, e.normalBias = 0.03, e.radius = 2, this.scene.add(this.hemi, this.sun, this.sun.target), this.state = "boot", this.spec = Do(this.save.car), this.view = this.spec, this.fx = new Vl(this.scene, [0.3, 0.32, 0.33]), this.guide = new Wl(this.scene), this.guide.mesh.visible = false, this.target = new Hl(this.time), this.target.group.visible = false, this.scene.add(this.target.group), this.arrow = this.makeArrow(), this.scene.add(this.arrow), this.rear = new Bt(78, 520 / 240, 0.05, 900), this.rear.layers.enable(1), this.menuCam = { p: new C(0, 1.4, 9), l: new C(0, 0.7, 0) }, this.menuYaw = -0.62, this.fade = 1, this.fadeTo = 0, this.v = new Bl(this.spec), this.mob = new Mobile(this), this.quality(), this.ui = new Zl(this), this.ui.bind(), this.events();
   }
   store() {
     try {
@@ -1936,8 +1922,8 @@ var hh = class {
     }
   }
   quality() {
-    let e = this.save.set.quality, t = e === "auto", i = matchMedia("(pointer:coarse)").matches;
-    this.gfx.auto = true, this.setQ(t ? this.autoQ || (i ? "medium" : "high") : e);
+    let e = this.save.set.quality, t = e === "auto", i = this.mob.on;
+    this.gfx.auto = true, this.gfx.lim = i ? 1.75 : 9, this.setQ(t ? this.autoQ || (i ? this.mob.preset : "high") : e);
   }
   setQ(e) {
     this.gfx.setQuality(e);
@@ -1946,7 +1932,7 @@ var hh = class {
   }
   sizes() {
     let e = this.gfx;
-    this.mirror.resize(e.w * e.dpr, e.h * e.dpr, e.q.reflect), this.rig.cam.aspect = e.w / e.h, this.rig.cam.updateProjectionMatrix(), this.fx.pts.material.uniforms.h.value = e.h * e.dpr * 0.9, this.zoom = ht(Math.min(e.h / 760, e.w / 1280), 1, 2.4), document.getElementById("ui").style.zoom = this.zoom, this.camBox = null;
+    this.mirror.resize(e.w * e.dpr, e.h * e.dpr, e.q.reflect), this.rig.cam.aspect = e.w / e.h, this.rig.cam.updateProjectionMatrix(), this.fx.pts.material.uniforms.h.value = e.h * e.dpr * 0.9, this.zoom = ht(Math.min(e.h / 760, e.w / 1280), 1, 2.4), document.getElementById("ui").style.zoom = this.zoom, this.camBox = null, this.mob.fit();
   }
   events() {
     addEventListener("resize", () => {
@@ -1956,13 +1942,13 @@ var hh = class {
     };
     let e = this.gfx.r.domElement, t = null;
     e.addEventListener("pointerdown", (r) => {
-      this.audio.unlock(), document.activeElement?.blur?.(), t = [r.clientX, r.clientY], e.setPointerCapture(r.pointerId);
+      this.audio.unlock(), document.activeElement?.blur?.(), t && t[2] !== r.pointerId || (t = [r.clientX, r.clientY, r.pointerId]), e.setPointerCapture(r.pointerId);
     }), e.addEventListener("pointermove", (r) => {
-      if (!t) return;
+      if (!t || t[2] !== r.pointerId) return;
       let s = r.clientX - t[0], o = r.clientY - t[1];
-      t = [r.clientX, r.clientY], this.state === "menu" ? (this.menuYaw += s * 8e-3, this.spun = 3) : this.rig.drag(s, o);
+      t = [r.clientX, r.clientY, r.pointerId], this.state === "menu" ? (this.menuYaw += s * 8e-3, this.spun = 3) : this.rig.drag(s, o);
     });
-    let i = () => t = null;
+    let i = (r) => t && t[2] === r.pointerId && (t = null);
     e.addEventListener("pointerup", i), e.addEventListener("pointercancel", i), e.addEventListener("wheel", (r) => this.rig.zoom = ht(this.rig.zoom * (1 + r.deltaY * 8e-4), 0.65, 1.7), { passive: true }), e.addEventListener("webglcontextlost", (r) => r.preventDefault()), e.addEventListener("webglcontextrestored", () => {
       Ao = null, this.skies.clear(), this.state === "menu" ? this.menu(this.ui.cur) : this.start(this.duel ? "duel" : this.free ? "world" : this.rush ? "rush" : this.idx);
     });
@@ -2114,6 +2100,7 @@ var hh = class {
       else if (e === "garage" || e === "world" || e === "rush" || e === "crew") this.codeMsg = "", this.ui.show(e);
       else if (e === "settings") this.openSet();
       else if (e === "closeset") this.closeSet();
+      else if (e.startsWith("m-")) this.mob.act(e);
       else if (e.startsWith("a-")) this.arena.act(e, t);
       else if (e.startsWith("w-")) this.world.act(e, t);
       else if (e === "code") this.code(at("#code").value.trim());
@@ -2142,7 +2129,7 @@ var hh = class {
       } else if (e === "neon") i.neon = +t, this.car.setNeon(Lo[i.neon]), this.store(), this.ui.garage();
       else if (e === "set") {
         let [r, s] = t.split(":");
-        i.set[r] = isNaN(+s) ? s : +s, this.still = 0, r === "quality" && this.quality(), r === "lang" && (lh(s), this.ui.build(), this.relang(), this.ui.show("settings")), this.store(), this.ui.settings();
+        i.set[r] = isNaN(+s) ? s : +s, this.still = 0, r === "quality" && this.quality(), r === "lang" && (lh(s), this.ui.build(), this.relang(), this.ui.show("settings")), this.mob.apply(), this.store(), this.ui.settings();
       } else if (e === "reset") {
         if (!this.askReset) return this.askReset = true, this.ui.settings();
         this.askReset = false, this.save = { ...r0(), set: i.set }, this.store(), this.spec = Do("kite"), this.menu();
@@ -2170,7 +2157,7 @@ var hh = class {
     this.car.setPaint(Xn[this.paintOf(this.view)]);
   }
   setting(e, t) {
-    this.save.set[e] = t, this.audio.unlock(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.store();
+    this.save.set[e] = t, this.audio.unlock(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.mob.tune(e), this.store();
   }
   damage(e, t, i, r, s, o) {
     this.rig.shake = Math.min(1.4, this.rig.shake + e * 0.11), !(this.cool > 0 && e < 3) && (e < 0.75 || (this.cool = 0.55, this.hits++, this.comboHits++, this.shield = Math.max(0, this.shield - Math.min(88, 3 + e * 3.4)), this.audio.hit(e), this.fx.sparks(t, i, r, s, Math.min(34, 8 + e * 4)), this.nearP = 0, this.driftP = 0, this.ui.pop(Ee("crash"), "b"), this.rush && (this.clock -= 2, this.combo = 1)));
@@ -2309,7 +2296,7 @@ var hh = class {
     let t = this.v, i = this.rush, r = e.dist < 6 && e.inside && !e.okDir, s = t.gear < 0 && this.rig.mode !== 2 && Math.abs(t.vf) > 0.05;
     this.showCam = s;
     let o = this.idx, a = { 0: this.clock < 9 ? "t1" : this.clock < 16 ? "t4" : null, 1: this.clock < 8 ? "t2" : null, 2: this.clock < 11 ? "t3" : null, 4: this.clock < 10 ? "t5" : null };
-    this.ui.hud({ num: i ? "x" + this.combo : o + 1, title: i ? `${Ee("score")} ${this.score}` : this.def[No()], sub: r ? Ee("turn") : this.tg.mode === "out" ? Ee("objOut") : Ee("objAny"), warn: r, clock: Uo(Math.max(0, this.clock)), csub: i ? `${Ee("parks")} ${this.parks}` : `/ ${Uo(this.def.par)}`, low: i ? this.clock < 10 : this.clock > this.def.par, kmh: Math.round(Math.abs(t.vf) * 3.6), gear: Math.abs(t.vf) < 0.1 && !this.input.k.KeyW && !t.throttle ? "P" : t.gear < 0 ? "R" : "D", nitro: t.nitro, shield: this.shield, cam: s, hold: e.ok ? t.speed < 0.5 || i ? Ee("hold") : Ee("stop") : "", prog: ht(this.hold, 0, 1), hint: i || e.ok ? "" : a[o] ? Ee(a[o]) : "" }), this.ui.mapDraw(t, this.tg, this.movers.items, Math.sin(this.time.value * 6) > 0), this.ui.padDraw(t, this.tg, e, this.sens);
+    this.ui.hud({ num: i ? "x" + this.combo : o + 1, title: i ? `${Ee("score")} ${this.score}` : this.def[No()], sub: r ? Ee("turn") : this.tg.mode === "out" ? Ee("objOut") : Ee("objAny"), warn: r, clock: Uo(Math.max(0, this.clock)), csub: i ? `${Ee("parks")} ${this.parks}` : `/ ${Uo(this.def.par)}`, low: i ? this.clock < 10 : this.clock > this.def.par, kmh: Math.round(Math.abs(t.vf) * 3.6), gear: Math.abs(t.vf) < 0.1 && !this.input.k.KeyW && !t.throttle ? "P" : t.gear < 0 ? "R" : "D", nitro: t.nitro, shield: this.shield, cam: s, hold: e.ok ? t.speed < 0.5 || i ? Ee("hold") : Ee("stop") : "", prog: ht(this.hold, 0, 1), hint: i || e.ok ? "" : a[o] ? Ee((this.mob.on ? "m" : "") + a[o]) : "" }), this.ui.mapDraw(t, this.tg, this.movers.items, Math.sin(this.time.value * 6) > 0), this.ui.padDraw(t, this.tg, e, this.sens);
   }
   menuTick(e) {
     let t = this.ui.cur, i = this.gfx.w / this.gfx.h, r = ht((i - 1) / 0.75, 0, 1), s = { home: [-1.75, 1.25, 7.4, -1.75, 0.95], garage: [1.15, 1.5, 7.4, 1.15, 0.62], career: [0, 2.2, 9.5, 0, 1], lobby: [-1.75, 1.25, 7.4, -1.75, 0.95], settings: [0, 2.2, 9.5, 0, 1] }[t] || [0, 1.5, 8, 0, 0.8], o = hi(1.75, 1, r), a = this.menuCam, n = this.tmpV ||= new C(), l = Math.sin(this.time.value * 0.22) * 0.25;

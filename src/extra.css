@@ -124,5 +124,4 @@
 @media(max-width:1000px),(max-height:800px){#garage .strip .cars{scrollbar-width:thin;scrollbar-color:#666a74 transparent;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);overflow-x:auto;pointer-events:auto}}
 @media(max-width:640px){#hud .pz.st2{right:52px}#hud .clock{right:106px}#duel .sb{right:12px;top:78px;width:160px}#duel .it{bottom:auto;top:132px}#res .pd .p1>div{height:60px}#res .pd .p2>div{height:44px}#res .pd .p3>div{height:32px}#lobby{background:#090a0de0}#garage .side{bottom:196px}}
 @media(max-height:480px){#hud .pz.st2{right:62px}#hud .clock{right:122px}#duel .sb{right:14px;top:64px;width:180px}#duel .sb div{padding:2px 8px;font-size:13px}#duel .it{bottom:auto;top:84px}#res .pd .p1>div{height:44px}#res .pd .p2>div{height:34px}#res .pd .p3>div{height:26px}}
-.tch #duel .it{bottom:auto;top:132px}
 @media(max-height:720px) and (min-height:481px) and (min-width:641px){#garage .side{top:84px;gap:10px;padding:14px 22px;max-height:calc(100% - 206px);overflow:auto;pointer-events:auto}#stats{gap:4px!important}.sw button{height:27px}}

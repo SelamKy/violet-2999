@@ -224,25 +224,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:2px;bac
 .rows .tot{font-size:25px;border-top:1px solid #ffffff38;margin-top:8px;padding-top:14px}
 .rows .tot b,.rows .tot span{color:var(--white);font-weight:650;font-stretch:112%}
 
-#touch{display:none}
-.tch #touch.on{display:block}
-#touch .st{position:absolute;left:16px;bottom:16px;width:44vw;max-width:300px;height:108px;border-radius:4px;background:#090a0d8c;box-shadow:inset 0 0 0 1px #ffffff33;pointer-events:auto;touch-action:none}
-#touch .st i{position:absolute;top:12px;bottom:12px;width:44px;left:50%;margin-left:-22px;border-radius:3px;background:var(--em)}
-#touch .pd{position:absolute;right:16px;bottom:16px;display:grid;grid-template-columns:78px 92px;gap:8px}
-#touch .pd button{background:#090a0db3;box-shadow:inset 0 0 0 1px #ffffff33;border-radius:4px;height:66px;font-weight:600;font-size:14px;text-align:center;pointer-events:auto;touch-action:none}
-#touch .pd .gas{grid-row:span 2;height:140px;background:var(--em);color:#160500;font-size:18px;font-weight:700}
-#touch .pd button.dn{background:var(--white);color:#160500}
-.tch #pad,.tch #hud .hint{display:none}
-.tch #hud .spd{right:auto;left:calc(50% + 28px);transform:translate(-50%);bottom:14px;width:180px}
-.tch #hud .spd::before{inset:-10px -16px -30px}
-.tch #hud .spd .v>b{font-size:42px}
-.tch #hud .spd .v{margin-top:0}
-.tch #hud .v+.bar{margin-top:10px}
-.tch .tach{display:none}
-.tch #hud .gr{gap:6px}
-.tch #hud .gr em{font-size:14px;padding-bottom:3px}
-.tch #hud .hold{bottom:140px}
-.tch #hud .bar{margin-top:7px}
 .side,.cols,.wrap,.box{scrollbar-width:thin;scrollbar-color:#666a74 transparent}
 @media(max-width:1000px){
 #garage .strip{flex-direction:column;gap:12px}
@@ -268,7 +249,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:2px;bac
 .top{left:16px;top:14px;gap:8px}
 .top h2{font-size:21px}
 #garage .side{inset:auto 16px 246px;width:auto;max-height:36vh;overflow:auto;pointer-events:auto}
-.tch #hud .spd{bottom:244px;left:16px;transform:none}
 #hud .obj strong{font-size:15px}
 #garage .strip{left:16px;right:16px;bottom:16px}
 #career .wrap{inset:76px 16px 16px;overflow:auto;grid-template-rows:none;grid-auto-rows:max-content}
