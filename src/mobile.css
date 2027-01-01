@@ -18,7 +18,7 @@
 .tch input[type=range]::-moz-range-thumb{width:20px;height:34px}
 .tch .top{left:var(--l);top:var(--t);gap:8px}
 .tch .wallet{right:calc(var(--r) + 8px);top:calc(var(--t) + 9px)}
-.tch #settings .cols,.tch #world .cols,.tch #rush .cols,.tch #lobby .cols,.tch #crew .cols{left:var(--l);right:var(--r);top:calc(var(--t) + 56px);bottom:var(--b);max-height:none;align-content:start}
+.tch #settings .cols,.tch #world .cols,.tch #rush .cols,.tch #lobby .cols,.tch #crew .cols,.tch #swap .cols{left:var(--l);right:var(--r);top:calc(var(--t) + 56px);bottom:var(--b);max-height:none;align-content:start}
 .tch .sw{grid-template-columns:repeat(5,1fr)}
 .tch .sw button,.tch .sw.n button{height:48px}
 .tch .sw.n{grid-template-columns:repeat(3,1fr)}

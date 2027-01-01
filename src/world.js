@@ -377,6 +377,28 @@ export class World {
     this.rivals.get(id)?.dispose()
     this.rivals.set(id, new Rival(this.g, p))
   }
+  change(id, was, p) {
+    this.ps.set(id, p)
+    if (!this.on || JSON.stringify(was) === JSON.stringify(p)) return
+    const a = this.rivals.get(id), b = new Rival(this.g, p)
+    if (a) {
+      const { buf, lag, pose, seen, ghost, vx, vz } = a, { x, z, r } = a.box
+      Object.assign(b, { buf, lag, pose, seen, ghost, vx, vz })
+      Object.assign(b.box, { x, z, r })
+      Object.assign(b.tag, { text: a.tag.text, big: a.tag.big, end: a.tag.end })
+      b.tag.draw()
+      a.dispose()
+    }
+    this.rivals.set(id, b)
+    this.panel()
+  }
+  share() {
+    clearTimeout(this.shareT)
+    const now = performance.now(), d = 900 - (now - (this.shareA || 0))
+    if (d > 0) return this.shareT = setTimeout(() => this.share(), d)
+    this.shareA = now
+    this.net?.send({ k: 'p', d: this.self() })
+  }
   remove(id) {
     this.rivals.get(id)?.dispose()
     this.rivals.delete(id)
@@ -398,6 +420,7 @@ export class World {
     }
     const p = this.ps.get(m.id)
     if (!p) return
+    if (m.k === 'p') return this.change(m.id, p, this.prof(m.d))
     if (m.k === 'out') {
       this.remove(m.id)
       this.race.left(m.id)
@@ -491,8 +514,11 @@ export class World {
     g.rig.snap(g.v)
     this.zoom = 1
   }
+  spawn() {
+    return SPAWN[this.me % SPAWN.length]
+  }
   home() {
-    const [x, z] = SPAWN[this.me % SPAWN.length]
+    const [x, z] = this.spawn()
     this.place(x, z, 0)
   }
   clear(x, z, r) {
@@ -561,6 +587,7 @@ export class World {
       r.ghost = this.race.on || !!r.ghost && Math.hypot(r.box.x - v.x, r.box.z - v.z) < 6.5
     }
     this.race.tick(dt, now, live)
+    g.swap.tick()
     if (live && g.rig.mode < 2) this.unblock(dt)
   }
   unblock(dt) {

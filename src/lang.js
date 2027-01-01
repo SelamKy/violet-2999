@@ -1,4 +1,5 @@
 export const TR = {
+  swapT: 'Araç değiştir', swapS: 'Araç, olduğun yerde hemen değişir.', swapOne: 'Başka aracın yok. Garajdan yeni araç alabilirsin.', swapNow: 'Kullanılan', swapRace: 'Yarış bitince değiştirebilirsin', swapMatch: 'Online Rush maçında kapalı',
   gearT: 'Vites', man: 'Manuel', shiftU: 'Vites artır', shiftD: 'Vites düşür', fxT: 'Sarsıntı ve hız efektleri', tow: 'Hava koridoru', driftX: 'Temiz drift çıkışı',
   horn: 'Korna',
   camera: 'Kamera',
@@ -42,6 +43,7 @@ export const TR = {
   race: 'Yarış', raceS: 'Halka yolda sprint ya da tam tur. Tek başına rekorunu kır, odada kurucu başlatır.', raceT: 'Yarış türü', sprint: 'Sprint', lap: 'Tur', eq: 'Eşit araç', eqS: 'Herkes kurucunun aracının performansıyla yarışır', raceGo: 'Yarışı başlat', raceRun: 'Yarış sürüyor', raceOut: 'Yarıştan çık', raceK: 'F ile yarışı başlat', raceH: 'Yarışı oda kurucusu başlatır', toRing: 'Starta git', ready2: 'Hazır ol', go2: 'BAŞLA', wrong: 'Ters yöndesin', miss: 'Kontrol noktası atlandı, geri dön', cp: 'Kontrol', topS: 'En yüksek', trap: 'Hız kapısı', results: 'Sonuçlar', rematch: 'Rövanş', close: 'Kapat', dnf: 'Bitiremedi', racing: 'Yolda', newBest: 'Yeni rekor', rank: 'Sıra', pbTop: 'En yüksek hız', leftR: 'yarıştan çıktı', specR: 'Yarış sürüyor, sıradakine katılırsın'
 }
 export const EN = {
+  swapT: 'Change car', swapS: 'The car changes right where you are.', swapOne: 'You own no other car. Buy one in the garage.', swapNow: 'Current', swapRace: 'Available after the race', swapMatch: 'Not available in an online Rush match',
   gearT: 'Gearbox', man: 'Manual', shiftU: 'Shift up', shiftD: 'Shift down', fxT: 'Shake and speed effects', tow: 'Slipstream', driftX: 'Clean drift exit',
   horn: 'Horn',
   camera: 'Camera',

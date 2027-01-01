@@ -3,6 +3,7 @@ import { World, WD, THEMES } from './world.js'
 import { Arena, AD } from './arena.js'
 import { CARS } from './cars.js'
 import { Mobile } from './mobile.js'
+import { Swap } from './swap.js'
 import { Coins } from './coin.js'
 import { Cockpit } from './cockpit.js'
 import { Ring, RINGFLOOR, GATES, ringMap, clearOf, atGate, BOUND } from './ring.js'
@@ -1683,7 +1684,7 @@ var ql = class {
     return { steer: i, throttle: r, hand: !!s, boost: !!o, analog: a, horn: !!(e.KeyH || t.horn || l?.connected && l.buttons[10]?.pressed) };
   }
 };
-var HORN = { city: [[587, 740], 0.1, 5200], sport: [[440, 554], 0.45, 4600], super: [[494, 622], 0.4, 5600], hyper: [[466, 587, 698], 0.45, 6e3], muscle: [[330, 415], 0.8, 3800], retro: [[370, 440], 0.5, 3200], pickup: [[262, 330], 1, 3e3], armor: [[139, 175, 208], 1.5, 2200] }, on = (n) => 440 * Math.pow(2, (n - 69) / 12), Yl = class {
+var HORN = { city: [[587, 740], 0.1, 5200], sport: [[440, 554], 0.45, 4600], super: [[494, 622], 0.4, 5600], hyper: [[466, 587, 698], 0.45, 6e3], muscle: [[330, 415], 0.8, 3800], retro: [[370, 440], 0.5, 3200], pickup: [[262, 330], 1, 3e3], armor: [[139, 175, 208], 1.5, 2200] }, TONE = { city: 1.2, sport: 1, super: 1.1, hyper: 1.24, muscle: 0.76, retro: 0.92, pickup: 0.7, armor: 0.56 }, on = (n) => 440 * Math.pow(2, (n - 69) / 12), Yl = class {
   constructor() {
     this.sfx = 0.8, this.mus = 0.5, this.ready = false, this.key = 0;
   }
@@ -1728,7 +1729,7 @@ var HORN = { city: [[587, 740], 0.1, 5200], sport: [[440, 554], 0.45, 4600], sup
   }
   drive(e, t, i, r, s, o) {
     if (!this.ready) return;
-    let a = this.c.currentTime, l = Math.abs(t), h = o.rpm ?? 0.16, n = o.cut > 0 || o.lim, w = o.tow || 0, p = 36 + h * 128 + (o.cog || 0) * 3, g = n ? 0.018 : 0.035, k = e ? 1 : 0;
+    let a = this.c.currentTime, l = Math.abs(t), h = o.rpm ?? 0.16, n = o.cut > 0 || o.lim, w = o.tow || 0, p = (36 + h * 128 + (o.cog || 0) * 3) * (TONE[o.spec?.cls] || 1), g = n ? 0.018 : 0.035, k = e ? 1 : 0;
     this.e1.frequency.setTargetAtTime(p, a, g), this.e2.frequency.setTargetAtTime(p * 1.507, a, g), this.e3.frequency.setTargetAtTime(p * 0.5, a, g), this.e4.frequency.setTargetAtTime(p * 3.01, a, g), this.e4g.gain.setTargetAtTime(0.04 + h * h * 0.2 * i, a, 0.05), this.elp.frequency.setTargetAtTime(240 + h * 1100 + i * (900 + h * 1500), a, g), this.eg.gain.setTargetAtTime(k * (0.09 + h * 0.05 + i * 0.13) * (n ? 0.3 : 1), a, n ? 0.012 : 0.06);
     this.wh.frequency.setTargetAtTime(420 + h * 1500 + Math.min(l, 103) * 9 + s * 500, a, g), this.whg.gain.setTargetAtTime(k * (ht(l * 6e-4, 0, 0.012) + h * i * 0.012 + s * 0.02), a, 0.08);
     let x = k * ht((r - 1.1) * 0.16, 0, 0.32);
@@ -1903,7 +1904,8 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
 <div class="scr" id="crew">${t("crew")}<div class="cols"><p class="lab">${Ee("crewS")}</p>${[["abdulselam", "Abdulselam Kaya"], ["enes", "Serhat Enes Uçan"]].map(([id, name]) => `<figure class="dev hit"><span class="ph ph-${id}" role="img" aria-label="${name}"><i></i></span><figcaption>${name}</figcaption></figure>`).join("")}</div></div>
 <div class="scr" id="settings">${t("settings", "closeset")}<div class="cols"><div class="panel" id="opts"></div>
 ${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${Ee("controls")}</h2><div class="keys">${Ee("ctl").map((o, a) => a % 2 ? `<span>${o}</span>` : `<b>${o}</b>`).join("")}</div></div>`}</div></div>
-<div class="scr modal" id="pause"><div class="box"><h2>${Ee("paused")}</h2><div class="btns"><button class="p" data-a="resume">${Ee("resume")}</button><button class="rs" data-a="restart">${Ee("restart")}</button><button data-a="settings">${Ee("settings")}</button><button data-a="quit">${Ee("menu")}</button></div></div></div>
+<div class="scr modal" id="pause"><div class="box"><h2>${Ee("paused")}</h2><div class="btns"><button class="p" data-a="resume">${Ee("resume")}</button><button class="rs" data-a="restart">${Ee("restart")}</button>${e.swap.button("cs")}<button data-a="settings">${Ee("settings")}</button><button data-a="quit">${Ee("menu")}</button></div></div></div>
+<div class="scr" id="swap">${t("swapT", "c-close")}<div class="cols"><p class="lab"></p><div class="cars"></div></div></div>
 <div class="scr modal" id="result"><div class="box"></div></div>
 <div class="wallet num"></div>
 <div id="touch"></div>`;
@@ -1925,7 +1927,7 @@ ${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${E
   show(e) {
     this.cur = e;
     for (let t of this.el.querySelectorAll(".scr")) t.classList.toggle("on", t.id === e);
-    at(".wallet").classList.toggle("on", ["home", "garage", "career", "result", "settings", "world", "rush", "lobby"].includes(e)), at("#pause .rs").style.display = this.g.duel ? "none" : "", at("#touch").classList.toggle("on", e === "hud"), this.wallet(), e === "home" && this.home(), e === "garage" && this.garage(), e === "career" && this.career(), e === "settings" && this.settings(), e === "world" && this.g.world.menu(), e === "rush" && this.g.arena.menu(), e === "lobby" && this.g.arena.lobby(), this.g.mob.screen(e);
+    at(".wallet").classList.toggle("on", ["home", "garage", "career", "result", "settings", "world", "rush", "lobby"].includes(e)), at("#pause .rs").style.display = this.g.duel ? "none" : "", at("#touch").classList.toggle("on", e === "hud"), this.wallet(), e === "home" && this.home(), e === "garage" && this.garage(), e === "career" && this.career(), e === "settings" && this.settings(), e === "world" && this.g.world.menu(), e === "rush" && this.g.arena.menu(), e === "lobby" && this.g.arena.lobby(), this.g.swap.show(e), this.g.mob.screen(e);
   }
   wallet() {
     let e = this.g.save.credits.toLocaleString(No() === "tr" ? "tr-TR" : "en-US"), t = at(".wallet");
@@ -1960,7 +1962,7 @@ ${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${E
   settings() {
     let e = this.g.save.set, t = (i, r) => `<div class="seg">${r.map(([s, o]) => `<button data-a="set" data-v="${i}:${s}" class="${String(e[i]) === String(s) ? "on" : ""}">${o}</button>`).join("")}</div>`;
     let m = this.g.state === "menu";
-    at("#opts").innerHTML = `<div class="opt"><span>${Ee("quality")}</span>${t("quality", ["auto", "low", "medium", "high", "ultra"].map((i) => [i, Ee(i)]))}</div>
+    at("#opts").innerHTML = `${this.g.swap.here ? `<div class="opt"><span>${Ee("carT")}</span>${this.g.swap.button("sv")}</div>` : ""}<div class="opt"><span>${Ee("quality")}</span>${t("quality", ["auto", "low", "medium", "high", "ultra"].map((i) => [i, Ee(i)]))}</div>
 <div class="opt"><label for="sfx">${Ee("sound")}</label><input id="sfx" type="range" min="0" max="1" step=".05" value="${e.sfx}" data-s="sfx"></div>
 <div class="opt"><label for="mus">${Ee("music")}</label><input id="mus" type="range" min="0" max="1" step=".05" value="${e.mus}" data-s="mus"></div>
 <div class="opt"><span>${Ee("guide")}</span>${t("guide", [[1, Ee("on")], [0, Ee("off")]])}</div>
@@ -1970,7 +1972,7 @@ ${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${E
 ${m ? `<div class="opt"><label for="code">${Ee("code")}</label><div class="cd2"><input id="code" class="txt" autocomplete="off" spellcheck="false" placeholder="${Ee("codeH")}"><button data-a="code">${Ee("apply")}</button></div></div>` : ""}
 <div class="opt"><span>${Ee("saveL")}</span><button class="sv" data-a="savecopy">${Ee("saveC")}</button></div>
 <p id="codem"></p>
-${m ? `<button class="ghost" data-a="reset">${Ee(this.g.askReset ? "resetQ" : "reset")}</button>` : ""}`, at("#code")?.addEventListener("keydown", (i) => i.key === "Enter" && this.g.action("code")), this.g.mob.on && (at("#tset").innerHTML = this.g.mob.panel(t));
+${m ? `<button class="ghost" data-a="reset">${Ee(this.g.askReset ? "resetQ" : "reset")}</button>` : ""}`, at("#code")?.addEventListener("keydown", (i) => i.key === "Enter" && this.g.action("code")), this.g.mob.on && (at("#tset").innerHTML = this.g.mob.panel(t)), this.g.swap.sync();
   }
   set(e, t, i, r = "textContent") {
     this.c[e] !== i && (this.c[e] = i, t[r] = i);
@@ -2077,7 +2079,7 @@ function Uv() {
 }
 var hh = class {
   constructor() {
-    this.save = Uv(), this.world = new World(this), this.arena = new Arena(this), lh(this.save.set.lang), this.input = new ql(), this.audio = new Yl(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.gfx = new El(document.getElementById("c")), this.scene = new nr(), this.time = { value: 0 }, this.rig = new Xl(innerWidth / innerHeight), this.mirror = new wl(), this.skies = /* @__PURE__ */ new Map(), this.hemi = new yo(), this.sun = new bo(), this.sun.castShadow = true;
+    this.save = Uv(), this.world = new World(this), this.swap = new Swap(this), this.arena = new Arena(this), lh(this.save.set.lang), this.input = new ql(), this.audio = new Yl(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.gfx = new El(document.getElementById("c")), this.scene = new nr(), this.time = { value: 0 }, this.rig = new Xl(innerWidth / innerHeight), this.mirror = new wl(), this.skies = /* @__PURE__ */ new Map(), this.hemi = new yo(), this.sun = new bo(), this.sun.castShadow = true;
     let e = this.sun.shadow;
     e.camera.near = 1, e.camera.far = 90, e.bias = -5e-4, e.normalBias = 0.03, e.radius = 2, this.scene.add(this.hemi, this.sun, this.sun.target), this.state = "boot", this.spec = Do(this.save.car), this.view = this.spec, this.fx = new Vl(this.scene, [0.3, 0.32, 0.33]), this.guide = new Wl(this.scene), this.guide.mesh.visible = false, this.target = new Hl(this.time), this.target.group.visible = false, this.scene.add(this.target.group), this.arrow = this.makeArrow(), this.scene.add(this.arrow), this.rear = new Bt(78, 520 / 240, 0.05, 900), this.rear.layers.enable(1), this.menuCam = { p: new C(0, 1.4, 9), l: new C(0, 0.7, 0) }, this.menuYaw = -0.62, this.fade = 1, this.fadeTo = 0, this.v = new Bl(this.spec), this.mob = new Mobile(this), this.quality(), this.ui = new Zl(this), this.ui.bind(), this.events();
   }
@@ -2262,6 +2264,7 @@ var hh = class {
     let e = this.ui.cur;
     if (this.busy) return;
     if (e === "settings") return this.closeSet();
+    if (e === "swap") return this.swap.close();
     if (e === "lobby") return this.arena.act("a-leave");
     this.state === "pause" || this.block ? this.resume() : this.state === "play" ? this.pause() : this.state === "menu" && e !== "home" && this.action("home");
   }
@@ -2286,6 +2289,7 @@ var hh = class {
       else if (e === "settings") this.openSet();
       else if (e === "closeset") this.closeSet();
       else if (e.startsWith("m-")) this.mob.act(e);
+      else if (e.startsWith("c-")) this.swap.act(e, t);
       else if (e.startsWith("a-")) this.arena.act(e, t);
       else if (e.startsWith("w-")) this.world.act(e, t);
       else if (e === "code") this.code(at("#code").value.trim());
@@ -2572,4 +2576,4 @@ var hh = class {
     this.setCar(this.spec), this.target.paint(), await t(80), this.buildStudio(), this.state = "menu", this.fade = 1, this.fadeTo = 0, await this.prep(), await t(100), this.ui.show("home"), document.getElementById("load").classList.add("gone"), this.gfx.r.setAnimationLoop((i) => this.frame(i)), setTimeout(() => warm(this.gfx.r), 400);
   }
 }, Ov = new hh();
-export { Ov, Il, Do, Xn, Lo, mr, jm, sh, ht, Qt, fr, Ee, No, at, Hl, e0 }
+export { Ov, Il, Do, Xn, Lo, Kc, mr, jm, sh, ht, Qt, fr, Ee, No, at, Hl, e0 }
