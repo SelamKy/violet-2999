@@ -248,3 +248,8 @@
 .tch .opt{grid-template-columns:110px 1fr}
 .tch #hud .obj{max-width:calc(50vw - 210px)}
 }
+.tch.lv{--lv:12px}
+.tch #live{top:max(0px,calc(var(--t) - 8px));right:calc(var(--r) + 6px);height:17px;font-size:12px}
+.tch.lv #soc,.tch.lv #duel .it{margin-top:0}
+.tch.lv #soc .log{margin-top:var(--lv)}
+.tch.lv #duel .sb,.tch.lv #soc .log{max-height:calc(var(--free,170px) - var(--lv))}

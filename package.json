@@ -12,5 +12,8 @@
     "esbuild": "0.28.2",
     "peerjs": "^1.5.5",
     "three": "0.188.0"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
   }
 }

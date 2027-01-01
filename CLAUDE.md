@@ -1,6 +1,6 @@
 # Valet 2099
 
-Futuristic 3D parking game for the browser (WebGL): 20-job career, timed rush mode (solo or online), garage, and an open world playable solo or online (WebRTC, up to 8 players). Vanilla JS + a bundled Three.js r188 + PeerJS. No framework, backend, tests or linter. Everything ships as one self-contained `index.html`.
+Futuristic 3D parking game for the browser (WebGL): 20-job career, timed rush mode (solo or online), garage, and an open world playable solo or online (WebRTC, up to 8 players). Vanilla JS + a bundled Three.js r188 + PeerJS. No framework, tests or linter; the only backend is the active-player counter. Everything ships as one self-contained `index.html`.
 
 ## Commands
 
@@ -47,6 +47,7 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `ssr.js`: screen-space reflections, marched inside the floor and `shine` materials against the previous frame (`SS`); on only during the main render.
 - `mobile.js`: `Mobile`, `g.mob`, everything for touch devices (`mob.on`, body class `tch`): touch controls (`data-k` held, `data-p` key press), steering types, race/room drawer, fullscreen, install, service worker. Inactive on desktop.
 - `mobile.css`: all touch styles, scoped under `.tch`; phones are `max-height:520px`.
+- `live.js`: `Live`, `g.live`, the active-player badge (`#live`, body class `lv` shifts the top-right HUD down). Heartbeat every 60 s to `/api/live`, paused in hidden tabs, backs off on errors; runs only in the site build over https, otherwise stays hidden. `netlify/functions/live.mjs` answers it: one Netlify Blobs entry per session and minute (`minute/id.playing`), no personal data, old minutes swept.
 - `sw.js`: service worker template, network first; `pwa.mjs` fills in the build id.
 - `net.js`: PeerJS networking. The host relays; `clean()` validates every incoming message.
 - `save.js`: `fix()` sanitises saves; `pack`/`unpack` handle save codes.

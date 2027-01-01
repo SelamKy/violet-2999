@@ -13,7 +13,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()))
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url)
-  if (r.method !== 'GET' || u.origin !== self.location.origin) return
+  if (r.method !== 'GET' || u.pathname.startsWith('/api/') || u.origin !== self.location.origin) return
   const page = r.mode === 'navigate' && (u.pathname === ROOT || u.pathname === ROOT + 'index.html')
   if (!page && !FILES.includes(u.pathname.slice(ROOT.length))) return
   const key = page ? './' : r.url

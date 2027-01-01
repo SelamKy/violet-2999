@@ -4,6 +4,7 @@ import { Arena, AD } from './arena.js'
 import { CARS } from './cars.js'
 import { load, model, skins } from './models.js'
 import { Mobile } from './mobile.js'
+import { Live } from './live.js'
 import { Swap } from './swap.js'
 import { Dev } from './dev.js'
 import { Coins } from './coin.js'
@@ -1899,7 +1900,7 @@ var hh = class {
   constructor() {
     this.save = Uv(), this.world = new World(this), this.swap = new Swap(this), this.dev = new Dev(this), this.gx = new Graphics(this), this.rims = new Wheels(this), this.arena = new Arena(this), lh(this.save.set.lang), this.input = new ql(), this.audio = new Yl(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.gfx = new El(document.getElementById("c")), this.scene = new nr(), this.time = { value: 0 }, this.rig = new Xl(innerWidth / innerHeight), this.mirror = new wl(), this.skies = /* @__PURE__ */ new Map(), this.hemi = new yo(), this.sun = new bo(), this.sun.castShadow = true;
     let e = this.sun.shadow;
-    e.camera.near = 1, e.camera.far = 90, e.bias = -5e-4, e.normalBias = 0.03, e.radius = 2, this.scene.add(this.hemi, this.sun, this.sun.target), this.state = "boot", this.spec = Do(this.save.car), this.view = this.spec, this.fx = new Vl(this.scene, [0.3, 0.32, 0.33]), this.guide = new Wl(this.scene), this.guide.mesh.visible = false, this.target = new Hl(this.time), this.target.group.visible = false, this.scene.add(this.target.group), this.arrow = this.makeArrow(), this.scene.add(this.arrow), this.rear = new Bt(78, 520 / 240, 0.05, 900), this.rear.layers.enable(1), this.menuCam = { p: new C(0, 1.4, 9), l: new C(0, 0.7, 0) }, this.menuYaw = -0.62, this.fade = 1, this.fadeTo = 0, this.v = new Bl(this.spec), this.mob = new Mobile(this), this.quality(), this.ui = new Zl(this), this.ui.bind(), this.events();
+    e.camera.near = 1, e.camera.far = 90, e.bias = -5e-4, e.normalBias = 0.03, e.radius = 2, this.scene.add(this.hemi, this.sun, this.sun.target), this.state = "boot", this.spec = Do(this.save.car), this.view = this.spec, this.fx = new Vl(this.scene, [0.3, 0.32, 0.33]), this.guide = new Wl(this.scene), this.guide.mesh.visible = false, this.target = new Hl(this.time), this.target.group.visible = false, this.scene.add(this.target.group), this.arrow = this.makeArrow(), this.scene.add(this.arrow), this.rear = new Bt(78, 520 / 240, 0.05, 900), this.rear.layers.enable(1), this.menuCam = { p: new C(0, 1.4, 9), l: new C(0, 0.7, 0) }, this.menuYaw = -0.62, this.fade = 1, this.fadeTo = 0, this.v = new Bl(this.spec), this.mob = new Mobile(this), this.live = new Live(this), this.quality(), this.ui = new Zl(this), this.ui.bind(), this.events();
   }
   store() {
     try {
@@ -2094,6 +2095,7 @@ var hh = class {
     this.askReset = false, e === "hud" ? this.resume() : this.ui.show(e);
   }
   relang() {
+    this.live.draw();
     this.state === "menu" || !this.level || (this.ui.mapInit(this.lay), this.free && this.world.on && this.world.redraw(), this.duel && this.arena.redraw());
   }
   action(e, t) {

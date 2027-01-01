@@ -1,4 +1,5 @@
 export const TR = {
+  liveOn: 'aktif', livePlay: 'oyunda',
   whT: 'Jantlar', whMain: 'Genel', whCars: 'Araçlar', whStock: 'Orijinal', whZero: 'Orijinale dön', 'wh-rim': 'Jant modeli', 'wh-col': 'Jant rengi', 'wh-fin': 'Yüzey', 'wh-prof': 'Lastik yanağı', 'wh-side': 'Yanak stili', 'wh-size': 'Jant boyu', 'wh-cal': 'Fren kaliperi',
   'wrim-five': '5 kollu', 'wrim-multi': 'Çok kollu', 'wrim-lattice': 'Örgü', 'wrim-dish': 'Derin', 'wrim-fan': 'Turbofan', 'wrim-disc': 'Aero disk', 'wrim-nova': 'Yıldız', 'wrim-split': 'Çatal kol', 'wrim-wire': 'Lowrider telli', 'wrim-lock': 'Arazi',
   'wcol-chrome': 'Krom', 'wcol-black': 'Parlak siyah', 'wcol-graphite': 'Mat grafit', 'wcol-gold': 'Altın', 'wcol-bronze': 'Bronz', 'wcol-white': 'Beyaz', 'wcol-ember': 'Kor turuncu', 'wcol-silver': 'Gümüş',
@@ -61,6 +62,7 @@ export const TR = {
   race: 'Yarış', raceS: 'Halka yolda sprint ya da tam tur. Tek başına rekorunu kır, odada kurucu başlatır.', raceT: 'Yarış türü', sprint: 'Sprint', lap: 'Tur', eq: 'Eşit araç', eqS: 'Herkes kurucunun aracının performansıyla yarışır', raceGo: 'Yarışı başlat', raceRun: 'Yarış sürüyor', raceOut: 'Yarıştan çık', raceK: 'F ile yarışı başlat', raceH: 'Yarışı oda kurucusu başlatır', toRing: 'Starta git', ready2: 'Hazır ol', go2: 'BAŞLA', wrong: 'Ters yöndesin', miss: 'Kontrol noktası atlandı, geri dön', cp: 'Kontrol', topS: 'En yüksek', trap: 'Hız kapısı', results: 'Sonuçlar', rematch: 'Rövanş', close: 'Kapat', dnf: 'Bitiremedi', racing: 'Yolda', newBest: 'Yeni rekor', rank: 'Sıra', pbTop: 'En yüksek hız', leftR: 'yarıştan çıktı', specR: 'Yarış sürüyor, sıradakine katılırsın'
 }
 export const EN = {
+  liveOn: 'online', livePlay: 'playing',
   whT: 'Wheels', whMain: 'General', whCars: 'Cars', whStock: 'Stock', whZero: 'Back to stock', 'wh-rim': 'Rim design', 'wh-col': 'Rim colour', 'wh-fin': 'Finish', 'wh-prof': 'Tyre profile', 'wh-side': 'Sidewall style', 'wh-size': 'Rim size', 'wh-cal': 'Brake calipers',
   'wrim-five': '5-spoke', 'wrim-multi': 'Multi-spoke', 'wrim-lattice': 'Mesh', 'wrim-dish': 'Deep dish', 'wrim-fan': 'Turbofan', 'wrim-disc': 'Aero disc', 'wrim-nova': 'Star', 'wrim-split': 'Split-spoke', 'wrim-wire': 'Lowrider wire', 'wrim-lock': 'Off-road',
   'wcol-chrome': 'Chrome', 'wcol-black': 'Gloss black', 'wcol-graphite': 'Matte graphite', 'wcol-gold': 'Gold', 'wcol-bronze': 'Bronze', 'wcol-white': 'White', 'wcol-ember': 'Ember', 'wcol-silver': 'Silver',
