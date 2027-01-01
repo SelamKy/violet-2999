@@ -1,7 +1,7 @@
 import { Peer } from 'peerjs'
 import { BOUND } from './ring.js'
 
-const PROTO = 4, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const PROTO = 5, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('')
 
 export const tidyCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)
@@ -18,6 +18,18 @@ export const cleanRace = d => {
 
 export const cleanTrap = l => Array.isArray(l) ? l.slice(0, 32).filter(o => Array.isArray(o) && int(o[0], 0, 1e6) && near(o[2], 1, 600)).map(o => [o[0], String(o[1] ?? '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'VALE', o[2]]) : []
 
+export const cleanMatch = d => {
+  const rows = (l, max, ok) => Array.isArray(l) && l.length <= max && l.every(r => Array.isArray(r) && ok(r))
+  if (!d || typeof d !== 'object' || !int(d.s, 0, 2) || !int(d.n, 0, 1e6) || ![2, 3, 5].includes(d.l) || !near(d.z, -1e7, 1e7)) return null
+  if (!rows(d.b, MAX, r => int(r[0], 1, 1e6) && int(r[1], 0, 199) && int(r[2], 0, 1))) return null
+  if (!rows(d.i, 12, r => int(r[0], 0, 11) && int(r[1], 1, 3))) return null
+  if (!rows(d.o, 16, r => int(r[0], 1, 1e6) && near(r[1], -40, 40) && near(r[2], -40, 40) && int(r[3], 0, 1e6))) return null
+  if (!rows(d.p, MAX, r => int(r[0], 0, 1e6) && int(r[1], 0, 9999) && int(r[2], 0, 9999) && int(r[3], 0, 9999) && int(r[4], 0, 3) && int(r[5], 0, 1))) return null
+  return { s: d.s, n: d.n, l: d.l, z: d.z, b: d.b.map(r => r.slice(0, 3)), i: d.i.map(r => r.slice(0, 2)), o: d.o.map(r => r.slice(0, 4)), p: d.p.map(r => r.slice(0, 6)) }
+}
+
+const cleanProf = d => d && typeof d === 'object' ? { n: String(d.n ?? '').slice(0, 14), c: String(d.c ?? '').slice(0, 12), p: int(d.p, 0, 99) ? d.p : 0, e: int(d.e, 0, 99) ? d.e : 0, l: String(d.l ?? '').slice(0, 9) } : null
+
 export const clean = m => {
   if (!m || typeof m !== 'object') return null
   if (m.k === 's') return Array.isArray(m.d) && m.d.length === 10 && m.d.every((v, i) => near(v, -LIM[i], LIM[i])) ? { k: 's', d: m.d } : null
@@ -33,12 +45,25 @@ export const clean = m => {
   if (m.k === 'f') return Array.isArray(m.d) && m.d.length === 3 && int(m.d[0], 1, 1e6) && near(m.d[1], 1, 3600) && near(m.d[2], 0, 600) ? { k: 'f', d: m.d.slice() } : null
   if (m.k === 'q') return int(m.d, 1, 1e6) ? { k: 'q', d: m.d } : null
   if (m.k === 'v') return near(m.d, 1, 600) ? { k: 'v', d: m.d } : null
+  if (m.k === 'm') {
+    const d = cleanMatch(m.d)
+    return d && { k: 'm', d }
+  }
+  if (m.k === 'x') return Array.isArray(m.d) && m.d.length > 1 && m.d.length < 7 && int(m.d[0], 1, 4) && int(m.d[1], 0, 1e6) && m.d.every(v => near(v, -1e6, 1e6)) ? { k: 'x', d: m.d.slice() } : null
+  if (m.k === 'p') {
+    const d = cleanProf(m.d)
+    return d && { k: 'p', d }
+  }
+  if (m.k === 'b') return int(m.d, 1, 1e6) ? { k: 'b', d: m.d } : null
+  if (m.k === 'y') return int(m.d, 0, 1) ? { k: 'y', d: m.d } : null
+  if (m.k === 'u') return { k: 'u' }
   return m.k === 'h' ? { k: 'h' } : null
 }
 
 export class Net {
   constructor(h) {
     this.h = h
+    this.pre = PRE + (h.room || '')
     this.conns = new Map()
     this.next = 1
     this.me = null
@@ -49,7 +74,7 @@ export class Net {
   create() {
     this.host = true
     const go = n => {
-      const code = rnd(5), p = this.peer = new Peer(PRE + code)
+      const code = rnd(5), p = this.peer = new Peer(this.pre + code)
       p.on('open', () => {
         if (this.me !== null || this.dead) return
         this.code = code
@@ -74,7 +99,7 @@ export class Net {
     const p = this.peer = new Peer(PRE + 'c-' + rnd(14))
     p.on('open', () => {
       if (this.up || this.dead) return
-      const c = this.up = p.connect(PRE + code, { serialization: 'json', reliable: true })
+      const c = this.up = p.connect(this.pre + code, { serialization: 'json', reliable: true })
       c.on('open', () => c.send({ k: 'hi', v: PROTO, p: this.h.self() }))
       c.on('data', m => this.fromHost(m))
       c.on('close', () => this.lost())
@@ -103,7 +128,7 @@ export class Net {
       if (this.conns.size >= MAX - 1) return this.deny(c, 'full')
       c.pid = this.next++
       c.prof = this.h.prof(m.p)
-      c.send({ k: 'wel', id: c.pid, th: this.h.theme, t: this.h.clock(), rc: this.h.raceInfo(), tv: this.h.trapInfo(), ps: [{ id: 0, p: this.h.self() }, ...[...this.conns.values()].map(o => ({ id: o.pid, p: o.prof }))] })
+      c.send({ k: 'wel', id: c.pid, th: this.h.theme, t: this.h.clock(), rc: this.h.raceInfo(), tv: this.h.trapInfo(), ar: this.h.match?.() ?? null, ps: [{ id: 0, p: this.h.self() }, ...[...this.conns.values()].map(o => ({ id: o.pid, p: o.prof }))] })
       this.conns.set(c.pid, c)
       const o = { k: 'in', id: c.pid, p: c.prof }
       this.cast(o, c.pid)
@@ -111,14 +136,15 @@ export class Net {
       return
     }
     const o = clean(m)
-    if (!o || o.k === 'g') return
+    if (!o || 'gmx'.includes(o.k)) return
     if (o.k !== 's') {
       const last = c.last ||= {}
       if (now - (last[o.k] || 0) < 250) return
       last[o.k] = now
     }
     o.id = c.pid
-    this.cast(o, c.pid)
+    if (o.k === 'p') c.prof = this.h.prof(o.d)
+    if (!'byu'.includes(o.k)) this.cast(o, c.pid)
     this.h.msg(o)
   }
   fromHost(m) {
@@ -129,13 +155,13 @@ export class Net {
       if (m.k !== 'wel' || !Number.isInteger(m.id)) return
       clearTimeout(this.wait)
       this.me = m.id
-      this.h.ready(m.id, Array.isArray(m.ps) ? m.ps.slice(0, MAX) : [], m.th, +m.t || 0, cleanRace(m.rc), cleanTrap(m.tv))
+      this.h.ready(m.id, Array.isArray(m.ps) ? m.ps.slice(0, MAX) : [], m.th, +m.t || 0, cleanRace(m.rc), cleanTrap(m.tv), cleanMatch(m.ar))
       return
     }
     if (!Number.isInteger(m.id)) return
     if (m.k === 'in' || m.k === 'out') return this.h.msg(m)
     const o = clean(m)
-    if (o && (o.k !== 'g' || m.id === 0)) this.h.msg({ ...o, id: m.id })
+    if (o && (!'gmx'.includes(o.k) || m.id === 0)) this.h.msg({ ...o, id: m.id })
   }
   drop(c) {
     if (!c.pid || this.conns.get(c.pid) !== c) return

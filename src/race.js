@@ -119,7 +119,7 @@ export class Race {
     const mine = cars.find(c => c.id === w.me) || null
     this.cur = { ...d, cars, mine, el: e, real: !!w.net, t0: performance.now() - e * 1000, first: 0, over: false, beep: 9, go: 0 }
     if (mine) {
-      if (g.state === 'pause') g.resume()
+      if (g.state === 'pause' || g.block) g.resume()
       const p = slot(d.p.indexOf(w.me))
       w.place(p.x, p.z, p.r)
       g.v.s = (d.q && mr.some(m => m.id === d.q) ? Do(d.q) : g.spec).stats

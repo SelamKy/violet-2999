@@ -63,7 +63,7 @@ const SPAWN = [[0, -13], [6, -13], [-6, -13], [12, -13], [-12, -13], [3, -20], [
 const EMO = ['👋', '😂', '🔥', '👍']
 const r3 = v => Math.round(v * 1000) / 1000
 
-class Tag {
+export class Tag {
   constructor(name) {
     this.name = name
     this.cv = document.createElement('canvas')
@@ -120,7 +120,7 @@ class Tag {
   }
 }
 
-class Rival {
+export class Rival {
   constructor(g, p) {
     this.g = g
     this.p = p
@@ -138,6 +138,7 @@ class Rival {
     this.tag.mesh.visible = false
     this.box = { x: 0, z: 1e4, r: 0, hx: s.W / 2 - 0.03, hz: s.L / 2 - 0.04 }
     this.vx = this.vz = 0
+    this.top = Math.max(2.3, Math.max(...s.ct.map(p => p[1])) + 0.8)
     g.scene.add(c.root, this.tag.mesh)
   }
   push(d) {
@@ -192,7 +193,7 @@ class Rival {
     }
     this.seen = true
     this.car.root.visible = this.tag.mesh.visible = Math.hypot(x - this.g.rig.cam.position.x, z - this.g.rig.cam.position.z) < 700
-    this.tag.tick(x, 2.3, z, this.g.rig.cam)
+    this.tag.tick(x, this.top, z, this.g.rig.cam)
   }
   dispose() {
     this.car.root.removeFromParent()
@@ -352,6 +353,13 @@ export class World {
     this.rivals.clear()
     this.chatOff()
     at('#soc')?.classList.remove('on')
+  }
+  redraw() {
+    at('#soc').classList.add('on')
+    this.panel()
+    this.race.bar()
+    this.race.list()
+    this.race.results()
   }
   quit() {
     this.net?.close()

@@ -1,6 +1,6 @@
 # Valet 2099
 
-Futuristic 3D parking game for the browser (WebGL): 20-job career, timed rush mode, garage, and an open world playable solo or online (WebRTC, up to 8 players). Vanilla JS + a bundled Three.js r188 + PeerJS. No framework, backend, tests or linter. Everything ships as one self-contained `index.html`.
+Futuristic 3D parking game for the browser (WebGL): 20-job career, timed rush mode (solo or online), garage, and an open world playable solo or online (WebRTC, up to 8 players). Vanilla JS + a bundled Three.js r188 + PeerJS. No framework, backend, tests or linter. Everything ships as one self-contained `index.html`.
 
 ## Commands
 
@@ -27,6 +27,8 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `main.js`: entry; imports the CSS and calls `Ov.boot()`.
 - `game.js`: core game. Recovered from a minified build, so names are short and meaningless.
 - `world.js`: open world. `WD` map layout, `World` (rooms, rivals, chat, rewards, its HUD and menu), `Rival`, `Tag`.
+- `arena.js`: online Rush. `AD` arena layout, `Arena` (lobby, match, bays, power-ups, car contact, HUD, podium). The host owns `st` and broadcasts it whole (`m`) plus one-off events (`x`); clients only ask (`b` claim, `u` use, `y` ready, `p` profile).
+- `cars.js`: `CARS`, the cars appended to `mr`.
 - `city.js`: `Town` (towers, trees, signs, traffic) and `Probe` (live reflections). Used only by layouts with `blds`.
 - `coin.js`: `Coins`, the collectible credits of a level (instanced token, glow disc, beam, pickup animation).
 - `ring.js`: ring road around the open world. `at(s, d)` / `loc(x, z)` map lap distance and lateral offset, `wall` / `fence` are its analytic barriers, `Track` counts checkpoints, `Ring` is the mesh, `RINGFLOOR` the road shader (its constants repeat the JS geometry).
@@ -60,9 +62,10 @@ Grep `<name> = class`, or `<name> = ` for data.
 ## Runtime flow
 
 - `hh.frame` runs `play` (fixed 120 Hz `step`) or `menuTick`, then `world.tick` in the open world, then `draw`.
-- `state`: boot, menu, play, pause, done, fail. Modes: `free` = open world, `rush` = rush, otherwise career level `idx`.
-- `start(index | 'rush' | 'world')` builds a level and `menu(screen)` returns to the menu; both go through the `go()` fade.
-- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
+- `state`: boot, menu, play, pause, done, fail. Modes: `free` = open world, `rush` = rush, `duel` = online Rush, otherwise career level `idx`.
+- Online (`g.online`) pause and settings never stop the game: `g.block` only mutes the driving input.
+- `start(index | 'rush' | 'world' | 'duel')` builds a level and `menu(screen)` returns to the menu; both go through the `go()` fade.
+- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`, `a-` to `Arena.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
 - The open world with theme `sky` renders as `day`. `vault` is career/rush only.
 - Render layers: 0 appears in the floor mirror, 1 does not.
 
@@ -76,7 +79,7 @@ Import from `./three.js`, not `three`. If a class is missing, find its alias in 
 
 - Career level: `pr` (five per theme, in order). Fields: `size`, `start [x,z,deg]`, `target [x,z,deg,'any'|'out']`, `par`, `rows`, `walls`, `pillars`, `cones`, `movers`, `chips`. `out` means backing in.
 - Open-world map: `WD` in `world.js`; roads lie at x/z = -96, -32, 32, 96. `ring: true` adds the ring road; its size, gates, start, finish and speed trap are the constants at the top of `ring.js`.
-- Car, paint, neon: `mr`, `Xn`, `Lo`. Saves store paint and neon by index and stars by level index, so append, never reorder.
+- Car, paint, neon: `mr` (newer cars in `cars.js`), `Xn`, `Lo`. Saves store paint and neon by index and stars by level index, so append, never reorder.
 - Driving feel: `Bl.step` and `stats` in `mr` (`vmax` real top speed in m/s, `low` and `acc` the curve below 50 km/h, `pull` acceleration and braking above it). Theme light, fog, grip: `km`.
 - Text: add every key to both `TR` and `EN` in `lang.js`, read it with `Ee('key')`. The menu text "20 görev, 4 bölge" and the `/60` star total are hardcoded.
 - Interface: HTML in `Zl` (open-world menu in `World.menu`), styles in `ui.css` or `extra.css`.
