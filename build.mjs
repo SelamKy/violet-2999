@@ -25,7 +25,7 @@ const emit = {
     })
   }
 }
-const o = { entryPoints: [entry], bundle: true, minify: true, format: 'iife', target: 'es2022', outdir: 'out', write: false, define: { DEV: String(process.argv.includes('--dev')) }, legalComments: 'none', loader: { '.woff2': 'dataurl', '.jpg': 'dataurl' }, plugins: [dist, emit], logLevel: 'warning' }
+const o = { entryPoints: [entry], bundle: true, minify: true, format: 'iife', target: 'es2022', outdir: 'out', write: false, define: { DEV: String(process.argv.includes('--dev')) }, legalComments: 'none', loader: { '.woff2': 'dataurl', '.jpg': 'dataurl', '.webp': 'dataurl', '.bin': 'binary' }, plugins: [dist, emit], logLevel: 'warning' }
 if (watch) {
   const c = await esbuild.context(o)
   await c.watch()

@@ -17,18 +17,16 @@ const BASE = {
   glove: 0x17181c, pad: 0xff5426, sleeve: 0x24272e, vent: 'slat', sw: 4, strip: true, mid: false, cage: false
 }
 const CABS = {
-  kite: { trim: 'metal', sw: 3 },
-  nyx: { wheel: 'round', spokes: [104, -104, 158, -158], lay: 'arc', soft: 0x3a2119, seat: 0x6b3b25, acc: 0xc98b55, trim: 'gloss', vent: 'ring', glove: 0x3b2418, pad: 0xc98b55, sleeve: 0x1c2026 },
-  ronin: { lay: 'arc', acc: 0xff3348, seat: 0x222327, cage: true, strip: false, sw: 6, glove: 0x1a1a1d, pad: 0xff3348, sleeve: 0x8d1f2a },
-  helion: { wheel: 'square', pod: 'slim', acc: 0xffb13d, soft: 0x202126, wrap: 0.14, pad: 0xffb13d, cw: 0.29 },
-  vanta: { wheel: 'lmp', mid: true, pod: 'slim', cage: true, sw: 8, strip: false, cw: 0.25, ch: 0.11, sleeve: 0x2b2d33, glove: 0xd9d6cf, pad: 0xff5426 },
-  zero: { wheel: 'lmp', mid: true, pod: 'slim', trim: 'white', lay: 'arc', wrap: 0.15, cw: 0.26, sleeve: 0xd5d6d8, glove: 0x17181c },
-  pico: { wheel: 'round', R: 0.166, rr: 0.0155, spokes: [108, -108], pod: 'round', lay: 'round', cw: 0.124, ch: 0.124, soft: 0xbdb6a6, low: 0x3a3b3f, seat: 0x8f887a, trim: 'white', vent: 'ring', sw: 2, glove: 0x6b4a35, pad: 0xbdb6a6, sleeve: 0x4a4f58, hz: 0.5, hy: 0.19 },
-  torque: { wheel: 'round', R: 0.188, rr: 0.017, pod: 'twin', lay: 'twin', cw: 0.3, ch: 0.13, trim: 'metal', acc: 0xd9382a, seat: 0x17171a, vent: 'ring', strip: false, glove: 0x2b2019, pad: 0x8c8f96, sleeve: 0x2e3542 },
-  vektor: { wheel: 'square', spokes: [112, -112], pod: 'box', lay: 'retro', soft: 0x2c2421, low: 0x191513, seat: 0x6e2f1c, acc: 0xffb13d, trim: 'gloss', sw: 7, glove: 0x22201f, pad: 0xffb13d, sleeve: 0x5a2b1d },
-  atlas: { wheel: 'round', R: 0.192, rr: 0.018, tilt: 0.48, top: -0.27, wrap: 0.05, pod: 'box', lay: 'twin', cw: 0.28, ch: 0.12, soft: 0x2e2c28, low: 0x181715, seat: 0x6a5138, acc: 0xc98b4a, trim: 'metal', sw: 6, hz: 0.6, hy: 0.19, post: 1.15, glove: 0x7a5a36, pad: 0x2b2a27, sleeve: 0x3c4436 },
-  bastion: { wheel: 'round', R: 0.2, rr: 0.0185, spokes: [70, -70, 180], tilt: 0.56, top: -0.28, wrap: 0.02, pod: 'box', lay: 'retro', soft: 0x2b2f26, low: 0x171914, seat: 0x2b2e27, acc: 0xffb13d, trim: 'metal', vent: 'ring', sw: 9, strip: false, hz: 0.66, hy: 0.17, post: 1.9, bar: true, rivet: true, glove: 0x2a2d25, pad: 0x6f7468, sleeve: 0x3a4032 },
-  seraph: { wheel: 'lmp', mid: true, pod: 'slim', lay: 'arc', soft: 0xcfc8ba, low: 0x17181b, seat: 0xb9b1a2, trim: 'gloss', wrap: 0.16, cw: 0.28, glove: 0xe4dfd4, pad: 0xff5426, sleeve: 0x1b1c20 }
+  fizz: { wheel: 'round', R: 0.166, rr: 0.0155, spokes: [108, -108], pod: 'round', lay: 'round', cw: 0.124, ch: 0.124, soft: 0xbdb6a6, low: 0x3a3b3f, seat: 0x8f887a, trim: 'white', vent: 'ring', sw: 2, glove: 0x6b4a35, pad: 0xbdb6a6, sleeve: 0x4a4f58, hz: 0.5, hy: 0.19 },
+  dorsan: { wheel: 'round', R: 0.192, rr: 0.018, tilt: 0.48, top: -0.27, wrap: 0.05, pod: 'box', lay: 'twin', cw: 0.28, ch: 0.12, soft: 0x2e2c28, low: 0x181715, seat: 0x6a5138, acc: 0xc98b4a, trim: 'metal', sw: 6, hz: 0.6, hy: 0.19, post: 1.15, glove: 0x7a5a36, pad: 0x2b2a27, sleeve: 0x3c4436 },
+  velmar: { wheel: 'round', spokes: [104, -104, 158, -158], lay: 'arc', soft: 0x3a2119, seat: 0x6b3b25, acc: 0xc98b55, trim: 'gloss', vent: 'ring', glove: 0x3b2418, pad: 0xc98b55, sleeve: 0x1c2026 },
+  brontek: { wheel: 'round', R: 0.188, rr: 0.017, pod: 'twin', lay: 'twin', cw: 0.3, ch: 0.13, trim: 'metal', acc: 0xd9382a, seat: 0x17171a, vent: 'ring', strip: false, glove: 0x2b2019, pad: 0x8c8f96, sleeve: 0x2e3542 },
+  obelon: { wheel: 'round', R: 0.2, rr: 0.0185, spokes: [70, -70, 180], tilt: 0.56, top: -0.28, wrap: 0.02, pod: 'box', lay: 'retro', soft: 0x2b2f26, low: 0x171914, seat: 0x2b2e27, acc: 0xffb13d, trim: 'metal', vent: 'ring', sw: 9, strip: false, hz: 0.66, hy: 0.17, post: 1.9, glove: 0x2a2d25, pad: 0x6f7468, sleeve: 0x3a4032 },
+  tarkon: { wheel: 'square', spokes: [112, -112], pod: 'box', lay: 'retro', soft: 0x2c2421, low: 0x191513, seat: 0x6e2f1c, acc: 0xffb13d, trim: 'gloss', sw: 7, glove: 0x22201f, pad: 0xffb13d, sleeve: 0x5a2b1d },
+  solvane: { lay: 'arc', acc: 0xff3348, seat: 0x222327, cage: true, strip: false, sw: 6, glove: 0x1a1a1d, pad: 0xff3348, sleeve: 0x8d1f2a },
+  arvex: { wheel: 'square', pod: 'slim', acc: 0xffb13d, soft: 0x202126, wrap: 0.14, pad: 0xffb13d, cw: 0.29 },
+  grivex: { wheel: 'lmp', pod: 'slim', cage: true, sw: 8, strip: false, cw: 0.25, ch: 0.11, sleeve: 0x2b2d33, glove: 0xd9d6cf, pad: 0xff5426 },
+  noctyra: { wheel: 'lmp', pod: 'slim', lay: 'arc', soft: 0xcfc8ba, low: 0x17181b, seat: 0xb9b1a2, trim: 'gloss', wrap: 0.16, cw: 0.28, glove: 0xe4dfd4, pad: 0xff5426, sleeve: 0x1b1c20 }
 }
 const RIM = {
   round: R => () => R,
@@ -221,9 +219,9 @@ export class Cockpit {
     this.g = g
     this.q = g.gfx.qname
     this.lite = g.mob.on || this.q === 'low' || this.q === 'phone'
-    const s = this.spec = g.spec, c = this.c = { ...BASE, ...CABS[s.id] }, hl = s.L / 2, top = a => Math.max(...a.map(p => p[1]))
-    const wi = this.wi = lim(top(s.cw) + 0.02, 0.62, 0.98), zc = s.cs[1] * hl, yc = s.ct.at(-1)[1]
-    const ey = lim(top(s.ct) - 0.15, yc + 0.28, yc + 0.42)
+    const s = this.spec = g.spec, c = this.c = { ...BASE, ...CABS[s.id] }, hl = s.L / 2
+    const wi = this.wi = lim(s.cab.w + 0.04, 0.62, 0.98), zc = s.cab.z, yc = s.cab.y
+    const ey = lim(s.cab.h - 0.15, yc + 0.28, yc + 0.42)
     this.D = ey - yc
     this.dx = c.mid || wi < 0.64 ? 0 : Math.min(0.42, wi * 0.52)
     this.E = V(this.dx, ey, zc - 0.93)

@@ -2,7 +2,7 @@ import { Peer } from 'peerjs'
 import { BOUND } from './ring.js'
 import { tidyWheels } from './wheels.js'
 
-const PROTO = 10, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const PROTO = 11, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('')
 
 export const tidyCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)

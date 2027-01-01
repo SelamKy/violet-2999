@@ -4,14 +4,24 @@ import { tidyParts, tidySets } from './wheels.js'
 const num = (v, d = 0) => Number.isFinite(+v) && +v >= 0 ? +v : d
 const pick = (v, list, d) => list.includes(v) ? v : d
 
+const OLD = ['kite', 'nyx', 'ronin', 'helion', 'vanta', 'zero', 'pico', 'torque', 'vektor', 'atlas', 'bastion', 'seraph'], BACK = { bastion: 7500, seraph: 24000 }
+
+function move(e, cars) {
+  const had = Array.isArray(e.owned) ? [...new Set(e.owned)] : []
+  if (![...had, e.car].some(c => OLD.includes(c))) return e
+  const to = c => OLD.includes(c) ? cars[OLD.indexOf(c)] : c, keys = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).map(([c, v]) => [to(c), v]).filter(([c]) => c))
+  const owned = [cars[0], ...had.map(to).filter(Boolean)]
+  return { ...e, owned, car: to(e.car) || cars.findLast(c => owned.includes(c)), credits: num(e.credits) + had.reduce((a, c) => a + (BACK[c] || 0), 0), paint: keys(e.paint), wheels: keys(e.wheels) }
+}
+
 export function fix(e, n, { cars, paints, neons, themes }) {
-  e = e && typeof e === 'object' ? e : {}
-  const s = { ...n.set, ...e.set }, owned = cars.filter(c => c === 'kite' || Array.isArray(e.owned) && e.owned.includes(c))
+  e = move(e && typeof e === 'object' ? e : {}, cars)
+  const s = { ...n.set, ...e.set }, owned = cars.filter(c => c === cars[0] || Array.isArray(e.owned) && e.owned.includes(c))
   const okPaint = i => Number.isInteger(i) && i >= 0 && i < paints
   return {
     ...n, ...e, owned,
     credits: Math.floor(num(e.credits)),
-    car: pick(e.car, owned, 'kite'),
+    car: pick(e.car, owned, cars[0]),
     paint: Object.fromEntries(Object.entries(e.paint || {}).filter(([c, i]) => cars.includes(c) && okPaint(i))),
     paints: Array.isArray(e.paints) ? e.paints.filter(okPaint) : [],
     wheels: tidySets(e.wheels, cars),

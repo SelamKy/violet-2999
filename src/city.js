@@ -512,7 +512,7 @@ export class Town {
       w.castShadow = true
       w.frustumCulled = false
       this.group.add(w)
-      this.sets.set(t, { ms, w, car: c, axles: [[c.zf, c.rf, c.wf, 1], [c.zr, c.rr, c.wr, 0]], n: 0, L: g.L, W: g.W })
+      this.sets.set(t, { ms, w, car: c, axles: [[c.zf, c.rf, c.wf, 1, c.xf], [c.zr, c.rr, c.wr, 0, c.xr]], n: 0, L: g.L, W: g.W })
     }
     const flat = new Mt(1, 1).rotateX(-Math.PI / 2)
     this.sh = new Ui(flat, this.blob, this.items.length)
@@ -527,8 +527,8 @@ export class Town {
   wheels(s, b, m) {
     const a = s.w.instanceMatrix.array, c = s.car, sr = Math.sin(b.r), cr = Math.cos(b.r)
     let k = s.n * 64
-    for (const [z, r, w, front] of s.axles) {
-      const y = b.r + (m && front ? m.steer : 0), sy = Math.sin(y), cy = Math.cos(y), q = m ? m.roll / r : 0, kr = r / c.rf, kw = w / c.wf, sq = Math.sin(q) * kr, cq = Math.cos(q) * kr, off = c.W / 2 - w / 2 - 0.025
+    for (const [z, r, w, front, off] of s.axles) {
+      const y = b.r + (m && front ? m.steer : 0), sy = Math.sin(y), cy = Math.cos(y), q = m ? m.roll / r : 0, kr = r / c.rf, kw = w / c.wf, sq = Math.sin(q) * kr, cq = Math.cos(q) * kr
       for (let d = 1; d > -2; d -= 2, k += 16) {
         a[k] = cy * d * kw
         a[k + 1] = 0

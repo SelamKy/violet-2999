@@ -2,6 +2,7 @@ import { px, g0, w0, br, ca, To, Si, An, En, nt, ke, Fe, yt, $, up, oi, C, ft, F
 import { World, WD, THEMES } from './world.js'
 import { Arena, AD } from './arena.js'
 import { CARS } from './cars.js'
+import { load, model, skins } from './models.js'
 import { Mobile } from './mobile.js'
 import { Swap } from './swap.js'
 import { Dev } from './dev.js'
@@ -29,34 +30,6 @@ var ht = (n, e, t) => n < e ? e : n > t ? t : n, hi = (n, e, t) => n + (e - n) *
   let e = Math.imul(n ^ n >>> 15, 1 | n);
   return e = e + Math.imul(e ^ e >>> 7, 61 | e) ^ e, ((e ^ e >>> 14) >>> 0) / 4294967296;
 };
-function Kc(n) {
-  let e = n.length;
-  if (e === 1) return () => n[0][1];
-  let t = n.map((o) => o[0]), i = n.map((o) => o[1]), r = [], s = [];
-  for (let o = 0; o < e - 1; o++) r.push((i[o + 1] - i[o]) / (t[o + 1] - t[o]));
-  s.push(r[0]);
-  for (let o = 1; o < e - 1; o++) s.push(r[o - 1] * r[o] <= 0 ? 0 : (r[o - 1] + r[o]) / 2);
-  s.push(r[e - 2]);
-  for (let o = 0; o < e - 1; o++) {
-    if (r[o] === 0) {
-      s[o] = 0, s[o + 1] = 0;
-      continue;
-    }
-    let a = s[o] / r[o], l = s[o + 1] / r[o], c = a * a + l * l;
-    if (c > 9) {
-      let h = 3 / Math.sqrt(c);
-      s[o] = h * a * r[o], s[o + 1] = h * l * r[o];
-    }
-  }
-  return (o) => {
-    if (o <= t[0]) return i[0];
-    if (o >= t[e - 1]) return i[e - 1];
-    let a = 0;
-    for (; o > t[a + 1]; ) a++;
-    let l = t[a + 1] - t[a], c = (o - t[a]) / l, h = c * c, f = h * c;
-    return i[a] * (2 * f - 3 * h + 1) + s[a] * l * (f - 2 * h + c) + i[a + 1] * (3 * h - 2 * f) + s[a + 1] * l * (f - h);
-  };
-}
 var Bm = "varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}", rv = `varying vec2 vUv;uniform sampler2D tex;uniform vec2 px;uniform float first;
 vec3 s(vec2 o){return min(texture2D(tex,vUv+o*px).rgb,vec3(60.));}
 float k(vec3 c){return 1./(1.+max(c.r,max(c.g,c.b)));}
@@ -524,126 +497,7 @@ function dr(n, e) {
   }
   return { inside: r, outside: s, edges: o };
 }
-function Cl(n, e) {
-  let t = Ke();
-  for (let [i, r, s, o] of n) {
-    let a = e(i, s), l = e(r, o), c = [r[0] + l[0], r[1] + l[1], r[2] + l[2]], h = [i[0] + a[0], i[1] + a[1], i[2] + a[2]], f = r[0] - i[0], u = r[1] - i[1], p = r[2] - i[2], g = u * a[2] - p * a[1], x = p * a[0] - f * a[2], d = f * a[1] - u * a[0], m = Math.hypot(g, x, d) || 1;
-    g /= m, x /= m, d /= m;
-    let _ = t.pos.length / 3;
-    t.pos.push(...i, ...r, ...c, ...h);
-    for (let M = 0; M < 4; M++) t.nor.push(g, x, d);
-    t.idx.push(_, _ + 1, _ + 2, _, _ + 2, _ + 3);
-  }
-  return t;
-}
-function Pl(n, e) {
-  let t = { pos: n.pos.slice(), nor: n.nor.slice(), idx: n.idx.slice() };
-  for (let i = 0; i < t.pos.length; i++) t.pos[i] -= t.nor[i] * e;
-  return t;
-}
-function Jc(n) {
-  let e = n.length;
-  return (t, i) => {
-    let r = 1e9, s = 1;
-    for (let o = 0, a = e - 1; o < e; a = o++) {
-      let l = n[a][0] - n[o][0], c = n[a][1] - n[o][1], h = t - n[o][0], f = i - n[o][1], u = Math.max(0, Math.min(1, (h * l + f * c) / (l * l + c * c))), p = h - l * u, g = f - c * u;
-      r = Math.min(r, p * p + g * g);
-      let x = i >= n[o][1], d = i < n[a][1], m = l * f > c * h;
-      (x && d && m || !x && !d && !m) && (s = -s);
-    }
-    return s * Math.sqrt(r);
-  };
-}
-var ds = class {
-  constructor(e, t, i) {
-    this.m = e, this.z0 = t, this.n = 80, this.k = this.n / (i - t), this.bins = Array.from({ length: this.n }, () => []), this.all = [];
-    for (let r = 0; r < e.idx.length; r += 3) {
-      let s = e.pos[e.idx[r] * 3 + 2], o = e.pos[e.idx[r + 1] * 3 + 2], a = e.pos[e.idx[r + 2] * 3 + 2], l = this.bin(Math.min(s, o, a)), c = this.bin(Math.max(s, o, a));
-      for (let h = l; h <= c; h++) this.bins[h].push(r);
-      this.all.push(r);
-    }
-  }
-  bin(e) {
-    return Math.max(0, Math.min(this.n - 1, Math.floor((e - this.z0) * this.k)));
-  }
-  cast(e, t) {
-    let { pos: i, nor: r, idx: s } = this.m, o = t[2] === 0 ? this.bins[this.bin(e[2])] : this.all, a = 1e9, l = null;
-    for (let c of o) {
-      let h = s[c] * 3, f = s[c + 1] * 3, u = s[c + 2] * 3, p = i[f] - i[h], g = i[f + 1] - i[h + 1], x = i[f + 2] - i[h + 2], d = i[u] - i[h], m = i[u + 1] - i[h + 1], _ = i[u + 2] - i[h + 2], M = t[1] * _ - t[2] * m, y = t[2] * d - t[0] * _, T = t[0] * m - t[1] * d, S = p * M + g * y + x * T;
-      if (S < 1e-10) continue;
-      let v = e[0] - i[h], E = e[1] - i[h + 1], P = e[2] - i[h + 2], A = (v * M + E * y + P * T) / S;
-      if (A < -1e-4 || A > 1.0001) continue;
-      let I = E * x - P * g, O = P * p - v * x, N = v * g - E * p, B = (t[0] * I + t[1] * O + t[2] * N) / S;
-      if (B < -1e-4 || A + B > 1.0001) continue;
-      let z = (d * I + m * O + _ * N) / S;
-      if (z < 0 || z >= a) continue;
-      a = z;
-      let Z = 1 - A - B, k = [r[h] * Z + r[f] * A + r[u] * B, r[h + 1] * Z + r[f + 1] * A + r[u + 1] * B, r[h + 2] * Z + r[f + 2] * A + r[u + 2] * B], ie = Math.hypot(...k) || 1;
-      l = { p: [e[0] + t[0] * z, e[1] + t[1] * z, e[2] + t[2] * z], n: [k[0] / ie, k[1] / ie, k[2] / ie] };
-    }
-    return l;
-  }
-  line(e, t, i = 0.035) {
-    let r = [];
-    for (let o = 0; o < t.length - 1; o++) {
-      let [a, l] = t[o], [c, h] = t[o + 1], f = Math.max(1, Math.ceil(Math.hypot(c - a, h - l) / i));
-      for (let u = 0; u < f; u++) r.push([a + (c - a) * u / f, l + (h - l) * u / f]);
-    }
-    r.push(t[t.length - 1]);
-    let s = [];
-    for (let [o, a] of r) {
-      let l = e === "side" ? this.cast([4, a, o], [-1, 0, 0]) : e === "top" ? this.cast([o, 4, a], [0, -1, 0]) : e === "front" ? this.cast([o, a, 8], [0, 0, -1]) : this.cast([o, a, -8], [0, 0, 1]);
-      l && s.push(l);
-    }
-    return s;
-  }
-};
-function Xm(n, e, t = 4e-3, i = 0) {
-  let r = Ke(), s = n.length;
-  if (s < 2) return r;
-  for (let o = 0; o < s; o++) {
-    let a = n[Math.max(0, o - 1)].p, l = n[Math.min(s - 1, o + 1)].p, { p: c, n: h } = n[o], f = l[0] - a[0], u = l[1] - a[1], p = l[2] - a[2], g = h[1] * p - h[2] * u, x = h[2] * f - h[0] * p, d = h[0] * u - h[1] * f, m = Math.hypot(g, x, d) || 1, _ = Math.min(o, s - 1 - o) / (s - 1), M = e / 2 * (i ? Math.min(1, 0.15 + _ / i) : 1);
-    g *= M / m, x *= M / m, d *= M / m;
-    for (let y of [-1, 1]) r.pos.push(c[0] + h[0] * t + g * y, c[1] + h[1] * t + x * y, c[2] + h[2] * t + d * y), r.nor.push(...h);
-    if (o && Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]) < 0.24) {
-      let y = o * 2;
-      r.idx.push(y - 2, y, y - 1, y - 1, y, y + 1);
-    }
-  }
-  return r;
-}
-function $c(n, e, t) {
-  let i = new ci();
-  n.forEach(([s, o], a) => a ? i.lineTo(s, o) : i.moveTo(s, o));
-  let r = new fn(i, { depth: t, bevelEnabled: false });
-  return gt(r, new Pe().makeRotationX(Math.PI / 2).setPosition(0, e + t, 0));
-}
-function qm(n, e) {
-  let t = n.length, i = [];
-  for (let r = 0; r < t - 2; r++) {
-    let s = r === 0 ? n[0] : [(n[r][0] + n[r + 1][0]) / 2, (n[r][1] + n[r + 1][1]) / 2], o = n[r + 1], a = r === t - 3 ? n[t - 1] : [(n[r + 1][0] + n[r + 2][0]) / 2, (n[r + 1][1] + n[r + 2][1]) / 2], l = o[2] || 1;
-    for (let c = r === 0 ? 0 : 1; c <= e; c++) {
-      let h = c / e, f = 1 - h, u = f * f, p = 2 * f * h * l, g = h * h, x = u + p + g;
-      i.push([(s[0] * u + o[0] * p + a[0] * g) / x, (s[1] * u + o[1] * p + a[1] * g) / x]);
-    }
-  }
-  return i;
-}
-var Qc = (n, e) => {
-  let t = [];
-  for (let i = 0; i < n.length; i++) t.push([-n[i][0], n[i][1], e(n[i][0])]);
-  for (let i = n.length - 2; i >= 0; i--) t.push([n[i][0], n[i][1], e(n[i][0])]);
-  return t;
-};
-var LOCK = 0.42, DROP = 0.04, LIFT = 0.26, smax = (n, e, t) => {
-  let i = Math.max(t - Math.abs(n - e), 0) / t;
-  return Math.max(n, e) + i * i * t * 0.25;
-};
-function archOf(n, front) {
-  let e = front ? n.rf : n.rr, t = front ? n.wf : n.wr, i = front ? LOCK : 0, r = Math.cos(i), s = Math.sin(i), o = 0;
-  for (let a = 0; a <= 1; a += 0.05) o = Math.max(o, Math.hypot(e * a * r + t / 2 * s, e * Math.sqrt(1 - a * a)));
-  return o += DROP / 2 + 0.014, { z: front ? n.zf : n.zr, y: e + DROP / 2, R: o, xi: n.W / 2 - 0.07 - t / 2 - t / 2 * r - e * s, top: e + DROP / 2 + o + 0.022 + (n.archTrim === false ? 0 : n.archW || 0.014) };
-}
+var LIFT = 0.26;
 function arcBlock(n, e, t, i, r, s, o) {
   let a = Ke(), l = (c, h) => [c, Math.cos(h), Math.sin(h)];
   for (let c = 0; c < o; c++) {
@@ -656,191 +510,6 @@ function arcBlock(n, e, t, i, r, s, o) {
     c === 0 && M([[r, u * n, p * n], [r, u * e, p * e], [s, u * e, p * e], [s, u * n, p * n]], [0, _, -m]), c === o - 1 && M([[s, g * n, x * n], [s, g * e, x * e], [r, g * e, x * e], [r, g * n, x * n]], [0, -_, m]);
   }
   return a;
-}
-function jc(n, e = true) {
-  let arches = [archOf(n, true), archOf(n, false)], flare = n.flare ?? 0.022;
-  let t = {}, i = (D, W) => {
-    t[D] ||= Ke(), W && fe(t[D], W);
-  }, r = (D, W) => {
-    i(D, W), i(D, Co(W));
-  }, s = n.L / 2, o = n.W / 2, a = {};
-  for (let D of ["hw", "crest", "ctr", "yb", "tuck", "cw", "ct"]) a[D] = Kc(n[D]);
-  let l = e ? 150 : 60, c = e ? 7 : 3, h = (D, W) => {
-    let J = W / o * (W / o);
-    return -n.bowF * J * bl(0.3, 1, D) + n.bowR * J * bl(0.45, 1, -D);
-  }, f = (D) => {
-    let W = a.hw(D), J = a.yb(D), se = a.crest(D), j = a.ctr(D), Ne = a.tuck(D);
-    for (let we of arches) {
-      let qe = D * s + h(D, W * 0.93) - we.z;
-      se = smax(se, we.top + 0.035 - qe * qe / (2 * we.R), 0.06);
-    }
-    let pts = qm([[W - 0.1, J, 1], [W - 0.015, J + 0.05, 2], [W - Ne, hi(J, se, 0.42), 1], [W, hi(J, se, n.belt || 0.74), n.edge || 1.6], [W * 0.93, se, n.edge2 || 1.5], [W * 0.72, hi(se, j, 0.55), 1], [W * 0.45, j, 1], [0, j, 1]], c), top = 3 * c + Math.ceil(c / 2);
-    return pts.map(([we, qe], it) => {
-      let xt = D * s + h(D, we), F = we;
-      for (let Ut of arches) {
-        let dz = xt - Ut.z;
-        if (it >= top) {
-          let k = bl(Ut.xi - 0.22, Ut.xi - 0.02, we);
-          k > 0 && (qe = hi(qe, smax(qe, Ut.top - dz * dz / (2 * Ut.R), 0.06), k));
-        }
-        it && (F += flare * (1 - bl(Ut.R - 0.04, Ut.R + 0.22, Math.hypot(qe - Ut.y, dz))) * bl(W * 0.72, W * 0.92, we));
-      }
-      return [F, qe];
-    });
-  }, u = [];
-  for (let D = 0; D <= l; D++) {
-    let W = -1 + 2 * D / l;
-    W = Math.sign(W) * (1 - Math.pow(1 - Math.abs(W), 1.15)), u.push(Qc(f(W), (J) => W * s + h(W, J)));
-  }
-  let p = (D, W, J) => J.map(([se, j]) => {
-    let Ne = f(D).map((we) => [we[0] * (1 - 0.12 * se), hi(we[1], W, se)]);
-    return Qc(Ne, (we) => D * s + h(D, we) + j);
-  }), g = a.yb(1), x = a.yb(-1), d = n.lipF ?? 0.14, m = p(1, g, [[0.02, 0.012], [0.05, 0.022], [d * 0.75, 0.028], [d, 0.026]]), _ = p(-1, x, [[0.1, -0.02], [0.07, -0.022], [0.035, -0.018], [0.012, -8e-3]]), M = ms([..._, ...u, ...m]), y = ms([...p(1, g, [[d, 0.026], [d + 0.03, -0.03], [d + 0.12, -0.05], [0.7, -0.06], [1, -0.06]])]), T = ms([...p(-1, x, [[1, 0.05], [0.8, 0.05], [0.5, 0.045], [0.2, 0.035], [0.13, 0.03], [0.1, -0.02]])]);
-  i("black", y), i("black", T);
-  for (let D of arches) {
-    let W = dr(M, (J, se, j) => Math.max(Math.hypot(Math.max(0, se - D.y), j - D.z) - D.R, D.xi - Math.abs(J)));
-    if (M = W.outside, i("well", Cl(W.edges, (J) => [-Math.sign(J[0]) * Math.max(0, Math.abs(J[0]) - D.xi), 0, 0])), n.archTrim !== false) {
-      let J = dr(M, (se, j, Ne) => Math.max(Math.hypot(Math.max(0, j - D.y), Ne - D.z) - D.R - (n.archW || 0.014), o - 0.24 - Math.abs(se)));
-      M = J.outside, i("carbon", J.inside);
-    }
-    let J = Ke(), se = e ? 28 : 12;
-    J.pos.push(D.xi, D.y, D.z), J.nor.push(1, 0, 0);
-    for (let j = 0; j <= se; j++) {
-      let Ne = j / se * Math.PI * 2, we = Math.cos(Ne) < -1e-6;
-      J.pos.push(D.xi, we ? n.clear : D.y + Math.cos(Ne) * (D.R + 6e-3), D.z + (we ? Math.sign(Math.sin(Ne)) : Math.sin(Ne)) * (D.R + 6e-3)), J.nor.push(1, 0, 0), j && J.idx.push(0, j, j + 1);
-    }
-    r("well", J);
-  }
-  let guard = (D, W, J, se) => Math.max(...arches.map((j) => Math.min(Math.abs(D) - j.xi + 0.02, j.R + se + 0.014 - Math.hypot(W - j.y, J - j.z))));
-  if (n.lower) {
-    let D = Kc(n.lower), W = dr(M, (J, se, j) => se - D(j / s));
-    M = W.outside, i("carbon", W.inside);
-  }
-  let v = Ke();
-  for (let D of n.zones || []) {
-    if (!e && D.fine) continue;
-    let W = Jc(D.poly), J = D.view === "side" ? (we, qe, it) => Math.max(W(it, qe), 0.35 - Math.abs(we)) : D.view === "top" ? (we, qe, it, xt, F) => Math.max(W(Math.abs(we), it), (D.minY ?? 0.3) - qe, -F - 0.02) : (we, qe, it, xt, F, Ut) => Math.max(W(Math.abs(we), qe), D.view === "front" ? 0.2 * s - it : it + 0.5 * s), j = D.depth ?? 0.03, se = dr(M, j ? (we, qe, it, xt, F, Ut) => Math.max(J(we, qe, it, xt, F, Ut), guard(we, qe, it, j)) : J);
-    M = se.outside;
-    j && i(D.wall || "black", Cl(se.edges, (we, qe) => [-qe[0] * j, -qe[1] * j, -qe[2] * j]));
-    let Ne = j ? Pl(se.inside, j) : se.inside;
-    i(D.slot || "black", Ne), fe(v, Ne);
-  }
-  i("paint", M);
-  let E = e ? 72 : 32, [P, A] = n.cs, I = [];
-  for (let D = 0; D <= E; D++) {
-    let W = hi(P, A, D / E), J = a.cw(W), se = a.ct(W), j = Math.min(se - 0.02, a.ctr(W) - 0.12), Ne = se - j, we = qm([[J, j, 1], [J * 0.985, j + Ne * 0.5, 1.2], [J * (n.tumble || 0.8), se - 0.035 * Math.min(1, Ne * 3), n.roofEdge || 1.5], [J * 0.42, se, 1], [0, se, 1]], e ? 8 : 4);
-    I.push(Qc(we, (qe) => W * s - n.bowC * (qe / J) * (qe / J) * bl(P + (A - P) * 0.35, A, W)));
-  }
-  let O = ms(I);
-  if (e) {
-    let D = new ds(M, -s - 0.3, s + 0.3), W = dr(O, (J, se, j) => {
-      let Ne = D.cast([J, 4, j], [0, -1, 0]);
-      return Ne ? Math.max(-0.3, Math.min(0.3, se - Ne.p[1])) : 0.3;
-    });
-    O = W.outside, i("black", Cl(W.edges, (J, se) => {
-      let j = Math.hypot(1 - se[1] * se[1], se[0] * se[1], se[2] * se[1]) || 1, Ne = 0.02 / j;
-      return [-se[0] * se[1] * Ne + se[0] * 5e-3, (1 - se[1] * se[1]) * Ne + se[1] * 5e-3, -se[2] * se[1] * Ne + se[2] * 5e-3];
-    }));
-  }
-  for (let D of n.roof || []) {
-    let W = Jc(D.poly), J = dr(O, D.view === "side" ? (se, j, Ne) => Math.max(W(Ne, j), 0.1 - Math.abs(se)) : (se, j, Ne, we, qe) => Math.max(W(Math.abs(se), Ne), 0.35 - qe));
-    O = J.outside, i(D.slot || "paint", Pl(J.inside, -(D.raise ?? 6e-3))), e && i(D.slot || "paint", Cl(J.edges, (se, j) => [j[0] * 6e-3, j[1] * 6e-3, j[2] * 6e-3]));
-  }
-  i("glass", O);
-  for (let D of n.panels || []) {
-    let W = Jc(D.poly), J = dr(D.face === "front" ? y : T, (j, Ne, we) => W(Math.abs(j), Ne)), se = D.depth ?? 0.014;
-    i(D.slot || "paint", Pl(J.inside, -se)), i(D.slot || "paint", Cl(J.edges, (j, Ne) => [Ne[0] * se, Ne[1] * se, Ne[2] * se]));
-  }
-  let N = Ke();
-  fe(N, M), fe(N, v), t.carbon && fe(N, t.carbon);
-  let B = new ds(N, -s - 0.3, s + 0.3), z = new ds(fe(fe(Ke(), O), t.paint), -s - 0.3, s + 0.3), Z = new ds(fe(fe(Ke(), y), T), -s - 0.3, s + 0.3);
-  for (let D of n.lines || []) {
-    if (!e && (D.slot === "seam" || D.fine)) continue;
-    let J = (D.on === "glass" ? z : D.on === "face" ? Z : B).line(D.view, D.pts, e ? 0.03 : 0.12), se = Xm(J, D.w || 7e-3, D.off ?? (D.on === "face" ? 0.011 : 5e-3), D.taper || 0);
-    D.single ? i(D.slot, se) : r(D.slot, se);
-  }
-  if (e) for (let D of n.grille || []) {
-    for (let W = 0; W < D.n; W++) {
-      let J = hi(D.y[0], D.y[1], D.n > 1 ? W / (D.n - 1) : 0.5);
-      i(D.slot || "trim", Xm(Z.line(D.face || "front", [[-D.x, J], [D.x, J]], 0.05), D.w || 8e-3, 5e-3));
-    }
-    for (let W = 0; W < (D.v || 0); W++) {
-      let J = hi(-D.x, D.x, W / (D.v - 1));
-      i(D.slot || "trim", Xm(Z.line(D.face || "front", [[J, D.y[0]], [J, D.y[1]]], 0.03), D.w || 8e-3, 6e-3));
-    }
-  }
-  let k = [], ie = e ? 90 : 40;
-  for (let D = 0; D <= ie; D++) {
-    let W = hi(-0.86, 1, D / ie);
-    let J = a.hw(W) - 0.05, se = W * s + h(W, J);
-    for (let j of arches) Math.abs(se - j.z) < j.R + 0.06 && (J = Math.min(J, j.xi - 0.01));
-    k.push([J, se]);
-  }
-  let q = [...k, [0, s * 0.99], ...k.slice().reverse().map(([D, W]) => [-D, W])];
-  i("well", $c(q, n.clear - 5e-3, 0.03));
-  let ne = [];
-  for (let D = 0; D <= 14; D++) {
-    let W = hi(0, a.hw(1) + 0.03, D / 14);
-    ne.push([W, s + h(1, W) + (n.splitter ?? 0.05)]);
-  }
-  let H = arches[0].z + arches[0].R + 0.03, ae = [...ne, [a.hw(0.8) + 0.02, H], [-a.hw(0.8) - 0.02, H], ...ne.slice(1).reverse().map(([D, W]) => [-D, W])];
-  i("carbon", $c(ae, n.clear - 0.02, 0.014));
-  let Te = arches[1].z + arches[1].R + 0.03, Y = arches[0].z - arches[0].R - 0.03, sk = [], sl = e ? 16 : 6;
-  for (let D = 0; D <= sl; D++) {
-    let W = hi(Te, Y, D / sl), J = n.skirt ?? 0.02;
-    sk.push([a.hw(W / s) + J * Math.sin(Math.PI * Math.min(1, 0.25 + D / sl * 0.75)), W]);
-  }
-  r("carbon", $c([...sk, ...sk.slice().reverse().map(([D, W]) => [D - 0.16, W])], n.clear - 0.012, 0.022));
-  n.skirt !== 0 && r("carbon", $c([[sk[0][0] + 2e-3, Te + 0.02], [sk[0][0] - 0.01, Te + 0.02], [a.hw((Te + 0.24) / s) - 0.01, Te + 0.24], [a.hw((Te + 0.24) / s) + 0.012, Te + 0.24]], n.clear, 0.07));
-  let oe = -s + 0.05, ue = a.yb(-1), De = Math.atan2(ue - n.clear, 0.66), dw = Math.min(a.hw(-1) * 0.8, arches[1].xi - 0.02);
-  i("carbon", Xe(dw * 2, 0.014, 0.74, me(0, (ue + n.clear) / 2, oe + 0.31, De)));
-  let de = n.fins || 5;
-  for (let D = 0; D < de; D++) {
-    let W = hi(-1, 1, D / (de - 1)) * dw * 0.94;
-    i("carbon", Xe(0.012, 0.15, 0.56, me(W, (ue + n.clear) / 2 + 0, oe + 0.24, De * 0.6)));
-  }
-  for (let D of n.exhaust || []) {
-    let [W, J, se] = D, j = -s - 0.02, Ne = gt(new $t(se, se * 0.94, 0.12, e ? 24 : 10, 1, true), me(W, J, j + 0.03, Math.PI / 2)), we = gt(new $t(se * 0.84, se * 0.8, 0.12, e ? 24 : 10, 1, true), me(W, J, j + 0.032, Math.PI / 2)), qe = gt(new nl(se * 0.84, se, e ? 24 : 10), me(W, J, j - 0.03, 0, Math.PI)), it = gt(new lr(se * 0.8, 16), me(W, J, j + 0.05, 0, Math.PI));
-    for (let xt of W ? [0, 1] : [0]) {
-      let F = (Ut) => xt ? Co(Ut) : Ut;
-      i("metal", F(Ne)), i("metal", F(we)), i("metal", F(qe)), i("thrust", F(it));
-    }
-  }
-  for (let [D, W, J, se] of n.louvers || []) i("carbon", Xe(W, 0.012, J, me(0, se, D, n.louverTilt ?? -0.35)));
-  let ze = n.mirror[0], bt = n.mirror[1], Ve = n.mirror[2], rt = gt(new ss(1, e ? 20 : 8, e ? 12 : 6), me(Ve + 0.1, bt + 0.035, ze, 0, 0.12, -0.08, 0.105, 0.042, 0.075)), et = dr(rt, (D, W, J) => ze - 0.022 - J);
-  if (r("paint", et.inside), r("black", Pl(et.outside, 2e-3)), r("carbon", Xe(0.16, 0.014, 0.05, me(Ve - 0.02, bt + 5e-3, ze + 5e-3, 0, 0, 0.28))), r("lampF", Xe(0.07, 5e-3, 4e-3, me(Ve + 0.115, bt + 0.036, ze + 0.0755, 0, 0.12, -0.08))), n.wing && gv(n.wing, i, r, s), n.fin) {
-    let [D, W, J, se] = n.fin, j = new ci();
-    j.moveTo(W, J), j.quadraticCurveTo(hi(D, W, 0.4), J + se * 0.55, D + 0.08, J + se), j.lineTo(D, J + se), j.lineTo(D + 0.02, J - 0.25), j.lineTo(W, J - 0.15);
-    let Ne = new fn(j, { depth: 0.014, bevelEnabled: false });
-    i("carbon", gt(Ne, new Pe().makeRotationY(-Math.PI / 2).setPosition(7e-3, 0, 0)));
-  }
-  for (let D of n.boxes || []) {
-    let W = Xe(D.s[0], D.s[1], D.s[2], me(D.p[0], D.p[1], D.p[2], ...D.r || [0, 0, 0]));
-    D.p[0] ? r(D.slot, W) : i(D.slot, W);
-  }
-  return t;
-}
-function gv(n, e, t, i) {
-  let { y: r, z: s, span: o, chord: a, tilt: l = 0.12, end: c = 0.12, sweep: h = 0, gull: f = 0, posts: u = 0.42, postY: p, light: g } = n, x = [], d = 12;
-  for (let M = 0; M <= d; M++) {
-    let y = M / d;
-    x.push([y, 0.012 + 0.075 * Math.sin(Math.PI * Math.pow(y, 0.65)) * (1 - y * 0.6)]);
-  }
-  for (let M = d; M >= 0; M--) x.push([M / d, 0 + 0.02 * Math.sin(Math.PI * M / d)]);
-  x.push(x[0]);
-  let m = [], _ = 20;
-  for (let M = 0; M <= _; M++) {
-    let y = -1 + 2 * M / _, T = y * o, S = Math.abs(y);
-    m.push(x.map(([v, E]) => {
-      let P = (0.5 - v) * a, A = E * a * 1.3, I = Math.cos(l), O = Math.sin(l);
-      return [T, r + f * S * S + A * I - P * O, s - h * S * S + P * I + A * O];
-    }));
-  }
-  if (e(n.slot || "carbon", ms(m)), c && t(n.slot || "carbon", Xe(0.014, c, a * 1.12, me(o, r + f - c * 0.2, s - h, l * 0.5))), u && p !== void 0) {
-    let M = r - p;
-    t("carbon", Xe(0.018, M + 0.03, a * 0.42, me(u, p + M / 2 - 0.01, s + 0.05, -0.3)));
-  }
-  g && e("lampR", Xe(o * 1.9, 0.012, 6e-3, me(0, r + f * 0.3 + a * Math.sin(l) * 0.5 + 0.012, s - a * 0.5 * Math.cos(l) - 2e-3)));
 }
 var th = new Pe().makeRotationZ(-Math.PI / 2), eh = (n, e) => gt(new tl(n.map((t) => new $(t[0], t[1])), e), th);
 function wn(n, e) {
@@ -921,22 +590,35 @@ function wallMat(n) {
   let i = new Vi(e);
   return i.colorSpace = kt, i.wrapS = cn, i.anisotropy = 8, sn({ map: i, transparent: true, depthWrite: false, roughness: 0.72, metalness: 0, side: Pt, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 }
-function wheelSet(n, e, t) {
-  let i = Ll(n, e, t.rim, true, t.k, t.deep, t.side), r = (s, o) => {
+function remap(n, e, t, i, r) {
+  let s = { pos: new Float32Array(n.pos.length), nor: n.nor, idx: n.idx }, o = t / e.rf, a = e.rim * t;
+  for (let l = 0; l < n.pos.length; l += 3) {
+    let c = Math.hypot(n.pos[l + 1], n.pos[l + 2]) * o || 1, h = (c < a ? c * r / e.rim : r * t + (c - a) * (1 - r) / (1 - e.rim)) / c * o;
+    s.pos[l] = n.pos[l] * i / e.wf, s.pos[l + 1] = n.pos[l + 1] * h, s.pos[l + 2] = n.pos[l + 2] * h;
+  }
+  return s;
+}
+function wheelSet(n, e, t, spec) {
+  let own = t.rim === "model", i = Ll(n, e, own ? "x-five" : t.rim, true, t.k, t.deep, t.side);
+  if (own) {
+    let m = model(spec.id).wheelHi, s = new Pe().makeTranslation(spec.disc * e / 2, 0, 0);
+    i.rim = remap(m.rim, spec, n, e, t.k), i.dark = Ke(), i.disc = Po(i.disc, s), i.caliper = Po(i.caliper, s), t.side === "plain" && (i.tire = remap(m.tire, spec, n, e, t.k));
+  }
+  let r = (s, o) => {
     let a = { tire: zt(fe(fe(Ke(), s.tire), s.dark)), rim: zt(s.rim), neon: zt(s.neon), disc: zt(s.disc), caliper: zt(s.caliper) };
     return s.wall && (a.wall = zt(s.wall)), t.side === "letter" && (a.wall = wallText(n, e, t.k, o)), a;
   };
   return [r(i, 1), r(Dl(i), -1)];
 }
 var Dl = (n) => Object.fromEntries(Object.entries(n).map(([e, t]) => [e, Co(t)]));
-var mr = [{ id: "kite", name: "Kite S", cls: "sport", price: 0, stats: { vmax: 150 / 3.6, low: 22, pull: 0.72, acc: 9, grip: 1, steer: 0.68, mass: 1 }, paint: 0, wheel: "twin", L: 4.1, W: 1.86, clear: 0.115, zf: 1.25, zr: -1.21, rf: 0.335, rr: 0.345, wf: 0.225, wr: 0.25, hw: [[-1, 0.8], [-0.8, 0.89], [-0.58, 0.93], [-0.3, 0.89], [0, 0.865], [0.35, 0.89], [0.61, 0.92], [0.82, 0.87], [1, 0.7]], crest: [[-1, 0.79], [-0.75, 0.85], [-0.58, 0.89], [-0.2, 0.795], [0.15, 0.79], [0.45, 0.795], [0.61, 0.835], [0.82, 0.73], [1, 0.55]], ctr: [[-1, 0.87], [-0.85, 0.87], [-0.5, 0.86], [0.2, 0.83], [0.45, 0.8], [0.75, 0.7], [1, 0.52]], yb: [[-1, 0.33], [-0.88, 0.24], [-0.74, 0.14], [0, 0.135], [0.8, 0.135], [1, 0.16]], tuck: [[-1, 0.02], [-0.58, 0], [-0.25, 0.07], [0, 0.095], [0.3, 0.07], [0.6, 0], [1, 0.02]], cs: [-0.93, 0.44], cw: [[-0.93, 0.5], [-0.6, 0.6], [-0.1, 0.68], [0.2, 0.7], [0.44, 0.62]], ct: [[-0.93, 0.84], [-0.7, 1.02], [-0.4, 1.17], [-0.1, 1.225], [0.05, 1.205], [0.2, 1.08], [0.44, 0.79]], bowF: 0.3, bowR: 0.14, bowC: 0.34, lipF: 0.36, tumble: 0.78, lower: [[-1, 0.4], [-0.6, 0.3], [0, 0.23], [0.6, 0.23], [1, 0.22]], roof: [{ view: "top", poly: [[-0.1, 0.16], [0.44, 0.09], [0.5, -0.5], [0.44, -1.02], [-0.1, -0.98]] }], zones: [{ view: "top", poly: [[0.36, 1.98], [0.66, 1.76], [0.8, 1.42], [0.76, 1.36], [0.6, 1.62], [0.34, 1.86]], depth: 0.022 }, { view: "side", poly: [[-0.72, 0.42], [-0.7, 0.68], [-0.42, 0.62], [-0.5, 0.45]], depth: 0.05 }, { view: "top", poly: [[0.2, 0.98], [0.4, 0.94], [0.42, 1.06], [0.22, 1.12]], depth: 0.02, fine: true }], lines: [{ view: "top", pts: [[0.4, 1.905], [0.62, 1.71], [0.76, 1.43]], w: 0.02, slot: "lampF", off: 6e-3 }, { view: "top", pts: [[0.45, 1.8], [0.57, 1.68]], w: 0.045, slot: "lampF", off: 5e-3 }, { on: "face", view: "front", pts: [[0.05, 0.27], [0.62, 0.27]], w: 8e-3, slot: "neon" }, { on: "face", view: "rear", pts: [[-0.52, 0.74], [0.52, 0.74]], w: 0.014, slot: "lampR", single: true }, { on: "face", view: "rear", pts: [[0.42, 0.68], [0.66, 0.7], [0.7, 0.62], [0.5, 0.6]], w: 0.024, slot: "lampR" }, { view: "side", pts: [[0.66, 0.2], [0.72, 0.5], [0.6, 0.76]], slot: "seam" }, { view: "side", pts: [[-0.38, 0.2], [-0.36, 0.55], [-0.5, 0.8]], slot: "seam" }, { view: "side", pts: [[-0.38, 0.6], [-0.18, 0.605]], slot: "seam", w: 0.022 }, { view: "top", pts: [[0.62, 0.78], [0.56, 1.3], [0.3, 1.82]], slot: "seam" }, { view: "side", pts: [[-0.66, 0.2], [0.72, 0.2]], w: 0.012, slot: "neon", off: 8e-3 }], exhaust: [[0.44, 0.3, 0.042]], mirror: [0.5, 0.86, 0.74], edge: 2, edge2: 1.8, grille: [{ x: 0.66, y: [0.2, 0.44], n: 6 }], panels: [{ poly: [[0.28, 0.3], [0.86, 0.3], [0.86, 0.54], [0.33, 0.54]] }], splitter: 0.03, fins: 4, plateY: 0.52, wing: { y: 0.965, z: -1.93, span: 0.66, chord: 0.2, tilt: 0.16, end: 0, posts: 0, sweep: -0.1 } }, { id: "nyx", name: "Nyx GT", cls: "sport", price: 1500, stats: { vmax: 194 / 3.6, low: 24.5, pull: 0.8, acc: 10, grip: 0.95, steer: 0.62, mass: 1.15 }, paint: 3, wheel: "mesh", L: 4.62, W: 1.94, clear: 0.12, zf: 1.42, zr: -1.36, rf: 0.355, rr: 0.365, wf: 0.24, wr: 0.29, hw: [[-1, 0.82], [-0.8, 0.92], [-0.59, 0.97], [-0.3, 0.92], [0, 0.885], [0.35, 0.915], [0.61, 0.945], [0.82, 0.9], [1, 0.74]], crest: [[-1, 0.8], [-0.8, 0.87], [-0.59, 0.9], [-0.2, 0.83], [0.1, 0.8], [0.45, 0.85], [0.61, 0.865], [0.82, 0.76], [1, 0.54]], ctr: [[-1, 0.9], [-0.85, 0.89], [-0.5, 0.87], [0, 0.85], [0.3, 0.845], [0.6, 0.8], [0.8, 0.71], [1, 0.52]], yb: [[-1, 0.33], [-0.88, 0.24], [-0.74, 0.135], [0, 0.13], [0.8, 0.13], [1, 0.15]], tuck: [[-1, 0.02], [-0.59, 0], [-0.25, 0.08], [0, 0.11], [0.3, 0.08], [0.6, 0], [1, 0.02]], cs: [-0.96, 0.24], cw: [[-0.96, 0.34], [-0.7, 0.52], [-0.3, 0.68], [0, 0.71], [0.24, 0.63]], ct: [[-0.96, 0.87], [-0.7, 1.04], [-0.45, 1.18], [-0.24, 1.24], [-0.1, 1.215], [0.04, 1.06], [0.24, 0.82]], bowF: 0.33, bowR: 0.2, bowC: 0.36, lipF: 0.2, tumble: 0.76, lower: [[-1, 0.38], [-0.6, 0.28], [0, 0.21], [0.6, 0.21], [1, 0.2]], roof: [{ view: "top", poly: [[0.3, -0.12], [0.47, -0.16], [0.52, -0.6], [0.36, -1.75], [0.28, -1.75], [0.36, -0.8]] }, { view: "top", poly: [[-0.1, -0.13], [0.028, -0.13], [0.028, -1.85], [-0.1, -1.85]] }], zones: [{ view: "top", poly: [[0.44, 2.12], [0.72, 1.86], [0.84, 1.5], [0.8, 1.46], [0.67, 1.76], [0.42, 2.03]], depth: 0.022 }, { view: "side", poly: [[0.78, 0.34], [0.94, 0.72], [0.76, 0.7], [0.5, 0.46]], depth: 0.045 }, { view: "top", poly: [[0.24, 1], [0.46, 0.92], [0.44, 1.2], [0.28, 1.42]], depth: 0.022, fine: true }], lines: [{ view: "top", pts: [[0.47, 2.06], [0.69, 1.82], [0.81, 1.51]], w: 0.014, slot: "lampF", off: 6e-3 }, { view: "top", pts: [[0.52, 1.99], [0.58, 1.92]], w: 0.05, slot: "lampF", off: 5e-3 }, { view: "top", pts: [[0.62, 1.88], [0.67, 1.8]], w: 0.05, slot: "lampF", off: 5e-3 }, { on: "face", view: "front", pts: [[-0.56, 0.42], [0.56, 0.42]], w: 0.012, slot: "lampF", single: true }, { on: "face", view: "rear", pts: [[-0.72, 0.72], [-0.4, 0.78], [0.4, 0.78], [0.72, 0.72]], w: 0.02, slot: "lampR", single: true }, { on: "face", view: "rear", pts: [[0.72, 0.72], [0.66, 0.62], [0.42, 0.62]], w: 0.012, slot: "lampR" }, { view: "side", pts: [[0.42, 0.2], [0.44, 0.55], [0.3, 0.8]], slot: "seam" }, { view: "side", pts: [[-0.74, 0.2], [-0.66, 0.55], [-0.78, 0.82]], slot: "seam" }, { view: "side", pts: [[-0.68, 0.64], [-0.46, 0.645]], slot: "seam", w: 0.022 }, { view: "top", pts: [[0.66, 0.6], [0.6, 1.3], [0.4, 1.98]], slot: "seam" }, { view: "top", pts: [[0.12, 0.62], [0.16, 1.5], [0.1, 2.1]], slot: "seam", w: 5e-3 }, { view: "side", pts: [[-0.8, 0.185], [0.9, 0.185]], w: 0.012, slot: "neon", off: 8e-3 }], exhaust: [[0.5, 0.3, 0.046], [0.38, 0.3, 0.046]], mirror: [0.24, 0.87, 0.76], edge: 2, edge2: 1.8, rimC: 9211028, grille: [{ x: 0.68, y: [0.19, 0.37], n: 5, v: 9 }], panels: [{ poly: [[0.28, 0.3], [0.9, 0.3], [0.9, 0.56], [0.33, 0.56]] }], splitter: 0.035, fins: 5, plateY: 0.52 }, { id: "ronin", name: "Ronin R", cls: "sport", price: 3500, stats: { vmax: 238 / 3.6, low: 26, pull: 0.9, acc: 11.2, grip: 1.15, steer: 0.68, mass: 0.98 }, paint: 5, wheel: "star", L: 4.5, W: 2, clear: 0.1, zf: 1.36, zr: -1.3, rf: 0.35, rr: 0.365, wf: 0.27, wr: 0.33, hw: [[-1, 0.88], [-0.82, 0.97], [-0.58, 1], [-0.3, 0.93], [0, 0.89], [0.33, 0.93], [0.6, 0.985], [0.82, 0.94], [1, 0.78]], crest: [[-1, 0.82], [-0.8, 0.89], [-0.58, 0.915], [-0.22, 0.8], [0.1, 0.77], [0.4, 0.85], [0.6, 0.88], [0.8, 0.75], [1, 0.5]], ctr: [[-1, 0.87], [-0.7, 0.88], [-0.3, 0.86], [0.2, 0.79], [0.45, 0.73], [0.7, 0.62], [1, 0.45]], yb: [[-1, 0.38], [-0.86, 0.27], [-0.72, 0.125], [0, 0.115], [0.8, 0.115], [1, 0.14]], tuck: [[-1, 0.02], [-0.58, 0], [-0.28, 0.1], [0, 0.13], [0.32, 0.09], [0.6, 0], [1, 0.03]], cs: [-0.86, 0.46], cw: [[-0.86, 0.36], [-0.5, 0.55], [-0.1, 0.67], [0.18, 0.7], [0.46, 0.62]], ct: [[-0.86, 0.87], [-0.55, 1.05], [-0.25, 1.165], [-0.02, 1.19], [0.1, 1.15], [0.25, 0.99], [0.46, 0.72]], bowF: 0.36, bowR: 0.12, bowC: 0.4, lipF: 0.16, tumble: 0.77, archW: 0.025, lower: [[-1, 0.44], [-0.6, 0.32], [0, 0.27], [0.6, 0.26], [1, 0.24]], roof: [{ view: "top", poly: [[-0.1, 0.12], [0.45, 0.04], [0.48, -0.5], [0.4, -0.72], [-0.1, -0.7]], slot: "paint" }], zones: [{ view: "top", poly: [[0.46, 2.06], [0.84, 1.72], [0.9, 1.44], [0.85, 1.42], [0.76, 1.64], [0.46, 1.94]], depth: 0.026 }, { view: "side", poly: [[-0.8, 0.36], [-0.76, 0.76], [-0.34, 0.62], [-0.52, 0.38]], depth: 0.1 }, { view: "top", poly: [[-0.1, 1.2], [0.36, 1.12], [0.42, 1.36], [-0.1, 1.5]], depth: 0.04 }, { view: "top", poly: [[0.66, 1.18], [0.84, 1.14], [0.84, 1.2], [0.66, 1.24]], depth: 0.02, minY: 0.6, fine: true }, { view: "top", poly: [[0.66, 1.28], [0.84, 1.24], [0.84, 1.3], [0.66, 1.34]], depth: 0.02, minY: 0.6, fine: true }, { view: "top", poly: [[0.66, 1.38], [0.84, 1.34], [0.84, 1.4], [0.66, 1.44]], depth: 0.02, minY: 0.6, fine: true }], lines: [{ view: "top", pts: [[0.5, 1.99], [0.79, 1.69], [0.87, 1.46]], w: 0.016, slot: "lampF", off: 6e-3 }, { view: "top", pts: [[0.55, 1.89], [0.76, 1.68]], w: 0.03, slot: "lampF", off: 5e-3 }, { on: "face", view: "front", pts: [[0.3, 0.24], [0.62, 0.36]], w: 0.012, slot: "neon" }, { on: "face", view: "rear", pts: [[0.3, 0.76], [0.8, 0.78]], w: 0.018, slot: "lampR" }, { on: "face", view: "rear", pts: [[0.34, 0.7], [0.78, 0.72]], w: 0.018, slot: "lampR" }, { on: "face", view: "rear", pts: [[0.38, 0.64], [0.76, 0.66]], w: 0.018, slot: "lampR" }, { view: "side", pts: [[0.62, 0.24], [0.68, 0.55], [0.56, 0.74]], slot: "seam" }, { view: "side", pts: [[-0.3, 0.26], [-0.24, 0.55], [-0.36, 0.76]], slot: "seam" }, { view: "side", pts: [[-0.24, 0.58], [-0.04, 0.585]], slot: "seam", w: 0.022 }, { view: "top", pts: [[0.6, 0.86], [0.58, 1.3], [0.42, 1.94]], slot: "seam" }, { view: "side", pts: [[-0.8, 0.2], [0.86, 0.2]], w: 0.012, slot: "neon", off: 8e-3 }], exhaust: [[0.1, 0.5, 0.05]], mirror: [0.52, 0.83, 0.74], edge: 2.2, edge2: 2, rim: 0.8, rimC: 4078156, flare: 0.032, skirt: 0.04, grille: [{ x: 0.26, y: [0.18, 0.4], n: 6 }], panels: [{ poly: [[0.34, 0.34], [0.95, 0.34], [0.95, 0.58], [0.39, 0.58]] }], splitter: 0.09, fins: 6, plateY: 0.62, wing: { y: 1.22, z: -2.06, span: 0.94, chord: 0.36, tilt: 0.16, end: 0.2, posts: 0.44, postY: 0.86, sweep: -0.06 }, louvers: [[-1, 0.62, 0.1, 1.105], [-1.15, 0.58, 0.1, 1.06], [-1.3, 0.54, 0.1, 1.01], [-1.45, 0.5, 0.1, 0.965]] }, { id: "helion", name: "Helion V", cls: "super", price: 6500, stats: { vmax: 282 / 3.6, low: 28, pull: 0.92, acc: 12, grip: 1.2, steer: 0.66, mass: 1.05 }, paint: 1, wheel: "turbine", L: 4.6, W: 2.02, clear: 0.1, zf: 1.38, zr: -1.32, rf: 0.35, rr: 0.375, wf: 0.26, wr: 0.34, hw: [[-1, 0.9], [-0.78, 0.98], [-0.57, 1.01], [-0.3, 0.955], [0, 0.9], [0.3, 0.925], [0.6, 0.97], [0.82, 0.93], [1, 0.78]], crest: [[-1, 0.8], [-0.78, 0.875], [-0.57, 0.93], [-0.2, 0.8], [0.08, 0.745], [0.35, 0.82], [0.6, 0.86], [0.8, 0.72], [1, 0.42]], ctr: [[-1, 0.855], [-0.7, 0.87], [-0.3, 0.83], [0.2, 0.74], [0.45, 0.66], [0.7, 0.54], [1, 0.37]], yb: [[-1, 0.38], [-0.86, 0.26], [-0.72, 0.12], [0, 0.115], [0.8, 0.115], [1, 0.14]], tuck: [[-1, 0.02], [-0.57, 0], [-0.3, 0.07], [0, 0.1], [0.3, 0.06], [0.58, 0], [1, 0.02]], cs: [-0.84, 0.52], cw: [[-0.84, 0.26], [-0.5, 0.48], [-0.1, 0.64], [0.2, 0.69], [0.52, 0.6]], ct: [[-0.84, 0.84], [-0.5, 1], [-0.22, 1.09], [0, 1.12], [0.12, 1.085], [0.28, 0.93], [0.52, 0.62]], bowF: 0.4, bowR: 0.1, bowC: 0.44, lipF: 0.22, tumble: 0.74, lower: [[-1, 0.46], [-0.6, 0.34], [-0.1, 0.27], [0.6, 0.23], [1, 0.2]], roof: [{ view: "top", poly: [[0.38, 1], [0.5, 1], [0.59, 0.5], [0.58, 0], [0.5, -0.7], [0.3, -1.7], [0.24, -1.7], [0.43, -0.7], [0.5, 0], [0.5, 0.45]] }], zones: [{ view: "top", poly: [[0.4, 2.12], [0.78, 1.8], [0.9, 1.4], [0.86, 1.38], [0.71, 1.74], [0.4, 2.02]], depth: 0.024 }, { view: "side", poly: [[-0.82, 0.38], [-0.78, 0.78], [-0.3, 0.64], [0.1, 0.44], [-0.5, 0.4]], depth: 0.11 }, { view: "top", poly: [[0.2, 1.28], [0.48, 1.1], [0.52, 1.36], [0.34, 1.7]], depth: 0.035 }], lines: [{ view: "top", pts: [[0.44, 2.07], [0.745, 1.77], [0.87, 1.42]], w: 0.016, slot: "lampF", off: 6e-3 }, { view: "top", pts: [[0.6, 1.915], [0.7, 1.81], [0.63, 1.8]], w: 0.012, slot: "lampF", off: 6e-3 }, { on: "face", view: "front", pts: [[0.06, 0.2], [0.66, 0.26]], w: 0.01, slot: "neon" }, { on: "face", view: "rear", pts: [[-0.82, 0.66], [-0.6, 0.77], [0.6, 0.77], [0.82, 0.66]], w: 0.022, slot: "lampR", single: true }, { on: "face", view: "rear", pts: [[0.82, 0.66], [0.7, 0.56], [0.5, 0.56]], w: 0.012, slot: "lampR" }, { view: "side", pts: [[0.7, 0.22], [0.78, 0.5], [0.66, 0.72]], slot: "seam" }, { view: "side", pts: [[-0.26, 0.28], [-0.14, 0.44]], slot: "seam" }, { view: "side", pts: [[-0.12, 0.6], [-0.2, 0.79]], slot: "seam" }, { view: "top", pts: [[0.62, 1], [0.6, 1.4], [0.36, 2.02]], slot: "seam" }, { view: "side", pts: [[-0.82, 0.19], [0.88, 0.19]], w: 0.012, slot: "neon", off: 8e-3 }], exhaust: [[0.13, 0.5, 0.052], [0.27, 0.5, 0.052]], mirror: [0.6, 0.8, 0.74], edge: 2, edge2: 1.9, rim: 0.8, cal: 13013766, flare: 0.028, skirt: 0.035, grille: [{ x: 0.64, y: [0.17, 0.33], n: 4 }], panels: [{ poly: [[0.38, 0.34], [0.96, 0.34], [0.96, 0.5], [0.43, 0.5]] }], splitter: 0.07, fins: 7, plateY: 0.64, wing: { y: 0.98, z: -2.12, span: 0.86, chord: 0.24, tilt: 0.14, end: 0.07, posts: 0.5, postY: 0.84, sweep: -0.1, gull: -0.03 }, louvers: [[-0.95, 0.5, 0.11, 1.035], [-1.12, 0.45, 0.11, 0.995], [-1.29, 0.4, 0.11, 0.95], [-1.46, 0.35, 0.11, 0.91]] }, { id: "vanta", name: "Vanta LM", cls: "super", price: 11e3, stats: { vmax: 326 / 3.6, low: 31, pull: 0.98, acc: 13.5, grip: 1.35, steer: 0.64, mass: 0.95 }, paint: 2, wheel: "aero", L: 4.86, W: 2.06, clear: 0.085, zf: 1.42, zr: -1.4, rf: 0.35, rr: 0.375, wf: 0.28, wr: 0.36, hw: [[-1, 0.96], [-0.78, 1.01], [-0.58, 1.03], [-0.3, 0.93], [0, 0.84], [0.3, 0.88], [0.58, 1], [0.82, 0.985], [1, 0.86]], crest: [[-1, 0.76], [-0.78, 0.86], [-0.58, 0.905], [-0.25, 0.74], [0.02, 0.66], [0.3, 0.72], [0.58, 0.85], [0.8, 0.73], [1, 0.38]], ctr: [[-1, 0.8], [-0.7, 0.8], [-0.3, 0.76], [0.2, 0.66], [0.45, 0.57], [0.7, 0.44], [1, 0.31]], yb: [[-1, 0.4], [-0.86, 0.28], [-0.7, 0.11], [0, 0.1], [0.8, 0.1], [1, 0.12]], tuck: [[-1, 0.02], [-0.58, 0], [-0.3, 0.1], [0, 0.13], [0.3, 0.09], [0.58, 0], [1, 0.02]], cs: [-0.92, 0.5], cw: [[-0.92, 0.16], [-0.5, 0.36], [-0.1, 0.56], [0.2, 0.63], [0.5, 0.52]], ct: [[-0.92, 0.77], [-0.5, 0.95], [-0.22, 1.04], [0.02, 1.075], [0.14, 1.04], [0.3, 0.86], [0.5, 0.53]], bowF: 0.3, bowR: 0.06, bowC: 0.46, lipF: 0.12, tumble: 0.72, edge2: 2.2, archTrim: false, lower: [[-1, 0.46], [-0.6, 0.36], [-0.15, 0.36], [0.1, 0.34], [0.6, 0.24], [1, 0.18]], zones: [{ view: "top", poly: [[0.62, 2.12], [0.92, 1.92], [0.97, 1.66], [0.9, 1.62], [0.8, 1.82], [0.6, 1.98]], depth: 0.03 }, { view: "side", poly: [[-0.92, 0.42], [-0.88, 0.74], [-0.3, 0.6], [-0.4, 0.42]], depth: 0.12 }, { view: "top", poly: [[0.56, 0.95], [0.8, 0.85], [0.84, 1.16], [0.64, 1.24]], depth: 0.04, minY: 0.45 }, { view: "top", poly: [[0.74, -1.62], [0.9, -1.62], [0.9, -1.56], [0.74, -1.56]], depth: 0.02, fine: true }, { view: "top", poly: [[0.74, -1.5], [0.9, -1.5], [0.9, -1.44], [0.74, -1.44]], depth: 0.02, fine: true }, { view: "top", poly: [[0.74, -1.38], [0.9, -1.38], [0.9, -1.32], [0.74, -1.32]], depth: 0.02, fine: true }], lines: [{ view: "top", pts: [[0.66, 2.04], [0.86, 1.88], [0.93, 1.68]], w: 0.012, slot: "lampF", off: 6e-3 }, { view: "top", pts: [[0.7, 1.95], [0.74, 1.92]], w: 0.055, slot: "lampF", off: 5e-3 }, { view: "top", pts: [[0.78, 1.89], [0.82, 1.85]], w: 0.055, slot: "lampF", off: 5e-3 }, { on: "face", view: "front", pts: [[-0.7, 0.22], [0.7, 0.22]], w: 8e-3, slot: "neon", single: true }, { on: "face", view: "rear", pts: [[0.62, 0.72], [0.88, 0.7], [0.88, 0.52], [0.62, 0.54], [0.62, 0.72]], w: 0.016, slot: "lampR" }, { on: "face", view: "rear", pts: [[0, 0.7], [0.5, 0.7]], w: 6e-3, slot: "lampR" }, { view: "side", pts: [[0.62, 0.3], [0.66, 0.6]], slot: "seam" }, { view: "top", pts: [[0.5, 1.05], [0.52, 1.5], [0.4, 2.1]], slot: "seam" }, { view: "side", pts: [[-0.88, 0.17], [0.92, 0.17]], w: 0.012, slot: "neon", off: 8e-3 }, { on: "glass", view: "top", pts: [[0.3, 0.95], [0.46, 0.4], [0.46, -0.2], [0.3, -1.3], [0.12, -2.1]], w: 0.012, slot: "neon", off: 6e-3, fine: true }], exhaust: [[0, 0.56, 0.085]], mirror: [0.56, 0.74, 0.7], rim: 0.8, rimC: 3551806, flare: 0.03, skirt: 0.05, grille: [{ x: 0.74, y: [0.15, 0.3], n: 3, v: 7 }], panels: [{ poly: [[0.28, 0.36], [1, 0.36], [1, 0.47], [0.33, 0.47]] }], splitter: 0.1, fins: 7, plateY: 0.44, plateZ: 0.02, fin: [-2.36, -0.5, 0.9, 0.22], wing: { y: 1.1, z: -2.3, span: 1, chord: 0.32, tilt: 0.12, end: 0.34, posts: 0, sweep: 0, light: true } }, { id: "zero", name: "Zero", cls: "super", price: 18e3, stats: { vmax: 370 / 3.6, low: 34, pull: 1, acc: 15.5, grip: 1.45, steer: 0.7, mass: 0.9 }, paint: 9, wheel: "halo", L: 4.74, W: 2.08, clear: 0.085, zf: 1.44, zr: -1.38, rf: 0.355, rr: 0.375, wf: 0.27, wr: 0.35, hw: [[-1, 0.86], [-0.78, 1], [-0.58, 1.04], [-0.28, 0.9], [0, 0.8], [0.3, 0.87], [0.6, 1], [0.82, 0.95], [1, 0.72]], crest: [[-1, 0.86], [-0.8, 0.93], [-0.58, 0.945], [-0.25, 0.76], [0.02, 0.66], [0.32, 0.76], [0.6, 0.875], [0.8, 0.71], [1, 0.36]], ctr: [[-1, 0.72], [-0.75, 0.74], [-0.35, 0.74], [0.2, 0.64], [0.45, 0.54], [0.7, 0.42], [1, 0.3]], yb: [[-1, 0.42], [-0.86, 0.3], [-0.7, 0.115], [0, 0.1], [0.8, 0.1], [1, 0.12]], tuck: [[-1, 0.03], [-0.58, 0], [-0.3, 0.12], [0, 0.16], [0.3, 0.1], [0.6, 0], [1, 0.03]], cs: [-0.9, 0.62], cw: [[-0.9, 0.14], [-0.5, 0.36], [-0.05, 0.56], [0.22, 0.6], [0.62, 0.42]], ct: [[-0.9, 0.71], [-0.5, 0.93], [-0.15, 1.05], [0.06, 1.06], [0.22, 0.98], [0.42, 0.74], [0.62, 0.44]], bowF: 0.52, bowR: 0.22, bowC: 0.4, lipF: 0.18, tumble: 0.7, edge: 2.2, edge2: 2.4, archTrim: false, lower: [[-1, 0.5], [-0.6, 0.4], [-0.15, 0.4], [0.1, 0.36], [0.6, 0.26], [1, 0.17]], zones: [{ view: "top", poly: [[0.3, 2.22], [0.72, 1.92], [0.93, 1.46], [0.89, 1.44], [0.66, 1.85], [0.3, 2.12]], depth: 0.02 }, { view: "side", poly: [[-0.92, 0.44], [-0.9, 0.82], [-0.45, 0.68], [0.2, 0.46], [-0.5, 0.44]], depth: 0.15 }, { view: "top", poly: [[0.42, 0.98], [0.62, 0.86], [0.7, 1.3], [0.56, 1.62], [0.46, 1.5]], depth: 0.06, minY: 0.35 }], lines: [{ view: "top", pts: [[0.34, 2.165], [0.69, 1.885], [0.9, 1.48]], w: 0.014, slot: "lampF", off: 6e-3 }, { on: "face", view: "front", pts: [[-0.5, 0.2], [0.5, 0.2]], w: 8e-3, slot: "neon", single: true }, { view: "top", pts: [[0, 1.55], [0, 2.3]], w: 0.012, slot: "neon", single: true, off: 5e-3 }, { on: "face", view: "rear", pts: [[0, 0.6], [0.52, 0.66], [0.8, 0.8], [0.76, 0.62], [0.52, 0.54], [0, 0.52]], w: 0.014, slot: "lampR" }, { view: "side", pts: [[0.7, 0.28], [0.74, 0.6]], slot: "seam" }, { view: "top", pts: [[0.36, 1.45], [0.36, 1.8], [0.28, 2.16]], slot: "seam" }, { view: "side", pts: [[-0.86, 0.17], [0.94, 0.17]], w: 0.014, slot: "neon", off: 8e-3 }, { on: "glass", view: "top", pts: [[0.2, 1.2], [0.4, 0.6], [0.42, 0.1], [0.3, -0.8], [0.12, -1.9]], w: 0.014, slot: "neon", off: 6e-3, fine: true }, { view: "side", pts: [[-2.1, 0.9], [-1.4, 0.92], [-0.95, 0.86]], w: 0.01, slot: "neon", off: 6e-3, fine: true }], exhaust: [[0.18, 0.5, 0.06]], mirror: [0.72, 0.72, 0.68], rim: 0.81, rimC: 5593956, cal: 13985302, flare: 0.03, skirt: 0.04, grille: [{ x: 0.52, y: [0.14, 0.28], n: 3 }], panels: [{ poly: [[0.3, 0.36], [0.92, 0.36], [0.92, 0.47], [0.35, 0.47]] }], splitter: 0.08, fins: 9, plateY: 0.6, plateZ: 0.03, belt: 0.72, fin: [-2.2, -0.4, 0.88, 0.14], wing: { y: 1, z: -2.14, span: 0.9, chord: 0.26, tilt: 0.14, end: 0.1, posts: 0, sweep: -0.22, gull: 0.1, light: true } }, ...CARS], Xn = [{ id: "ember", color: 14693386, metal: 0.12, rough: 0.36 }, { id: "acid", color: 10800144, metal: 0.1, rough: 0.36 }, { id: "ghost", color: 13883354, metal: 0.08, rough: 0.34 }, { id: "abyss", color: 671322, metal: 0.38, rough: 0.34 }, { id: "crimson", color: 10553621, metal: 0.28, rough: 0.34 }, { id: "cyan", color: 35244, metal: 0.3, rough: 0.34 }, { id: "gold", color: 12880936, metal: 0.58, rough: 0.34 }, { id: "stealth", color: 1382426, metal: 0.4, rough: 0.62, coat: 0.12, price: 600 }, { id: "chrome", color: 14212064, metal: 1, rough: 0.09, price: 1500 }, { id: "prism", color: 2568509, metal: 0.78, rough: 0.26, irid: 1, price: 2200 }], Lo = [13172526, 3532543, 16731418, 16777215, 16723566, 4029439], Do = (n) => mr.find((e) => e.id === n) || mr[0];
+var mr = CARS, Xn = [{ id: "ember", color: 14693386, metal: 0.12, rough: 0.36 }, { id: "acid", color: 10800144, metal: 0.1, rough: 0.36 }, { id: "ghost", color: 13883354, metal: 0.08, rough: 0.34 }, { id: "abyss", color: 671322, metal: 0.38, rough: 0.34 }, { id: "crimson", color: 10553621, metal: 0.28, rough: 0.34 }, { id: "cyan", color: 35244, metal: 0.3, rough: 0.34 }, { id: "gold", color: 12880936, metal: 0.58, rough: 0.34 }, { id: "stealth", color: 1382426, metal: 0.4, rough: 0.62, coat: 0.12, price: 600 }, { id: "chrome", color: 14212064, metal: 1, rough: 0.09, price: 1500 }, { id: "prism", color: 2568509, metal: 0.78, rough: 0.26, irid: 1, price: 2200 }], Lo = [13172526, 3532543, 16731418, 16777215, 16723566, 4029439], Do = (n) => mr.find((e) => e.id === n) || mr[0];
 var Ym = /* @__PURE__ */ new Map();
 function xv(n) {
   let e = Ym.get(n.id);
   if (e) return e;
-  let t = jc(n, true);
+  let t = model(n.id).hi;
   e = { body: {} };
-  for (let o in t) e.body[o] = zt(t[o]);
+  for (let o in t) e.body[o] = zt(t[o]), t[o].uv && e.body[o].setAttribute("uv", new ke(t[o].uv, 2));
   return Ym.set(n.id, e), e;
 }
 var vv = null, _v = null;
@@ -953,7 +635,13 @@ function Km(n, e = 128, t = 256) {
 var Zm = (n, e, t, i, r) => {
   let s = Math.max(n - t, 0), o = Math.max(e - i, 0);
   return Math.hypot(s, o) / r;
-}, ih = () => vv ||= Km((n, e) => Math.pow(ht(1 - Zm(n, e, 0.42, 0.6, 0.56), 0, 1), 2.4)), Ul = () => _v ||= Km((n, e) => Math.pow(ht(1 - Zm(n, e, 0.55, 0.68, 0.42), 0, 1), 1.5) * 0.92), sn = (n) => new Ri(n), gs = { black: sn({ color: 329223, roughness: 0.22, metalness: 0.1, side: Pt }), carbon: sn({ color: 855824, roughness: 0.42, metalness: 0.25, side: Pt }), well: new ct({ color: 65793, side: Pt }), glass: sn({ color: 4410191, roughness: 0.03, metalness: 1, envMapIntensity: 1.15 }), metal: sn({ color: 9410459, roughness: 0.25, metalness: 1, side: Pt }), tire: sn({ color: 723724, roughness: 0.86, metalness: 0 }), disc: sn({ color: 7896966, roughness: 0.32, metalness: 1, side: Pt }), seam: sn({ color: 131843, roughness: 0.7, metalness: 0 }), trim: sn({ color: 3817792, roughness: 0.38, metalness: 0.85, side: Pt }) }, Mv = () => new os({ color: 16777215, metalness: 0.4, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.035, iridescenceIOR: 1.9, iridescenceThicknessMinimum: 260, iridescenceThicknessMaximum: 260 });
+}, ih = () => vv ||= Km((n, e) => Math.pow(ht(1 - Zm(n, e, 0.42, 0.6, 0.56), 0, 1), 2.4)), Ul = () => _v ||= Km((n, e) => Math.pow(ht(1 - Zm(n, e, 0.55, 0.68, 0.42), 0, 1), 1.5) * 0.92), sn = (n) => new Ri(n), gs = { black: sn({ color: 329223, roughness: 0.22, metalness: 0.1, side: Pt }), carbon: sn({ color: 855824, roughness: 0.42, metalness: 0.25, side: Pt }), well: new ct({ color: 65793, side: Pt }), glass: sn({ color: 4410191, roughness: 0.03, metalness: 1, envMapIntensity: 1.15 }), metal: sn({ color: 9410459, roughness: 0.25, metalness: 1, side: Pt }), tire: sn({ color: 723724, roughness: 0.86, metalness: 0 }), disc: sn({ color: 7896966, roughness: 0.32, metalness: 1, side: Pt }), seam: sn({ color: 131843, roughness: 0.7, metalness: 0 }), trim: sn({ color: 3817792, roughness: 0.38, metalness: 0.85, side: Pt }), grill: sn({ color: 16777215, roughness: 0.48, metalness: 0.55, side: Pt }), pipe: sn({ color: 12027452, roughness: 0.24, metalness: 1, side: Pt }), lens: sn({ color: 12571600, roughness: 0.03, metalness: 0.2, transparent: true, opacity: 0.16, depthWrite: false }) }, skin = () => {
+  let n = (e, t) => {
+    let i = new Vi(e);
+    return i.wrapS = i.wrapT = cn, i.anisotropy = 8, t && (i.colorSpace = kt), i;
+  };
+  gs.carbon.map = n(skins.carbon, true), gs.carbon.normalMap = n(skins.weave), gs.carbon.color.set(16777215), gs.grill.map = n(skins.grill, true);
+}, Mv = () => new os({ color: 16777215, metalness: 0.4, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.035, iridescenceIOR: 1.9, iridescenceThicknessMinimum: 260, iridescenceThicknessMaximum: 260 });
 function yv(n, e) {
   n.color.set(e.color), n.metalness = e.metal, n.roughness = e.rough, n.clearcoat = e.coat ?? 1, n.iridescence = e.irid ?? 0, n.needsUpdate = true;
 }
@@ -961,7 +649,7 @@ var Il = class {
   constructor(e, near = false, wh = null) {
     let pu = near ? live.u : still.u;
     this.own = near ? { glass: shine(gs.glass.clone(), pu), black: shine(gs.black.clone(), pu) } : {};
-    this.spec = e, this.root = new At(), this.body = new At(), this.root.add(this.body), this.paint = shine(Mv(), pu, true), this.neon = new ct({ color: 16777215 }), this.lampF = new ct({ color: 16777215 }), this.lampR = new ct({ color: 16711680 }), this.thrust = new ct({ color: 0 });
+    this.spec = e, this.root = new At(), this.body = new At(), this.root.add(this.body), this.paint = shine(Mv(), pu, true), this.neon = new ct({ color: 16777215, side: Pt }), this.lampF = new ct({ color: 16777215, side: Pt }), this.lampR = new ct({ color: 16711680, side: Pt }), this.thrust = new ct({ color: 0, side: Pt });
     let t = { ...gs, ...this.own, paint: this.paint, neon: this.neon, lampF: this.lampF, lampR: this.lampR, thrust: this.thrust }, i = xv(e);
     for (let o in i.body) {
       let a = new Fe(i.body[o], t[o]);
@@ -970,7 +658,7 @@ var Il = class {
     this.near = near, this.wheels = [], this.keys = [], this.wear(wh);
     this.glow = new Fe(new Mt(e.W * 1.9, e.L * 1.42), new ct({ map: ih(), transparent: true, depthWrite: false, blending: oi, opacity: 0.13 })), this.glow.rotation.x = -Math.PI / 2, this.glow.position.y = 0.022, this.glow.layers.set(1), this.glow.renderOrder = 4, this.blob = new Fe(new Mt(e.W * 1.32, e.L * 1.2), new ct({ map: Ul(), color: 0, transparent: true, depthWrite: false })), this.blob.rotation.x = -Math.PI / 2, this.blob.position.y = 0.014, this.blob.layers.set(1), this.blob.renderOrder = 3, this.root.add(this.glow, this.blob), this.plateCanvas = document.createElement("canvas"), this.plateCanvas.width = 512, this.plateCanvas.height = 116, this.plateTex = new Vi(this.plateCanvas), this.plateTex.colorSpace = kt, this.plateTex.anisotropy = 8;
     let s = new Fe(new Mt(0.46, 0.104), new ct({ map: this.plateTex, color: new ve(0.62, 0.64, 0.66) }));
-    s.position.set(0, e.plateY, -e.L / 2 + 0.018 + (e.plateZ || 0)), s.rotation.y = Math.PI, this.body.add(s), this.heads = new At(), this.spot = new So(15135999, 0, 34, 0.62, 0.75, 1.6), this.spot.position.set(0, 0.7, e.L / 2 - 0.5), this.spot.target.position.set(0, -0.6, e.L / 2 + 9), this.root.add(this.spot, this.spot.target), near && (this.under = new So(16777215, 0, 11, 1.44, 1, 1.15), this.under.position.set(0, 0.52, 0), this.under.target.position.set(0, 0, 0), this.under.visible = false, this.root.add(this.under, this.under.target)), this.brake = 0, this.boost = 0, this.roll = 0, this.pitch = 0, this.vr = 0, this.vp = 0, this.spinA = 0, this.on = 1, this.setPaint(Xn[e.paint]), this.setNeon(16777215), this.setPlate("VLT-2099"), this.lights(0, 0);
+    s.position.set(0, e.plateY, -e.L / 2 + 0.018 + (e.plateZ || 0)), s.rotation.set(e.plateT, Math.PI, 0), this.body.add(s), this.heads = new At(), this.spot = new So(15135999, 0, 34, 0.62, 0.75, 1.6), this.spot.position.set(0, 0.7, e.L / 2 - 0.5), this.spot.target.position.set(0, -0.6, e.L / 2 + 9), this.root.add(this.spot, this.spot.target), near && (this.under = new So(16777215, 0, 11, 1.44, 1, 1.15), this.under.position.set(0, 0.52, 0), this.under.target.position.set(0, 0, 0), this.under.visible = false, this.root.add(this.under, this.under.target)), this.brake = 0, this.boost = 0, this.roll = 0, this.pitch = 0, this.vr = 0, this.vp = 0, this.spinA = 0, this.on = 1, this.setPaint(Xn[e.paint]), this.setNeon(16777215), this.setPlate("VLT-2099"), this.lights(0, 0);
   }
   wear(w) {
     let e = this.spec, t = lookOf(e, w), i = this.near ? "n" : "f", old = this.keys, spin = this.wheels.map((s) => s.spin.rotation.x), keys = this.keys = [], got = (s, o) => (keys.push(s), take(s, o));
@@ -978,10 +666,10 @@ var Il = class {
     this.wheels.length = 0;
     this.rim = got(["rim", t.c, t.m, t.r, i].join(), () => shine(sn({ color: t.c, roughness: t.r, metalness: t.m, side: Pt }), this.near ? live.u : still.u)), this.caliper = got("cal," + t.cal, () => sn({ color: t.cal, roughness: 0.38, metalness: 0.15 }));
     let wall = t.side === "neon" ? this.neon : t.side === "plain" ? null : got("wall," + t.side, () => wallMat(t.side));
-    for (let [s, o, a] of [[e.zf, e.rf, e.wf], [e.zr, e.rr, e.wr]]) {
-      let l = got(["set", o, a, t.rim, t.k.toFixed(3), t.side].join(), () => wheelSet(o, a, t));
+    for (let [s, o, a, q] of [[e.zf, e.rf, e.wf, e.xf], [e.zr, e.rr, e.wr, e.xr]]) {
+      let l = got(["set", o, a, t.rim === "model" ? e.id : t.rim, t.k.toFixed(3), t.side].join(), () => wheelSet(o, a, t, e));
       for (let c of [0, 1]) {
-        let h = l[c], f = new At(), u = new At(), p = (e.W / 2 - a / 2 - 0.025) * (c ? -1 : 1), g = (x, d, m, _) => {
+        let h = l[c], f = new At(), u = new At(), p = q * (c ? -1 : 1), g = (x, d, m, _) => {
           let M = new Fe(d, m);
           M.castShadow = !!_, x.add(M);
         };
@@ -1018,7 +706,7 @@ var Il = class {
     this.vr += ((i - this.roll) * 130 - this.vr * 13) * e, this.vp += ((r - this.pitch) * 130 - this.vp * 12) * e, this.roll += this.vr * e, this.pitch += this.vp * e, this.pose(t.h, Math.abs(this.roll) * -0.12 + this.hy + (Math.sin(this.bt * 0.9) + Math.sin(this.bt * 0.37 + 1)) * Math.min(25e-4, s * 4e-5));
     let y = t.y || 0;
     this.glow.position.y = 0.022 - y, this.blob.position.y = 0.014 - y, this.blob.material.opacity = 1 / (1 + y * 0.6);
-    for (let s of this.wheels) s.front && (s.steer.rotation.y = ht(t.steer * 0.72, -LOCK, LOCK)), !s.front && t.hand || (s.spin.rotation.x += t.v / s.r * e);
+    for (let s of this.wheels) s.front && (s.steer.rotation.y = ht(t.steer * 0.72, -this.spec.lock, this.spec.lock)), !s.front && t.hand || (s.spin.rotation.x += t.v / s.r * e);
   }
   pose(e, t) {
     let i = this.spec, r = 0, s = 0, o = 0, a = -1;
@@ -1026,7 +714,7 @@ var Il = class {
       let p = (e[0] + e[1]) / 2, g = (e[2] + e[3]) / 2;
       r = (g - p) / (i.zf - i.zr), s = (e[0] + e[2] - e[1] - e[3]) / 4 / this.wheels[2].x, o = (p + g) / 2 + (i.zf + i.zr) / 2 * r, a = 0.035 - i.clear + Math.abs(s) * i.W / 2 + Math.abs(r) * i.L / 2;
     }
-    let l = this.pitch + r, c = this.roll + s, h = Math.max(t + o, a, Math.abs(c) * i.W / 2 + Math.max(l * i.zf, l * i.zr) - DROP), f = i.rf - Math.max(0, o);
+    let l = this.pitch + r, c = this.roll + s, h = Math.max(t + o, a, Math.abs(c) * i.W / 2 + Math.max(l * i.zf, l * i.zr) - i.drop), f = i.rf - Math.max(0, o);
     this.body.rotation.set(l, 0, c), this.body.position.set(f * c, h, -f * l);
     for (let u of this.wheels) u.steer.position.y = u.r + Math.max(0, h + u.x * c - u.z * l - LIFT);
   }
@@ -1038,33 +726,28 @@ var Il = class {
 function Sv(n, split = false) {
   let key = n.id + (split ? "-w" : ""), e = Nl.get(key);
   if (e) return e;
-  let t = jc(n, false), i = Ke(), r = Ke(), s = Ke(), o = [];
-  for (let c of ["black", "carbon", "well", "seam", "trim"]) t[c] && fe(i, t[c]);
-  t.metal && fe(r, t.metal);
-  let a = (c, h, f, u) => {
+  let t = model(n.id), i = Ke(), r = Ke(), s = Ke(), o = [];
+  fe(i, t.lo.dark), t.lo.metal && fe(r, t.lo.metal);
+  for (let [c, h, f, u] of [[t.lo.lampF, 0.75, 0.9, 1], [t.lo.lampR, 0.95, 0.03, 0.02]]) if (c) {
     fe(s, c);
     for (let p = 0; p < c.pos.length / 3; p++) o.push(h, f, u);
-  };
-  t.lampF && a(t.lampF, 0.75, 0.9, 1), t.lampR && a(t.lampR, 0.95, 0.03, 0.02);
-  let wheel = null;
+  }
+  let wheel = null, { tire: w, rim: q } = t.wheelLo;
   if (split) {
-    let c = Ll(n.rf, n.wf, n.wheel, false, n.rim), h = Ke(), f = [];
-    for (let [u, p, g, x] of [[c.tire, 0.012, 0.012, 0.013], [c.dark, 0.012, 0.012, 0.013], [c.rim, 0.24, 0.255, 0.27]]) {
-      fe(h, u);
-      for (let d = 0; d < u.pos.length / 3; d++) f.push(p, g, x);
+    let c = Ke(), h = [];
+    for (let [f, u, p, g] of [[w, 0.012, 0.012, 0.013], [q, 0.24, 0.255, 0.27]]) {
+      fe(c, f);
+      for (let x = 0; x < f.pos.length / 3; x++) h.push(u, p, g);
     }
-    wheel = zt(h), wheel.setAttribute("color", new ke(f, 3));
-  } else for (let [c, h, f] of [[n.zf, n.rf, n.wf], [n.zr, n.rr, n.wr]]) {
-    let u = Ll(h, f, n.wheel, false, n.rim), p = Dl(u), g = n.W / 2 - f / 2 - 0.025;
-    for (let [x, d] of [[u, 1], [p, -1]]) {
-      let m = new Pe().makeTranslation(g * d, h, c);
-      fe(i, Po(x.tire, m)), fe(i, Po(x.dark, m)), fe(r, Po(x.rim, m));
-    }
+    wheel = zt(c), wheel.setAttribute("color", new ke(h, 3));
+  } else for (let [c, h, f, u] of [[n.zf, n.rf, n.wf, n.xf], [n.zr, n.rr, n.wr, n.xr]]) for (let p of [1, -1]) {
+    let g = new Pe().makeTranslation(u * p, h, c).multiply(new Pe().makeRotationY(p > 0 ? 0 : Math.PI)).multiply(new Pe().makeScale(f / n.wf, h / n.rf, h / n.rf));
+    fe(i, Po(w, g)), fe(r, Po(q, g));
   }
   let l = zt(s);
-  return l.setAttribute("color", new ke(o, 3)), e = { paint: zt(t.paint), dark: zt(i), glass: zt(t.glass), rim: zt(r), em: l }, wheel && (e.wheel = wheel), Nl.set(key, e), e;
+  return l.setAttribute("color", new ke(o, 3)), e = { paint: zt(t.lo.paint), dark: zt(i), glass: zt(t.lo.glass), rim: zt(r), em: l }, wheel && (e.wheel = wheel), Nl.set(key, e), e;
 }
-var Io = { dark: sn({ color: 723981, roughness: 0.5, metalness: 0.15, side: Pt }), rim: sn({ color: 8226442, roughness: 0.28, metalness: 1, side: Pt }), em: new ct({ vertexColors: true }), wheel: sn({ vertexColors: true, roughness: 0.28, metalness: 1, side: Pt }) }, nh = new os({ color: 16777215, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 }), Fl = new ct({ color: 0, transparent: true, depthWrite: false });
+var Io = { dark: sn({ color: 723981, roughness: 0.5, metalness: 0.15, side: Pt }), rim: sn({ color: 8226442, roughness: 0.28, metalness: 1, side: Pt }), em: new ct({ vertexColors: true, side: Pt }), wheel: sn({ vertexColors: true, roughness: 0.28, metalness: 1, side: Pt }) }, nh = new os({ color: 16777215, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05 }), Fl = new ct({ color: 0, transparent: true, depthWrite: false });
 for (let n of [nh, gs.glass, Io.rim, Io.wheel]) shine(n, still.u);
 var wheelShine = Io.wheel.onBeforeCompile;
 Io.wheel.onBeforeCompile = (n) => {
@@ -1544,7 +1227,7 @@ var ah = (n) => new Ri(n), kl = class {
       }
       r.cur += Math.max(-e * 14, Math.min(e * 4, (f ? 0 : r.v) - r.cur)), r.pos += r.cur * r.d * e;
       let u = lap(r.h, r.c, r.pos), b = s.r, p = r.cur * e;
-      s.x = u.x, s.z = u.z, s.r = Math.atan2(u.dx * r.d, u.dz * r.d), r.roll += p, p > 1e-4 && (r.steer = Qt(r.steer, ht(Math.atan(fr(s.r - b) / p * (mr[r.kind].zf - mr[r.kind].zr)), -LOCK, LOCK), 7, e)), r.vx = u.dx * r.d * r.cur, r.vz = u.dz * r.d * r.cur;
+      s.x = u.x, s.z = u.z, s.r = Math.atan2(u.dx * r.d, u.dz * r.d), r.roll += p, p > 1e-4 && (r.steer = Qt(r.steer, ht(Math.atan(fr(s.r - b) / p * (mr[r.kind].zf - mr[r.kind].zr)), -mr[r.kind].lock, mr[r.kind].lock), 7, e)), r.vx = u.dx * r.d * r.cur, r.vz = u.dz * r.d * r.cur;
     } else if (r.t === "bot") {
       let s = r.a[0] + r.u[0] * r.pos, o = r.a[1] + r.u[1] * r.pos, a = t - s, l = i - o, c = (a * r.u[0] + l * r.u[1]) * r.dir, h = Math.abs(a * r.u[1] - l * r.u[0]), f = c > 0 && c < 5.2 && h < 2.6, u = Math.min(r.pos, r.len - r.pos), p = r.wait > 0 || f ? 0 : r.v * Math.min(1, 0.25 + u * 0.5);
       r.wait -= e, r.cur += Math.max(-e * 12, Math.min(e * 5, p - r.cur)), r.pos += r.cur * r.dir * e, (r.pos > r.len || r.pos < 0) && (r.pos = Math.max(0, Math.min(r.len, r.pos)), r.dir *= -1, r.wait = 0.5, r.cur = 0), r.box.x = r.a[0] + r.u[0] * r.pos, r.box.z = r.a[1] + r.u[1] * r.pos, r.vx = r.u[0] * r.cur * r.dir, r.vz = r.u[1] * r.cur * r.dir, r.g.position.set(r.box.x, Math.sin(this.t * 5) * 0.012, r.box.z);
@@ -1760,7 +1443,7 @@ var Xl = class {
       l.set(0, 23 * this.zoom, -0.6), c.set(0, 0, 0), a = 44;
     } else {
       let x = Math.sin(t.r), d = Math.cos(t.r), m = t.r + this.off;
-      l.set(x * 0.15, t.spec.ct[3][1] + 0.12, d * 0.15), c.set(l.x + Math.sin(m) * 8, 0.35, l.z + Math.cos(m) * 8), a = 59 + bl(8, 95, s) * 5, h = 1e3;
+      l.set(x * 0.15, t.spec.cab.h + 0.2, d * 0.15), c.set(l.x + Math.sin(m) * 8, 0.35, l.z + Math.cos(m) * 8), a = 59 + bl(8, 95, s) * 5, h = 1e3;
     }
     this.lk ||= new C(), this.rel ||= new C(), this.first && (this.pos.copy(l), this.rel.copy(c), this.first = false);
     let u = 1 - Math.exp(-h * e);
@@ -2201,7 +1884,7 @@ ${e.rows ? `<div class="rows">${e.rows.map((s) => i(...s)).join("")}${i(Ee("earn
     }
   }
 };
-var n0 = "valet2099", Jl = 1 / 120, r0 = () => ({ credits: 0, owned: ["kite"], car: "kite", paint: {}, paints: [], wheels: {}, parts: tidyParts(), neon: 3, plate: "VLT-2099", name: "", stars: pr.map(() => 0), best: pr.map(() => 0), rush: 0, race: { v: 2, top: 0, sprint: 0, lap: 0 }, dev: { on: 0, nitro: 0, hydro: 0, rain: 0, jump: 0, grav: 0, drift: 0, speed: 1 }, set: { quality: "auto", gx: sane(), sfx: 0.8, mus: 0.5, guide: 1, fx: 1, gear: "auto", steer: "slider", bsize: 1, bop: 0.8, world: "sky", lang: (navigator.language || "tr").startsWith("tr") ? "tr" : "en" } });
+var n0 = "valet2099", Jl = 1 / 120, r0 = () => ({ credits: 0, owned: [mr[0].id], car: mr[0].id, paint: {}, paints: [], wheels: {}, parts: tidyParts(), neon: 3, plate: "VLT-2099", name: "", stars: pr.map(() => 0), best: pr.map(() => 0), rush: 0, race: { v: 2, top: 0, sprint: 0, lap: 0 }, dev: { on: 0, nitro: 0, hydro: 0, rain: 0, jump: 0, grav: 0, drift: 0, speed: 1 }, set: { quality: "auto", gx: sane(), sfx: 0.8, mus: 0.5, guide: 1, fx: 1, gear: "auto", steer: "slider", bsize: 1, bop: 0.8, world: "sky", lang: (navigator.language || "tr").startsWith("tr") ? "tr" : "en" } });
 var tidy = (n) => fix(n, r0(), { cars: mr.map((e) => e.id), paints: Xn.length, neons: Lo.length, themes: THEMES });
 function Uv() {
   let n = r0();
@@ -2457,7 +2140,7 @@ var hh = class {
         i.set[r] = isNaN(+s) ? s : +s, this.still = 0, r === "quality" && this.quality(), r === "lang" && (lh(s), this.ui.build(), this.relang(), this.ui.show("settings")), this.mob.apply(), this.store(), this.ui.settings();
       } else if (e === "reset") {
         if (!this.askReset) return this.askReset = true, this.ui.settings();
-        this.askReset = false, this.save = { ...r0(), set: i.set }, this.store(), this.spec = Do("kite"), this.menu();
+        this.askReset = false, this.save = { ...r0(), set: i.set }, this.store(), this.spec = mr[0], this.menu();
       }
     }
   }
@@ -2713,9 +2396,9 @@ var hh = class {
     let e = document.querySelector("#load b"), t = async (i) => {
       e.style.width = i + "%", await new Promise((r) => setTimeout(r, 16));
     };
-    await t(15), await Promise.all([document.fonts.load("900 40px Saira", "VALET 2099 ŞİĞ"), document.fonts.load("700 40px Saira", "VLT")]).catch(() => {
+    await t(15), await load(), skin(), await Promise.all([document.fonts.load("900 40px Saira", "VALET 2099 ŞİĞ"), document.fonts.load("700 40px Saira", "VLT")]).catch(() => {
     }), await t(35), this.setTheme("studio"), await t(55);
     this.setCar(this.spec), this.target.paint(), await t(80), this.buildStudio(), this.state = "menu", this.fade = 1, this.fadeTo = 0, await this.prep(), await t(100), this.ui.show("home"), document.getElementById("load").classList.add("gone"), this.gfx.r.setAnimationLoop((i) => this.frame(i)), setTimeout(() => warm(this.gfx.r), 400);
   }
 }, Ov = new hh();
-export { Ov, grit, neonK, Il, Do, Xn, Lo, Kc, DROP, LIFT, mr, jm, sh, ht, Qt, fr, Ee, No, at, Hl, e0 }
+export { Ov, grit, neonK, Il, Do, Xn, Lo, LIFT, mr, jm, sh, ht, Qt, fr, Ee, No, at, Hl, e0 }

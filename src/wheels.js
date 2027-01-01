@@ -27,7 +27,7 @@ export function lookOf(spec, w) {
     m = fin.m ?? m * (fin.k ?? 1)
     if (fin.id === 'chrome') c = [16, 8, 0].reduce((n, b) => n | Math.round((c >> b & 255) * 0.6 + 102) << b, 0)
   }
-  return { rim: rim.id === 'stock' ? spec.wheel : 'x-' + rim.id, deep: !!rim.deep, k: ht((spec.rim ?? 0.79) + size.d + prof.d, 0.56, 0.9), side: side.id, c, m, r, cal: cal.c ?? spec.cal ?? 11017236 }
+  return { rim: rim.id === 'stock' ? 'model' : 'x-' + rim.id, deep: !!rim.deep, k: ht((spec.rim ?? 0.79) + size.d + prof.d, 0.56, 0.9), side: side.id, c, m, r, cal: cal.c ?? spec.cal ?? 11017236 }
 }
 
 const pool = new Map()

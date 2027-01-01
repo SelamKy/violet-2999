@@ -1,8 +1,8 @@
-import { Lo, Ee, at, ht, DROP, LIFT } from './game.js'
+import { Lo, Ee, at, ht, LIFT } from './game.js'
 
 const SW = ['nitro', 'hydro', 'rain', 'jump', 'grav', 'drift'], MUL = [1, 1.5, 2, 3], BPM = 104, UP = 0.24
 const SIDE = { KeyI: [0, 1], KeyK: [2, 3], KeyJ: [0, 2], KeyL: [1, 3] }
-const TRI = [0.46, 0.24, 0.18, -DROP]
+const TRI = [0.46, 0.24, 0.18, -9]
 const wave = (b, i) => {
   const bar = Math.floor(b / 4) % 4, f = b % 1, n = Math.floor(b), p = Math.sin(Math.PI * f) ** 0.7, front = i < 2, left = !(i % 2)
   if (bar === 0) return 0.03 + (n % 2 === (front ? 0 : 1) ? 0.19 * p : 0)
@@ -65,16 +65,16 @@ export class Dev {
     return this.clk
   }
   aim(pop, dt) {
-    const b = this.lvl > 0 ? UP : this.lvl < 0 ? -DROP : 0, o = [b, b, b, b]
+    const b = this.lvl > 0 ? UP : this.lvl < 0 ? -this.g.spec.drop : 0, o = [b, b, b, b]
     for (const k of this.side) for (const i of SIDE[k]) o[i] = UP + 0.02
-    if (this.three) for (let i = 0; i < 4; i++) o[i] = TRI[this.three > 1 ? i ^ 1 : i]
+    if (this.three) for (let i = 0; i < 4; i++) o[i] = Math.max(-this.g.spec.drop, TRI[this.three > 1 ? i ^ 1 : i])
     if (this.dance) {
       const t = this.beat(dt)
       for (let i = 0; i < 4; i++) o[i] = wave(t, i)
     }
     if (pop) {
       o[0] = o[1] = LIFT + 0.01
-      o[2] = o[3] = -DROP
+      o[2] = o[3] = -this.g.spec.drop
     }
     return o
   }
@@ -107,10 +107,10 @@ export class Dev {
     for (let s = 0; s < n; s++) for (let i = 0; i < 4; i++) {
       u[i] += ((o[i] - h[i]) * k - u[i] * c) * e
       h[i] += u[i] * e
-      if (h[i] < -DROP) {
+      if (h[i] < -this.g.spec.drop) {
         if (i < 2) front = Math.max(front, -u[i])
         else rear = Math.max(rear, -u[i])
-        h[i] = -DROP
+        h[i] = -this.g.spec.drop
         u[i] *= -0.3
       } else if (h[i] > 0.56) {
         h[i] = 0.56

@@ -142,7 +142,7 @@ export class Rival {
     this.box = { x: 0, z: 1e4, r: 0, hx: s.W / 2 - 0.03, hz: s.L / 2 - 0.04 }
     this.vx = this.vz = this.y = this.peak = 0
     this.h = [0, 0, 0, 0]
-    this.top = Math.max(2.3, Math.max(...s.ct.map(p => p[1])) + 0.8)
+    this.top = Math.max(2.3, s.cab.h + 0.8)
     g.scene.add(c.root, this.tag.mesh)
   }
   push(d) {
@@ -278,7 +278,7 @@ export class World {
   prof(p) {
     p = p && typeof p === 'object' ? p : {}
     const n = String(p.n || '').replace(/\s+/g, ' ').trim().slice(0, 14)
-    return { n: n || 'VALE', c: mr.some(m => m.id === p.c) ? p.c : 'kite', p: Xn[p.p] ? p.p : 0, e: Lo[p.e] ? p.e : 0, l: String(p.l || 'VLT-2099').slice(0, 9), w: tidyWheels(p.w) }
+    return { n: n || 'VALE', c: mr.some(m => m.id === p.c) ? p.c : mr[0].id, p: Xn[p.p] ? p.p : 0, e: Lo[p.e] ? p.e : 0, l: String(p.l || 'VLT-2099').slice(0, 9), w: tidyWheels(p.w) }
   }
   act(e, v) {
     const g = this.g
