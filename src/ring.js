@@ -274,7 +274,7 @@ export class Ring {
   constructor(theme, floor) {
     const [frame, dark, glow, reach] = TINT[theme.id] || TINT.sky
     this.group = new At()
-    this.reach = reach
+    this.reach = this.base = reach
     this.parts = []
     const lit = (c, k = glow) => new ct({ color: new ve(c).multiplyScalar(k) })
     const body = new Ri({ color: frame, roughness: 0.5, metalness: 0.15 }), steel = new Ri({ color: dark, roughness: 0.45, metalness: 0.45 })

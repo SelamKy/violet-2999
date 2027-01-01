@@ -1,4 +1,5 @@
 import { C, Pe, ve, Fe, Mt, $t, tn, ct, Ri, Vi, kt, At, Ui, nt, ke, rn, nn, Dt, pi, Pt, oi, ei } from './three.js'
+import { SSRGL, ssrOf } from './ssr.js'
 
 const TAU = Math.PI * 2
 const mulberry = a => () => {
@@ -9,8 +10,8 @@ const mulberry = a => () => {
 }
 
 export class Probe {
-  constructor() {
-    this.u = { uProbe: { value: null }, uPK: { value: 0 }, uPPos: { value: new C() } }
+  constructor(own) {
+    this.u = { uProbe: { value: null }, uPK: { value: 0 }, uPPos: { value: new C() }, ...ssrOf(own) }
     this.n = 0
     this.face = 0
   }
@@ -57,14 +58,15 @@ export class Probe {
 }
 
 export const still = new Probe()
-export const live = new Probe()
+export const live = new Probe(true)
 
 export function shine(m, u, flake) {
   m.onBeforeCompile = o => {
     Object.assign(o.uniforms, u)
     if (flake) o.vertexShader = o.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl=position;')
     let f = o.fragmentShader.replace('#include <common>', `#include <common>
-uniform samplerCube uProbe;uniform float uPK;${flake ? `varying vec3 vFl;
+uniform samplerCube uProbe;uniform float uPK;
+${SSRGL}${flake ? `varying vec3 vFl;
 vec3 fl3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}` : ''}`)
     f = f.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
 #if defined(RE_IndirectSpecular)
@@ -74,6 +76,16 @@ radiance=mix(radiance,min(textureLod(uProbe,pr,material.roughness*7.).rgb,vec3(1
 #ifdef USE_CLEARCOAT
 vec3 pc=inverseTransformDirection(reflect(-geometryViewDir,geometryClearcoatNormal),viewMatrix);
 clearcoatRadiance=mix(clearcoatRadiance,min(textureLod(uProbe,pc,material.clearcoatRoughness*6.).rgb,vec3(14.))*1.1,uPK);
+#endif
+}
+if(uSQ.x>.5){
+vec3 sp=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz,wn=inverseTransformDirection(geometryNormal,viewMatrix);
+#ifdef USE_CLEARCOAT
+vec4 sr=ssr(sp+wn*.04,inverseTransformDirection(reflect(-geometryViewDir,geometryClearcoatNormal),viewMatrix),material.clearcoatRoughness);
+clearcoatRadiance=mix(clearcoatRadiance,sr.rgb,sr.a);
+#else
+if(material.roughness<.4){vec4 sr=ssr(sp+wn*.04,inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix),material.roughness);
+radiance=mix(radiance,sr.rgb,sr.a);}
 #endif
 }
 #endif`)
@@ -541,6 +553,7 @@ export class Town {
     for (const s of this.sets.values()) s.n = 0
     let n = 0, h = 0
     for (const p of this.items) {
+      if (p.m && !p.m.active) continue
       const b = p.box || p, dx = b.x - x, dz = b.z - z, d = Math.hypot(dx, dz)
       if (d > max || fx !== undefined && d > 22 && (dx * fx + dz * fz) / d < 0.25) continue
       const s = this.sets.get(p.type)
@@ -620,5 +633,5 @@ float h2=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5);float tt=fract(uTime*(1.1
 vec2 o=f-(vec2(h2,fract(h2*17.))-.5)*.4;float dd=length(o);float w=sin((dd-tt*.45)*62.)*smoothstep(.08,.0,abs(dd-tt*.45))*(1.-tt);
 rp+=o/max(dd,.001)*w;}
 nrm+=rp*.055*uRain*(.35+.65*pud);
-vec3 emi=uAcc*BT(e,.44,.5)*step(max(abs(p.x),abs(p.y)),103.);
+vec3 emi=uAcc*(BT(e,.44,.5)+base*uNe*1.5/(1.+5.*(e-.47)*(e-.47)))*step(max(abs(p.x),abs(p.y)),103.);
 float met=0.;`

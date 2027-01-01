@@ -36,6 +36,9 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `race.js`: `Race`, sprint and lap races, speed trap, results and its UI; owned by `World` as `world.race`. The host starts a race, each client times itself.
 - `swap.js`: `Swap`, `g.swap`, the in-world car picker (actions `c-`): side-view SVG previews drawn from the car data, free-spot search, swap without a level reload. `World.share` sends the new profile (`p`), `World.change` rebuilds that rival in place.
 - `dev.js`: `Dev`, `g.dev`, the developer panel unlocked by the `enes2027` code (actions `d-`, saved in `save.dev`). `live` is the single gate: open world, not in a race. `pre` sets `v.mod` (nitro, drift, speed, gravity) and `taint` (blocks records), `sim` runs the four hydraulic corner springs, `wire` adds height and corners to the `s` message.
+- `gfx.js`: `Graphics`, `g.gx`, graphics options (actions `g-`, screen `#gfx`, saved in `save.set.gx`). `OPT` is the single table behind the UI, validation (`sane`) and cost bars; `PRE` holds the presets, `TOUCH` the phone limits. `make` turns a preset into `gfx.q`, `apply` diffs and applies it live, `tune` sets the level side (wetness, distance, traffic, filtering), `feed` passes the scene state to the passes, `lost`/`found` handle context loss.
+- `passes.js`: `Passes`, `gfx.px`, optional render passes (history for reflections, air, motion blur, depth of field, upscaling). Targets and materials exist only while their option is on.
+- `ssr.js`: screen-space reflections, marched inside the floor and `shine` materials against the previous frame (`SS`); on only during the main render.
 - `mobile.js`: `Mobile`, `g.mob`, everything for touch devices (`mob.on`, body class `tch`): touch controls (`data-k` held, `data-p` key press), steering types, race/room drawer, fullscreen, install, service worker. Inactive on desktop.
 - `mobile.css`: all touch styles, scoped under `.tch`; phones are `max-height:520px`.
 - `sw.js`: service worker template, network first; `pwa.mjs` fills in the build id.
@@ -43,7 +46,7 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `save.js`: `fix()` sanitises saves; `pack`/`unpack` handle save codes.
 - `lang.js`: newer TR/EN strings, merged over `t0` in `game.js`.
 - `look.js`: `SIGN` colours and canvas-drawn textures (signs, turntable, plate), see-through shader.
-- `post.js`: post-processing GLSL (AO, final grade, output).
+- `post.js`: post-processing GLSL (AO, final grade, output, upscaler, air, motion blur, depth of field).
 - `img/`: processed `crew-*.jpg` photos of the Credits screen (384 px, inlined through `extra.css`). The `.jpeg` originals are not bundled and not committed.
 - `ui.css`: colour variables and most screens. `extra.css`: open-world menu, room/chat, code box.
 
@@ -57,7 +60,7 @@ Grep `<name> = class`, or `<name> = ` for data.
 | `Zl` | UI: HTML, screens, HUD, minimap | `pr` / `Gm` | 20 career levels / rush map |
 | `El` | renderer, post chain, adaptive resolution | `mr` | cars (stats and body shape) |
 | `Bl` | car physics | `Xn` / `Lo` | paints / neon colours |
-| `Il` | car model | `lv` | quality presets (`phone` is the automatic one on phones) |
+| `Il` | car model | `grit` / `neonK` | road noise texture size and filter / neon light on the road |
 | `Ol` | level geometry | `Fo` | stars needed per district |
 | `kl` | moving obstacles | `r0` / `tidy` | default save / sanitise save |
 | `Hl` | parking target marker | `Ee(key)` / `No()` | translate / current language |
@@ -72,7 +75,7 @@ Grep `<name> = class`, or `<name> = ` for data.
 - `state`: boot, menu, play, pause, done, fail. Modes: `free` = open world, `rush` = rush, `duel` = online Rush, otherwise career level `idx`.
 - Online (`g.online`) pause and settings never stop the game: `g.block` only mutes the driving input.
 - `start(index | 'rush' | 'world' | 'duel')` builds a level and `menu(screen)` returns to the menu; both go through the `go()` fade.
-- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`, `a-` to `Arena.act()`, `m-` to `Mobile.act()`, `c-` to `Swap.act()`, `d-` to `Dev.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
+- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`, `a-` to `Arena.act()`, `m-` to `Mobile.act()`, `c-` to `Swap.act()`, `d-` to `Dev.act()`, `g-` to `Graphics.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
 - The open world with theme `sky` renders as `day`. `vault` is career/rush only.
 - Render layers: 0 appears in the floor mirror, 1 does not.
 

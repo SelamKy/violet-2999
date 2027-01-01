@@ -14,7 +14,7 @@ const ring = (x, z, r, n) => range(n, i => [x + Math.sin(i / n * Math.PI * 2) * 
 const lot = (x, z, s) => [row(x - 16.5, z - 2.8, 'x', 12, 0, s), row(x - 16.5, z + 2.8, 'x', 12, 180, s + 1), row(x - 16.5, z - 18, 'x', 12, 180, s + 2), row(x - 16.5, z + 18, 'x', 12, 0, s + 3)]
 const quad = (x, z, h) => [[-13, -13], [13, -13], [-13, 13], [13, 13]].map(([a, b], i) => [x + a, z + b, 17, 17, h[i]])
 const roads = [-96, -32, 32, 96], half = 132
-const cabs = (h, c, d, n) => range(n, i => ({ t: 'cab', h, c, d, off: (i + 0.3 * h % 1) / n, kind: (i * 5 + Math.round(h)) % 6, v: 8.5 }))
+const cabs = (h, c, d, n, x = 0) => range(n, i => ({ t: 'cab', h, c, d, off: (i + 0.3 * h % 1 + x / 2) / n, kind: (i * 5 + Math.round(h) + x) % 6, v: 8.5, x }))
 const plant = (x, z) => {
   const out = [], tower = x === 64 && z === 0, plaza = !x && !z, yard = x === -64 && !z, slalom = x === -64 && z === 64
   for (const s of tower ? [-7, 7] : slalom ? [-17, 17] : [-17, -8.5, 8.5, 17]) out.push([x + s, z - 23.1], [x + s, z + 23.1])
@@ -43,7 +43,8 @@ export const WD = {
     { t: 'gate', x: -64, z: -12, w: 6.4, p: 6, open: 0.55 },
     { t: 'laser', x: -64, z: 0, w: 23.4, p: 3.4, on: 0.5 },
     { t: 'spin', x: -64, z: 12.5, l: 15, v: 0.7 },
-    ...cabs(28.5, 5, 1, 3), ...cabs(35.5, 9, -1, 4), ...cabs(92.5, 5, 1, 6), ...cabs(99.5, 9, -1, 6)
+    ...cabs(28.5, 5, 1, 3), ...cabs(35.5, 9, -1, 4), ...cabs(92.5, 5, 1, 6), ...cabs(99.5, 9, -1, 6),
+    ...cabs(28.5, 5, 1, 3, 1), ...cabs(35.5, 9, -1, 4, 1), ...cabs(92.5, 5, 1, 6, 1), ...cabs(99.5, 9, -1, 6, 1)
   ],
   lines: [
     ...ring(0, 0, 9, 40).map(([x, z], i) => [x, z, 1.1, 0.14, i / 40 * Math.PI * 2]),

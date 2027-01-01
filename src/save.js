@@ -1,3 +1,5 @@
+import { sane, NAMES } from './gfx.js'
+
 const num = (v, d = 0) => Number.isFinite(+v) && +v >= 0 ? +v : d
 const pick = (v, list, d) => list.includes(v) ? v : d
 
@@ -20,7 +22,8 @@ export function fix(e, n, { cars, paints, neons, themes }) {
     race: { v: 2, top: Math.min(600, num(e.race?.top)), sprint: e.race?.v === 2 ? Math.min(3600, num(e.race.sprint)) : 0, lap: e.race?.v === 2 ? Math.min(3600, num(e.race.lap)) : 0 },
     dev: { ...Object.fromEntries(['on', 'nitro', 'hydro', 'rain', 'jump', 'grav', 'drift'].map(k => [k, +e.dev?.[k] === 1 ? 1 : 0])), speed: pick(+e.dev?.speed, [1, 1.5, 2, 3], 1) },
     set: {
-      quality: pick(s.quality, ['auto', 'low', 'medium', 'high', 'ultra'], 'auto'),
+      quality: pick(s.quality, NAMES, 'auto'),
+      gx: sane(s.gx),
       sfx: Math.min(1, num(s.sfx, 0.8)),
       mus: Math.min(1, num(s.mus, 0.5)),
       guide: +s.guide ? 1 : 0,
