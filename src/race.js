@@ -195,7 +195,7 @@ export class Race {
     return [...this.cur.cars].sort((a, b) => rank(a) - rank(b))
   }
   own() {
-    return !this.cur?.mine || this.cur.over || !this.cur.q || this.cur.q === this.g.save.car
+    return !this.g.dev.taint && (!this.cur?.mine || this.cur.over || !this.cur.q || this.cur.q === this.g.save.car)
   }
   tick(dt, now, live) {
     const g = this.g, v = g.v, o = loc(v.x, v.z), r = this.cur
@@ -269,6 +269,7 @@ export class Race {
     if (!s || Math.abs(o.d) > 18.5 || Math.abs(o.s - s.s) > 30 || (s.s - TRAP) * (o.s - TRAP) > 0 || o.s === TRAP) return
     const v = Math.round(Math.abs(this.g.v.vf) * 36) / 10
     if (v < 20) return
+    if (this.g.dev.taint) return this.g.ui.pop(`${Math.round(v)} km/h · ${Ee('dvTrap')}`)
     this.pass(this.w.me, v)
     this.w.net?.send({ k: 'v', d: v })
     this.g.ui.pop(`${Ee('trap')} ${Math.round(v)} km/h`, 'g')

@@ -18,7 +18,7 @@
 .tch input[type=range]::-moz-range-thumb{width:20px;height:34px}
 .tch .top{left:var(--l);top:var(--t);gap:8px}
 .tch .wallet{right:calc(var(--r) + 8px);top:calc(var(--t) + 9px)}
-.tch #settings .cols,.tch #world .cols,.tch #rush .cols,.tch #lobby .cols,.tch #crew .cols,.tch #swap .cols{left:var(--l);right:var(--r);top:calc(var(--t) + 56px);bottom:var(--b);max-height:none;align-content:start}
+.tch #settings .cols,.tch #world .cols,.tch #rush .cols,.tch #lobby .cols,.tch #crew .cols,.tch #swap .cols,.tch #dev .cols{left:var(--l);right:var(--r);top:calc(var(--t) + 56px);bottom:var(--b);max-height:none;align-content:start}
 .tch .sw{grid-template-columns:repeat(5,1fr)}
 .tch .sw button,.tch .sw.n button{height:48px}
 .tch .sw.n{grid-template-columns:repeat(3,1fr)}
@@ -118,6 +118,12 @@
 #touch .o-item img{width:80%;height:80%;pointer-events:none;justify-self:center;align-self:center}
 #touch .o-menu svg+svg,#touch .o-menu.net svg{display:none}
 #touch .o-menu.net svg+svg{display:block}
+.tch #touch .dvb{display:none;left:50%;bottom:auto;top:calc(var(--t) + 54px);transform:translate(-50%);grid-auto-flow:column;gap:8px;justify-content:center;pointer-events:none}
+.tch #touch.hy .dvb,.tch #touch.jp .dvb{display:grid}
+#touch .dvb .tb{pointer-events:auto;font-size:11px}
+#touch:not(.hy) .o-hy,#touch:not(.jp) .o-jp,#touch .dvp{display:none}
+#touch.hy .dvb.open .dvp{display:grid;grid-template-columns:repeat(5,auto);gap:8px}
+#touch .dvb.open .o-hy::before{box-shadow:inset 0 0 0 1.5px var(--em),inset 0 3px var(--em)}
 #touch .str{display:none;position:relative;touch-action:none}
 #touch[data-s=arrows] .s-arrows{display:flex}
 #touch[data-s=slider] .s-slider,#touch[data-s=wheel] .s-wheel{display:block}
@@ -173,6 +179,7 @@
 .tch .panel h2{font-size:17px}
 .tch .cols{gap:10px}
 .tch #settings .cols,.tch #rush .cols,.tch #world .cols{grid-template-columns:1fr 1fr}
+.tch #dev .cols{grid-template-columns:1fr 1fr}
 .tch #crew .cols{--s:min(200px,40vh,30vw);max-width:640px;align-content:center}
 .tch .dev{padding:14px 12px 12px;gap:10px}
 .tch .dev figcaption{font-size:18px}

@@ -1,4 +1,9 @@
 export const TR = {
+  dvT: 'Geliştirici paneli', dvL: 'Geliştirici', dvO: 'Paneli aç', dvOk: 'Geliştirici paneli açıldı', dvOff: 'Hepsini sıfırla', dvTrap: 'rekora girmez',
+  'dv-nitro': 'Sınırsız nitro', 'dv-hydro': 'Lowrider hidrolik', 'dv-rain': 'Gökkuşağı neon', 'dv-jump': 'Süper zıplama', 'dv-grav': 'Düşük yer çekimi', 'dv-drift': 'Drift modu', 'dv-speed': 'Hız çarpanı',
+  dvNote: 'Yalnızca açık dünyada çalışır. Yarışta, online Rush ve kariyerde kapalıdır; açıkken rekor kaydedilmez.', dvTouch: 'Açtığın özelliklerin düğmeleri sürüş ekranında üstte çıkar. Hidrolik düğmesi bütün hareketleri açar.',
+  dvDance: 'Dans', dvStop: 'Dans bitti', dvPop: 'Önü kaldır', dvJ: 'Zıpla', dvB: ['Ön', 'Arka', 'Sol', 'Sağ', 'Yukarı', 'Aşağı', 'Hop', 'Dans', '3 teker'],
+  dvKeys: ['Shift (basılı)', 'Önü kaldır, bırakınca yere vur', 'Q', 'Nitro (hidrolik açıkken Shift yerine)', 'I / K', 'Önü / arkayı kaldır', 'J / L', 'Solu / sağı kaldır', 'U / O', 'Aracı yükselt / alçalt', 'M', 'Hop', 'B', 'Dans modu', 'N', 'Üç teker duruşu: sol, sağ, kapalı', 'G', 'Süper zıplama'],
   swapT: 'Araç değiştir', swapS: 'Araç, olduğun yerde hemen değişir.', swapOne: 'Başka aracın yok. Garajdan yeni araç alabilirsin.', swapNow: 'Kullanılan', swapRace: 'Yarış bitince değiştirebilirsin', swapMatch: 'Online Rush maçında kapalı',
   gearT: 'Vites', man: 'Manuel', shiftU: 'Vites artır', shiftD: 'Vites düşür', fxT: 'Sarsıntı ve hız efektleri', tow: 'Hava koridoru', driftX: 'Temiz drift çıkışı',
   horn: 'Korna',
@@ -43,6 +48,11 @@ export const TR = {
   race: 'Yarış', raceS: 'Halka yolda sprint ya da tam tur. Tek başına rekorunu kır, odada kurucu başlatır.', raceT: 'Yarış türü', sprint: 'Sprint', lap: 'Tur', eq: 'Eşit araç', eqS: 'Herkes kurucunun aracının performansıyla yarışır', raceGo: 'Yarışı başlat', raceRun: 'Yarış sürüyor', raceOut: 'Yarıştan çık', raceK: 'F ile yarışı başlat', raceH: 'Yarışı oda kurucusu başlatır', toRing: 'Starta git', ready2: 'Hazır ol', go2: 'BAŞLA', wrong: 'Ters yöndesin', miss: 'Kontrol noktası atlandı, geri dön', cp: 'Kontrol', topS: 'En yüksek', trap: 'Hız kapısı', results: 'Sonuçlar', rematch: 'Rövanş', close: 'Kapat', dnf: 'Bitiremedi', racing: 'Yolda', newBest: 'Yeni rekor', rank: 'Sıra', pbTop: 'En yüksek hız', leftR: 'yarıştan çıktı', specR: 'Yarış sürüyor, sıradakine katılırsın'
 }
 export const EN = {
+  dvT: 'Developer panel', dvL: 'Developer', dvO: 'Open panel', dvOk: 'Developer panel unlocked', dvOff: 'Reset all', dvTrap: 'not recorded',
+  'dv-nitro': 'Unlimited nitro', 'dv-hydro': 'Lowrider hydraulics', 'dv-rain': 'Rainbow neon', 'dv-jump': 'Super jump', 'dv-grav': 'Low gravity', 'dv-drift': 'Drift mode', 'dv-speed': 'Speed multiplier',
+  dvNote: 'Works only in the open world. Off in races, online Rush and career levels; no records are saved while it is on.', dvTouch: 'Buttons for the features you turn on appear at the top of the driving screen. The hydraulics button opens all the moves.',
+  dvDance: 'Dance', dvStop: 'Dance over', dvPop: 'Pop', dvJ: 'Jump', dvB: ['Front', 'Rear', 'Left', 'Right', 'Up', 'Down', 'Hop', 'Dance', '3-wheel'],
+  dvKeys: ['Shift (hold)', 'Pop the front up, release to slam', 'Q', 'Nitro (replaces Shift while hydraulics are on)', 'I / K', 'Lift front / rear', 'J / L', 'Lift left / right', 'U / O', 'Raise / lower the car', 'M', 'Hop', 'B', 'Dance mode', 'N', 'Three-wheel pose: left, right, off', 'G', 'Super jump'],
   swapT: 'Change car', swapS: 'The car changes right where you are.', swapOne: 'You own no other car. Buy one in the garage.', swapNow: 'Current', swapRace: 'Available after the race', swapMatch: 'Not available in an online Rush match',
   gearT: 'Gearbox', man: 'Manual', shiftU: 'Shift up', shiftD: 'Shift down', fxT: 'Shake and speed effects', tow: 'Slipstream', driftX: 'Clean drift exit',
   horn: 'Horn',

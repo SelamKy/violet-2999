@@ -3,6 +3,7 @@ import { Il, Do, Xn, Lo, mr, jm, sh, ht, Qt, fr, Ee, No, at } from './game.js'
 import { Net, tidyCode } from './net.js'
 import { Race } from './race.js'
 import { fence, wall, BOUND } from './ring.js'
+import { scrape } from './dev.js'
 
 export const THEMES = ['sky', 'neon', 'orbit']
 
@@ -137,7 +138,8 @@ export class Rival {
     this.tag = new Tag(p.n)
     this.tag.mesh.visible = false
     this.box = { x: 0, z: 1e4, r: 0, hx: s.W / 2 - 0.03, hz: s.L / 2 - 0.04 }
-    this.vx = this.vz = 0
+    this.vx = this.vz = this.y = this.peak = 0
+    this.h = [0, 0, 0, 0]
     this.top = Math.max(2.3, Math.max(...s.ct.map(p => p[1])) + 0.8)
     g.scene.add(c.root, this.tag.mesh)
   }
@@ -153,6 +155,9 @@ export class Rival {
     const a = b[0], c = b[1]
     if (!a) return
     let [x, z, r, , , fl, vx, vz, lat, lon] = a.d
+    const dev = !!this.g.free, K = c ? ht((T - a.t) / Math.max(1, c.t - a.t), 0, 1) : 0, X = i => dev ? (a.d[i] || 0) + (((c || a).d[i] || 0) - (a.d[i] || 0)) * K : 0, h = this.h
+    const y = this.y = ht(X(11), 0, 30)
+    for (let i = 0; i < 4; i++) h[i] = ht(X(12 + i), -0.04, 0.56)
     if (c) {
       const far = Math.hypot(c.d[0] - x, c.d[1] - z) > 110, k = far ? 1 : ht((T - a.t) / Math.max(1, c.t - a.t), 0, 1), m = i => a.d[i] + (c.d[i] - a.d[i]) * k
       x = m(0)
@@ -186,17 +191,29 @@ export class Rival {
     Object.assign(this.box, { x, z, r })
     this.vx = vx
     this.vz = vz
-    this.car.root.position.set(x, 0, z)
+    this.car.root.position.set(x, y, z)
     this.car.root.rotation.y = r
+    const nose = (h[0] + h[1]) / 2 + y
+    if (this.peak > 0.16 && nose < 0.02) {
+      if (this.seen) scrape(this.g.fx, x, z, r, this.spec, 1, ht(this.peak * 2, 0.3, 1))
+      this.peak = 0
+    } else this.peak = nose > this.peak ? nose : Math.max(0, this.peak - dt * 0.35)
+    if (dev && fl & 32) {
+      this.lit = true
+      this.car.hue(now * 22e-5 % 1)
+    } else if (this.lit) {
+      this.lit = false
+      this.car.setNeon(Lo[this.p.e])
+    }
     this.honk = !!(fl & 16)
-    this.car.update(dt, { brake: !!(fl & 1), boost: fl & 2 ? 1 : 0, hand: false, lat, lon, steer, v: dt > 0 ? v : 0 })
+    this.car.update(dt, { brake: !!(fl & 1), boost: fl & 2 ? 1 : 0, hand: false, lat, lon, steer, v: dt > 0 ? v : 0, y, h: h.some(Boolean) ? h : null })
     if (fl & 8 && Math.random() < dt * 40) {
       const s = Math.random() < 0.5 ? 1 : -1, sx = Math.cos(r) * s * this.spec.W * 0.4, sz = -Math.sin(r) * s * this.spec.W * 0.4
       this.g.fx.smoke(x + sx + Math.sin(r) * this.spec.zr, z + sz + Math.cos(r) * this.spec.zr, vx, vz, 0.7)
     }
     this.seen = true
     this.car.root.visible = this.tag.mesh.visible = Math.hypot(x - this.g.rig.cam.position.x, z - this.g.rig.cam.position.z) < 1300
-    this.tag.tick(x, this.top, z, this.g.rig.cam)
+    this.tag.tick(x, this.top + y + Math.max(0, ...h), z, this.g.rig.cam)
   }
   dispose() {
     this.car.root.removeFromParent()
@@ -351,6 +368,7 @@ export class World {
   leave() {
     if (!this.on) return
     this.race.clear()
+    this.g.dev.clear()
     this.on = false
     for (const r of this.rivals.values()) r.dispose()
     this.rivals.clear()
@@ -440,7 +458,7 @@ export class World {
     else if (c === 'KeyF') {
       if (!this.race.mine) this.race.start()
     } else if (/^Digit[1-4]$/.test(c)) this.emote(+c[5] - 1)
-    else return false
+    else return this.g.dev.key(c)
     return true
   }
   emote(i) {
@@ -578,8 +596,8 @@ export class World {
       this.sendT -= dt
       if (this.sendT <= 0) {
         this.sendT = 1 / 18
-        const fl = (v.braking ? 1 : 0) | (v.boost > 0.3 ? 2 : 0) | (v.hand ? 4 : 0) | (v.slip > 1.5 ? 8 : 0) | (g.hornOn ? 16 : 0)
-        this.net.send({ k: 's', d: [v.x, v.z, v.r, live ? v.vf : 0, v.steer, fl, live ? v.vx : 0, live ? v.vz : 0, v.lat, v.lon, now].map(r3) })
+        const fl = (v.braking ? 1 : 0) | (v.boost > 0.3 ? 2 : 0) | (v.hand ? 4 : 0) | (v.slip > 1.5 ? 8 : 0) | (g.hornOn ? 16 : 0) | (g.dev.lit ? 32 : 0)
+        this.net.send({ k: 's', d: [v.x, v.z, v.r, live ? v.vf : 0, v.steer, fl, live ? v.vx : 0, live ? v.vz : 0, v.lat, v.lon, now, ...g.dev.wire()].map(r3) })
       }
     }
     for (const r of this.rivals.values()) {
@@ -588,6 +606,7 @@ export class World {
     }
     this.race.tick(dt, now, live)
     g.swap.tick()
+    g.dev.idle()
     if (live && g.rig.mode < 2) this.unblock(dt)
   }
   unblock(dt) {

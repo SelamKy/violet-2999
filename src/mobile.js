@@ -13,6 +13,7 @@ const ICON = {
   horn: svg('<path d="M3.500 9.500v5h3.500l7 4.500V5L7 9.500zM17.500 9a4.300 4.300 0 0 1 0 6M20 6.500a8 8 0 0 1 0 11"/>'),
   sd: svg('<path d="M8 3.500h9l-3 17H5zM8.500 12h6"/>'),
   su: svg('<path d="M7 3.500h9l3 17h-9zM10 12h6M13 9v6"/>'),
+  hyd: svg('<path d="M4 20h16M7 20V11M17 20V11M4 9l3-4 3 4M14 5l3 4 3-4"/>'),
   cam: svg('<path d="M3 7.500h4L8.800 5h6.400L17 7.500h4v11.500H3z"/><circle cx="12" cy="13" r="3.500"/>'),
   back: svg('<path d="M4.500 5v5h5M5 10a8 8 0 1 1-.700 5"/>'),
   menu: svg('<path d="M6 21V3.500M6 4.500h12.500l-3 4 3 4H6"/>'),
@@ -139,7 +140,8 @@ export class Mobile {
 <div class="str s-slider" data-ax="slider"><u></u><i></i></div>
 <div class="str s-wheel" data-ax="wheel">${WHEEL}</div></div>
 <div class="rt"><div class="act"><button class="tb md o-item" data-p="KeyE" aria-label="${Ee('power')}"></button><button class="tb md em o-race" data-p="KeyF">${ICON.flag}<span>${Ee('race')}</span></button>${hold('hand', 'md', Ee('handS'))}${hold('boost', 'md nt', Ee('nitro'))}${key('su', 'KeyX', Ee('shiftU'), 'pdl')}</div>
-<div class="ped">${hold('brake', '', Ee('brakeR'), 'p')}${hold('gas', 'em', Ee('gas'), 'p')}</div></div>`
+<div class="ped">${hold('brake', '', Ee('brakeR'), 'p')}${hold('gas', 'em', Ee('gas'), 'p')}</div></div>
+<div class="dvb"><button class="tb sm o-hy" data-h="1" aria-label="${Ee('dv-hydro')}">${ICON.hyd}</button><button class="tb sm o-jp" data-p="KeyG"><span>${Ee('dvJ')}</span></button><div class="dvp"><button class="tb sm em" data-k="pop" data-g=""><span>${Ee('dvPop')}</span></button>${['KeyI', 'KeyK', 'KeyJ', 'KeyL', 'KeyU', 'KeyO', 'KeyM', 'KeyB', 'KeyN'].map((c, i) => `<button class="tb sm" data-p="${c}"><span>${Ee('dvB')[i]}</span></button>`).join('')}</div></div>`
     this.btns = [...e.querySelectorAll('.tb')]
     this.o = Object.fromEntries(['back', 'menu', 'item', 'race'].map(k => [k, at('.o-' + k, e)]))
     this.nt = at('.nt', e)
@@ -209,6 +211,7 @@ export class Mobile {
     this.buzz()
     if (d.p) this.g.input.press(d.p)
     else if (d.m) this.show()
+    else if (d.h) b.parentElement.classList.toggle('open')
   }
   move(e) {
     const p = this.pts.get(e.pointerId)
@@ -277,6 +280,12 @@ export class Mobile {
     const g = this.g, r = g.world.race, k = g.duel && !g.arena.done ? g.arena.mine?.[4] || 0 : 0
     this.see('back', !!g.duel)
     this.see('menu', !!g.free)
+    const dv = g.dev.live, hy = dv && !!g.dev.t.hydro, jp = dv && !!g.dev.t.jump
+    if (this.vis.hy !== hy || this.vis.jp !== jp) {
+      this.el.classList.toggle('hy', this.vis.hy = hy)
+      this.el.classList.toggle('jp', this.vis.jp = jp)
+      this.drop()
+    }
     this.see('item', k > 0)
     this.see('race', !!g.free && r.can && !!r.hint())
     if (k && k !== this.item) {

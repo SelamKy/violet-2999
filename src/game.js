@@ -4,6 +4,7 @@ import { Arena, AD } from './arena.js'
 import { CARS } from './cars.js'
 import { Mobile } from './mobile.js'
 import { Swap } from './swap.js'
+import { Dev } from './dev.js'
 import { Coins } from './coin.js'
 import { Cockpit } from './cockpit.js'
 import { Ring, RINGFLOOR, GATES, ringMap, clearOf, atGate, BOUND } from './ring.js'
@@ -600,7 +601,7 @@ var Qc = (n, e) => {
   for (let i = n.length - 2; i >= 0; i--) t.push([n[i][0], n[i][1], e(n[i][0])]);
   return t;
 };
-var LOCK = 0.42, DROP = 0.04, smax = (n, e, t) => {
+var LOCK = 0.42, DROP = 0.04, LIFT = 0.26, smax = (n, e, t) => {
   let i = Math.max(t - Math.abs(n - e), 0) / t;
   return Math.max(n, e) + i * i * t * 0.25;
 };
@@ -663,16 +664,16 @@ function jc(n, e = true) {
   }), g = a.yb(1), x = a.yb(-1), d = n.lipF ?? 0.14, m = p(1, g, [[0.02, 0.012], [0.05, 0.022], [d * 0.75, 0.028], [d, 0.026]]), _ = p(-1, x, [[0.1, -0.02], [0.07, -0.022], [0.035, -0.018], [0.012, -8e-3]]), M = ms([..._, ...u, ...m]), y = ms([...p(1, g, [[d, 0.026], [d + 0.03, -0.03], [d + 0.12, -0.05], [0.7, -0.06], [1, -0.06]])]), T = ms([...p(-1, x, [[1, 0.05], [0.8, 0.05], [0.5, 0.045], [0.2, 0.035], [0.13, 0.03], [0.1, -0.02]])]);
   i("black", y), i("black", T);
   for (let D of arches) {
-    let W = dr(M, (J, se, j) => Math.max(Math.hypot(se - D.y, j - D.z) - D.R, D.xi - Math.abs(J)));
+    let W = dr(M, (J, se, j) => Math.max(Math.hypot(Math.max(0, se - D.y), j - D.z) - D.R, D.xi - Math.abs(J)));
     if (M = W.outside, i("well", Cl(W.edges, (J) => [-Math.sign(J[0]) * Math.max(0, Math.abs(J[0]) - D.xi), 0, 0])), n.archTrim !== false) {
-      let J = dr(M, (se, j, Ne) => Math.max(Math.hypot(j - D.y, Ne - D.z) - D.R - (n.archW || 0.014), o - 0.24 - Math.abs(se)));
+      let J = dr(M, (se, j, Ne) => Math.max(Math.hypot(Math.max(0, j - D.y), Ne - D.z) - D.R - (n.archW || 0.014), o - 0.24 - Math.abs(se)));
       M = J.outside, i("carbon", J.inside);
     }
     let J = Ke(), se = e ? 28 : 12;
     J.pos.push(D.xi, D.y, D.z), J.nor.push(1, 0, 0);
     for (let j = 0; j <= se; j++) {
-      let Ne = j / se * Math.PI * 2;
-      J.pos.push(D.xi, Math.max(n.clear, D.y + Math.cos(Ne) * (D.R + 6e-3)), D.z + Math.sin(Ne) * (D.R + 6e-3)), J.nor.push(1, 0, 0), j && J.idx.push(0, j, j + 1);
+      let Ne = j / se * Math.PI * 2, we = Math.cos(Ne) < -1e-6;
+      J.pos.push(D.xi, we ? n.clear : D.y + Math.cos(Ne) * (D.R + 6e-3), D.z + (we ? Math.sign(Math.sin(Ne)) : Math.sin(Ne)) * (D.R + 6e-3)), J.nor.push(1, 0, 0), j && J.idx.push(0, j, j + 1);
     }
     r("well", J);
   }
@@ -904,7 +905,7 @@ var Il = class {
         let y = new Fe(m, _);
         y.castShadow = !!M, d.add(y);
       };
-      x(p, f.tire, gs.tire, true), x(p, f.rim, this.rim), x(p, f.neon, this.neon), x(p, f.disc, gs.disc), x(u, f.caliper, this.caliper), u.add(p), this.root.add(u), this.wheels.push({ steer: u, spin: p, r: l, front: o === "wf", y: l });
+      x(p, f.tire, gs.tire, true), x(p, f.rim, this.rim), x(p, f.neon, this.neon), x(p, f.disc, gs.disc), x(u, f.caliper, this.caliper), u.add(p), this.root.add(u), this.wheels.push({ steer: u, spin: p, r: l, front: o === "wf", y: l, x: g, z: a });
     }
     this.glow = new Fe(new Mt(e.W * 1.9, e.L * 1.42), new ct({ map: ih(), transparent: true, depthWrite: false, blending: oi, opacity: 0.13 })), this.glow.rotation.x = -Math.PI / 2, this.glow.position.y = 0.022, this.glow.layers.set(1), this.glow.renderOrder = 4, this.blob = new Fe(new Mt(e.W * 1.32, e.L * 1.2), new ct({ map: Ul(), color: 0, transparent: true, depthWrite: false })), this.blob.rotation.x = -Math.PI / 2, this.blob.position.y = 0.014, this.blob.layers.set(1), this.blob.renderOrder = 3, this.root.add(this.glow, this.blob), this.plateCanvas = document.createElement("canvas"), this.plateCanvas.width = 512, this.plateCanvas.height = 116, this.plateTex = new Vi(this.plateCanvas), this.plateTex.colorSpace = kt, this.plateTex.anisotropy = 8;
     let s = new Fe(new Mt(0.46, 0.104), new ct({ map: this.plateTex, color: new ve(0.62, 0.64, 0.66) }));
@@ -914,7 +915,13 @@ var Il = class {
     yv(this.paint, e);
   }
   setNeon(e) {
-    this.neonC = new ve(e), this.neon.color.copy(this.neonC).multiplyScalar(1.5 / (0.75 + this.neonC.r * 0.2126 + this.neonC.g * 0.7152 + this.neonC.b * 0.0722)), this.glow.material.color.copy(this.neonC);
+    this.neonC = new ve(e), this.shade();
+  }
+  hue(e) {
+    this.neonC.setHSL(e, 1, 0.55), this.shade();
+  }
+  shade() {
+    this.neon.color.copy(this.neonC).multiplyScalar(1.5 / (0.75 + this.neonC.r * 0.2126 + this.neonC.g * 0.7152 + this.neonC.b * 0.0722)), this.glow.material.color.copy(this.neonC);
   }
   setPlate(e) {
     let t = this.plateCanvas.getContext("2d");
@@ -929,8 +936,20 @@ var Il = class {
     this.brake = Qt(this.brake, t.brake ? 1 : 0, 18, e), this.boost = Qt(this.boost, t.boost || 0, 10, e), this.lights(this.brake, this.boost);
     let i = ht(t.lat * 58e-4, -0.06, 0.06), r = ht(-t.lon * 42e-4, -0.034, 0.04), s = Math.abs(t.v || 0);
     t.kick && (this.vp += t.kick * 0.32), this.hv = (this.hv || 0) + ((-Math.min(0.03, s * s * 3e-6) - Math.abs(t.lon) * 9e-4 - (this.hy || 0)) * 150 - (this.hv || 0) * 11) * e, this.hy = ht((this.hy || 0) + this.hv * e, -0.05, 0.03), this.bt = (this.bt || 0) + s * e;
-    this.vr += ((i - this.roll) * 130 - this.vr * 13) * e, this.vp += ((r - this.pitch) * 130 - this.vp * 12) * e, this.roll += this.vr * e, this.pitch += this.vp * e, this.body.rotation.set(this.pitch, 0, this.roll), this.body.position.y = Math.max(Math.abs(this.roll) * -0.12 + this.hy + (Math.sin(this.bt * 0.9) + Math.sin(this.bt * 0.37 + 1)) * Math.min(25e-4, s * 4e-5), Math.abs(this.roll) * this.spec.W / 2 + Math.max(this.pitch * this.spec.zf, this.pitch * this.spec.zr) - DROP);
+    this.vr += ((i - this.roll) * 130 - this.vr * 13) * e, this.vp += ((r - this.pitch) * 130 - this.vp * 12) * e, this.roll += this.vr * e, this.pitch += this.vp * e, this.pose(t.h, Math.abs(this.roll) * -0.12 + this.hy + (Math.sin(this.bt * 0.9) + Math.sin(this.bt * 0.37 + 1)) * Math.min(25e-4, s * 4e-5));
+    let y = t.y || 0;
+    this.glow.position.y = 0.022 - y, this.blob.position.y = 0.014 - y, this.blob.material.opacity = 1 / (1 + y * 0.6);
     for (let s of this.wheels) s.front && (s.steer.rotation.y = ht(t.steer * 0.72, -LOCK, LOCK)), !s.front && t.hand || (s.spin.rotation.x += t.v / s.r * e);
+  }
+  pose(e, t) {
+    let i = this.spec, r = 0, s = 0, o = 0, a = -1;
+    if (e) {
+      let p = (e[0] + e[1]) / 2, g = (e[2] + e[3]) / 2;
+      r = (g - p) / (i.zf - i.zr), s = (e[0] + e[2] - e[1] - e[3]) / 4 / this.wheels[2].x, o = (p + g) / 2 + (i.zf + i.zr) / 2 * r, a = 0.035 - i.clear + Math.abs(s) * i.W / 2 + Math.abs(r) * i.L / 2;
+    }
+    let l = this.pitch + r, c = this.roll + s, h = Math.max(t + o, a, Math.abs(c) * i.W / 2 + Math.max(l * i.zf, l * i.zr) - DROP), f = i.rf - Math.max(0, o);
+    this.body.rotation.set(l, 0, c), this.body.position.set(f * c, h, -f * l);
+    for (let u of this.wheels) u.steer.position.y = u.r + Math.max(0, h + u.x * c - u.z * l - LIFT);
   }
   dispose() {
     for (let e of [...Object.values(this.own), this.paint, this.rim, this.neon, this.lampF, this.lampR, this.thrust, this.caliper, this.glow.material, this.blob.material]) e.dispose();
@@ -1259,20 +1278,20 @@ var GEARS = [0.13, 0.24, 0.37, 0.52, 0.68, 0.85, 1.04], PULL = [[0, 9], [0.162, 
     this.setSpec(e), this.reset(0, 0, 0);
   }
   setSpec(e) {
-    this.spec = e, this.s = e.stats, this.hl = e.L / 2 - 0.04, this.hw = e.W / 2 - 0.03, this.lf = e.zf, this.lr = -e.zr, this.wb = this.lf + this.lr, this.inertia = 1.35;
+    this.spec = e, this.s = e.stats, this.hl = e.L / 2 - 0.04, this.hw = e.W / 2 - 0.03, this.lf = e.zf, this.lr = -e.zr, this.wb = this.lf + this.lr, this.inertia = 1.35, this.vm = this.s.vmax, this.mod ??= null;
   }
   reset(e, t, i) {
-    this.x = e, this.z = t, this.r = i, this.vx = this.vz = this.w = 0, this.steer = this.throttle = this.lon = this.lat = 0, this.vf = this.vl = 0, this.slip = 0, this.hand = false, this.braking = false, this.gear = 1, this.boost = 0, this.nitro = 1, this.cog = 0, this.rpm = 0.16, this.cut = 0, this.shifts = 0, this.downs = 0, this.limT = 0, this.lim = false, this.pk = 1, this.drift = 0, this.driftT = 0, this.driftE = 0, this.kick = 0, this.exit = 0, this.tow = 0;
+    this.x = e, this.z = t, this.r = i, this.vx = this.vz = this.w = 0, this.steer = this.throttle = this.lon = this.lat = 0, this.vf = this.vl = 0, this.slip = 0, this.hand = false, this.braking = false, this.gear = 1, this.boost = 0, this.nitro = 1, this.cog = 0, this.rpm = 0.16, this.cut = 0, this.shifts = 0, this.downs = 0, this.limT = 0, this.lim = false, this.pk = 1, this.drift = 0, this.driftT = 0, this.driftE = 0, this.kick = 0, this.exit = 0, this.tow = 0, this.y = this.vy = this.land = 0;
   }
   get speed() {
     return Math.hypot(this.vx, this.vz);
   }
   shift(e, t, i) {
-    let r = Math.abs(t) / this.s.vmax;
+    let r = Math.abs(t) / this.vm;
     if (this.cut -= e, this.man) this.cog > 0 && r < GEARS[this.cog - 1] * 0.3 && this.cog--;
     else if (t > 0.3 && this.cog < 6 && this.cut < -0.3 && r > GEARS[this.cog] * (i > 0.5 ? 1 : 0.86)) this.cog++, i > 0.3 && (this.cut = 0.09, this.shifts++);
     else for (; this.cog > 0 && r < GEARS[this.cog - 1] * 0.78; ) this.cog--, this.downs++;
-    let o = Math.max(t, 0) / this.s.vmax / GEARS[this.cog];
+    let o = Math.max(t, 0) / this.vm / GEARS[this.cog];
     this.pk = !this.man ? 1 : o >= 1 ? 0 : this.cog && o < 0.45 ? 0.3 + o * 1.55 : 1, this.limT = (this.limT + e) % 0.1, this.lim = !this.pk && i > 0.1 && this.limT < 0.05;
     let s = t < -0.3 ? 0.16 + Math.min(0.5, Math.abs(t) / 18) : this.cog ? r / GEARS[this.cog] : 0.16 + 0.84 * r / GEARS[0];
     this.rpm = Qt(this.rpm, ht(Math.max(s, 0.16 + (Math.abs(t) < 4 ? 0.22 * Math.abs(i) : 0)), 0.16, 1), this.cut > 0 ? 34 : 18, e);
@@ -1280,25 +1299,33 @@ var GEARS = [0.13, 0.24, 0.37, 0.52, 0.68, 0.85, 1.04], PULL = [[0, 9], [0.162, 
   ask(e) {
     if (!this.man) return;
     if (e > 0) this.cog < 6 && this.gear > 0 && (this.cog++, this.cut = 0.09, this.shifts++);
-    else this.cog > 0 && Math.max(0, this.vf) / this.s.vmax < GEARS[this.cog - 1] * 1.05 && (this.cog--, this.downs++);
+    else this.cog > 0 && Math.max(0, this.vf) / this.vm < GEARS[this.cog - 1] * 1.05 && (this.cog--, this.downs++);
+  }
+  fly(e, t) {
+    let i = this.mod, r = t.boost && this.nitro > 0.02;
+    this.throttle = Qt(this.throttle, t.throttle, 6, e), this.vy -= (i ? i.grav : 9.81) * e, this.y += this.vy * e, this.steer = Qt(this.steer, t.steer * this.s.steer * 0.5, 6, e), this.w = Qt(this.w, t.steer * 1.3, 2.5, e), this.boost = Qt(this.boost, r ? 1 : 0, 9, e), this.nitro = i && i.nitro ? 1 : ht(this.nitro + (r ? -e * 0.42 : e * 0.1), 0, 1), this.r = fr(this.r + this.w * e);
+    let s = Math.sin(this.r), o = Math.cos(this.r), a = r && this.speed < this.vm ? 9 * e : 0;
+    this.vx += s * a, this.vz += o * a, this.x += this.vx * e, this.z += this.vz * e, this.vf = this.vx * s + this.vz * o, this.vl = this.vx * o - this.vz * s, this.lon = Qt(this.lon, 0, 8, e), this.lat = Qt(this.lat, 0, 8, e), this.slip = this.drift = this.driftT = 0, this.hand = !!t.hand, this.braking = false, this.shift(e, this.vf, r ? 1 : this.throttle), this.y <= 0 && (this.land = -this.vy, this.y = this.vy = 0);
   }
   step(e, t, i) {
+    let dv = this.mod, mul = dv ? dv.mul : 1;
+    if (this.vm = mul > 1 ? Math.max(this.s.vmax, Math.min(this.s.vmax * mul, 140)) : this.s.vmax, this.y > 0 || this.vy > 0) return this.fly(e, t);
     let r = this.s, s = 9.81, o = Math.sin(this.r), a = Math.cos(this.r), l = this.vx * o + this.vz * a, c = this.vx * a - this.vz * o, h = Math.abs(l), f = t.throttle;
     this.throttle += ht(f - this.throttle, -e * 9, e * (Math.abs(f) > 0.02 ? 4.2 : 9));
-    let u = h > 3 ? Math.atan2(c, h) : 0, over = Math.max(0, h - 16.7), fast = Math.min(1, over / 30), hv = bl(18, 45, h), on = bl(16.7, 24, h), d = i * r.grip * 1.18 * (1 + 0.22 * Math.min(1, over / 80)), p = r.steer / (1 + Math.max(0, h - 4) * 0.052) / (1 + over * 0.11);
+    let u = h > 3 ? Math.atan2(c, h) : 0, over = Math.max(0, h - 16.7), fast = Math.min(1, over / 30), hv = bl(18, 45, h), on = bl(16.7, 24, h), d = i * (dv ? dv.grip : 1) * r.grip * 1.18 * (1 + 0.22 * Math.min(1, over / 80)), p = r.steer / (1 + Math.max(0, h - 4) * 0.052) / (1 + over * 0.11);
     p += (Math.min(p, this.wb * 1.3 * d * s / Math.max(1, h * h) + 2e-3) - p) * hv;
     let g = t.steer * p;
     h > 6 && (g = ht(g - u * -0.55 * Math.sign(l), -r.steer, r.steer));
     let x = (t.analog ? 6.5 : t.steer === 0 ? 4.6 : 2.9) * (1 - Math.min(0.35, h * 0.012)) / (1 + over * 0.06);
     x += (Math.min(x, (t.steer === 0 ? 8 : 5) * p + Math.abs(u) * 8) - x) * hv, this.steer += ht(g - this.steer, -x * e, x * e);
     let m = t.boost && this.nitro > 0.02 && l > -0.5;
-    this.kick = Math.max(0, this.kick - e), this.boost = Qt(this.boost, m ? 1 : this.kick > 0 ? 0.6 : 0, 9, e), this.nitro = ht(this.nitro + (m ? -e * 0.42 : e * 0.1), 0, 1);
+    this.kick = Math.max(0, this.kick - e), this.boost = Qt(this.boost, m ? 1 : this.kick > 0 ? 0.6 : 0, 9, e), this.nitro = dv && dv.nitro ? 1 : ht(this.nitro + (m ? -e * 0.42 : e * 0.1), 0, 1);
     let _ = 0;
     this.braking = false;
-    let M = m ? 1 : this.throttle, y = r.vmax * (m ? 1.06 : 1) * (1 + this.tow * 0.05), dr = h < 16.7 ? 0.012 * h * h : 3.35 + over * 0.02, ex = fast * r.vmax * 0.11;
+    let M = m ? 1 : this.throttle, y = this.vm * (m ? 1.06 : 1) * (1 + this.tow * 0.05), dr = h < 16.7 ? 0.012 * h * h : 3.35 + over * 0.02, ex = fast * r.vmax * 0.11;
     if (this.shift(e, l, M), M > 0.01 ? l < -0.35 ? (_ = 15 * M, this.braking = true) : _ = r.acc * (m ? 1.6 : 1) * M * Math.max(0, 1 - Math.pow(Math.max(l, 0) / (r.low * (m ? 1.22 : 1)), 1.7)) : M < -0.01 && (l > 0.35 ? (_ = (16 + ex) * M, this.braking = true) : _ = r.acc * 0.62 * M * Math.max(0, 1 - Math.abs(l) / 9)), _ = ht(_, -d * s - ex, Math.max(d * s, r.acc * 1.1)), M > 0.01 && l > 9) {
       let q = pullAt(l / y);
-      q > 0 && (q *= r.pull * (m ? 1.45 : 1)), this.kick > 0 && (q += 5 * Math.max(0, 1 - l / (y * 1.05))), _ = Math.max(_, bl(9, 18, l) * M * Math.max(0, q + this.tow * 0.9 + dr)), this.cut > 0 && l > 16.7 && (_ *= 0.15);
+      q > 0 && (q *= r.pull * mul * (m ? 1.45 : 1)), this.kick > 0 && (q += 5 * Math.max(0, 1 - l / (y * 1.05))), _ = Math.max(_, bl(9, 18, l) * M * Math.max(0, q + this.tow * 0.9 + dr)), this.cut > 0 && l > 16.7 && (_ *= 0.15);
     }
     this.man && M > 0.01 && l > -0.35 && (_ *= this.pk);
     if (l += _ * e, Math.abs(M) < 0.02) {
@@ -1310,7 +1337,7 @@ var GEARS = [0.13, 0.24, 0.37, 0.52, 0.68, 0.85, 1.04], PULL = [[0, 9], [0.162, 
       l = Math.abs(l) < q ? 0 : l - Math.sign(l) * q;
     }
     this.drift = this.hand ? Math.min(1, this.drift + e * 7 * on) : Math.max(0, this.drift - e * (M > 0.3 && Math.abs(u) > 0.12 ? 0.9 : 3.2));
-    let T = Math.min(0.9, Math.abs(_) / (d * s)) * (1 - fast * 0.5), S = d * s * 0.56 * e, v = this.hand ? 0.2 + 0.3 * on : Math.sqrt(1 - T * T * (_ > 0 ? 0.62 : 0.35)) * (1 - 0.42 * this.drift * on), E = d * s * 0.58 * v * e * (1 + fast * 0.25), P = this.inertia, A = Math.sin(this.steer), I = Math.cos(this.steer), O = 1 / (1 + this.lf * this.lf / P), N = 1 / (1 + this.lr * this.lr / P), B = this.w, z = 0, Z = 0, k = 0;
+    let T = Math.min(0.9, Math.abs(_) / (d * s)) * (1 - fast * 0.5), S = d * s * 0.56 * e, v = this.hand ? 0.2 + 0.3 * on : Math.sqrt(1 - T * T * (_ > 0 ? 0.62 : 0.35)) * (1 - 0.42 * this.drift * on), E = d * s * 0.58 * v * e * (1 + fast * 0.25) * (dv && dv.drift ? 0.42 : 1), P = this.inertia, A = Math.sin(this.steer), I = Math.cos(this.steer), O = 1 / (1 + this.lf * this.lf / P), N = 1 / (1 + this.lr * this.lr / P), B = this.w, z = 0, Z = 0, k = 0;
     for (let q = 0; q < 4; q++) {
       let ne = (c + B * this.lf) * I - l * A, H = ht(Z - ne * O, -S, S), ae = H - Z;
       Z = H, c += ae * I, l -= ae * A * 0.5, B += ae * I * this.lf / P;
@@ -1319,6 +1346,7 @@ var GEARS = [0.13, 0.24, 0.37, 0.52, 0.68, 0.85, 1.04], PULL = [[0, 9], [0.162, 
     }
     z = Math.abs(c - B * this.lr), B *= 1 - Math.min(1, e * ((this.hand ? 0.5 : 0.9 + z * 0.12) + fast * 1.5));
     let ie = this.vf, an = Math.abs(u);
+    dv && dv.drift && l > 3 && an > 0.65 && B * c < 0 && (B *= Math.max(0, 1 - e * 10 * (an - 0.65)));
     if (on > 0 && l > 0 && an > 0.5 && B * c < 0 && (B *= Math.max(0, 1 - e * 14 * (an - 0.5) * on)), l > 15 && an > 0.13 && z > 1.6) this.driftT += e, this.driftE = 0.25;
     else if (this.driftT > 0 && (this.driftE -= e, this.driftE <= 0)) this.driftT > 0.7 && l > 16.7 && (this.kick = Math.min(1.3, 0.45 + this.driftT * 0.3), this.exit = this.driftT), this.driftT = 0;
     this.slip = z, this.lon = Qt(this.lon, (l - ie) / e, 14, e), this.lat = Qt(this.lat, B * l, 14, e), this.vf = l, this.vl = c, this.w = B, this.r = fr(this.r + B * e), this.vx = l * o + c * a, this.vz = l * a - c * o, this.x += this.vx * e, this.z += this.vz * e, l > 0.3 ? this.gear = 1 : l < -0.3 && (this.gear = -1);
@@ -1652,7 +1680,7 @@ var Xl = class {
     }
     this.lk ||= new C(), this.rel ||= new C(), this.first && (this.pos.copy(l), this.rel.copy(c), this.first = false);
     let u = 1 - Math.exp(-h * e);
-    this.pos.lerp(l, u), this.rel.lerp(c, u), this.shake = Qt(this.shake, 0, 7, e), this.lk.set(t.x + this.rel.x, this.rel.y, t.z + this.rel.z), r.position.set(t.x + this.pos.x, this.pos.y, t.z + this.pos.z);
+    this.pos.lerp(l, u), this.rel.lerp(c, u), this.shake = Qt(this.shake, 0, 7, e), this.lk.set(t.x + this.rel.x, this.rel.y + (t.y || 0) * 0.92, t.z + this.rel.z), r.position.set(t.x + this.pos.x, this.pos.y + (t.y || 0) * 0.92, t.z + this.pos.z);
     if (this.fx !== false) {
       let x = this.shake, d = (bl(38, 103, s) + t.boost * 0.25) * (this.mode === 3 ? 4e-3 : 0.014);
       x > 2e-3 && (r.position.x += Math.sin(i * 71) * x * 0.16, r.position.y += Math.sin(i * 83 + 1) * x * 0.12), d > 1e-4 && (r.position.x += (Math.sin(i * 67) + Math.sin(i * 43 + 2)) * d * 0.5, r.position.y += (Math.sin(i * 79 + 1) + Math.sin(i * 53)) * d * 0.5);
@@ -1668,7 +1696,7 @@ var ql = class {
     }), addEventListener("keyup", (e) => this.k[e.code] = 0), addEventListener("blur", () => this.k = {}), this.pad = {};
   }
   read() {
-    let e = this.k, t = this.t, i = (e.KeyA || e.ArrowLeft || t.left ? 1 : 0) - (e.KeyD || e.ArrowRight || t.right ? 1 : 0), r = (e.KeyW || e.ArrowUp || t.gas ? 1 : 0) - (e.KeyS || e.ArrowDown || t.brake ? 1 : 0), s = e.Space || t.hand, o = e.ShiftLeft || e.ShiftRight || t.boost, a = false;
+    let e = this.k, t = this.t, i = (e.KeyA || e.ArrowLeft || t.left ? 1 : 0) - (e.KeyD || e.ArrowRight || t.right ? 1 : 0), r = (e.KeyW || e.ArrowUp || t.gas ? 1 : 0) - (e.KeyS || e.ArrowDown || t.brake ? 1 : 0), s = e.Space || t.hand, o = (this.hyd ? e.KeyQ : e.ShiftLeft || e.ShiftRight) || t.boost, a = false;
     this.touchSteer && (i = this.touchSteer, a = true);
     let l = navigator.getGamepads?.()?.[0];
     if (l?.connected) {
@@ -1681,7 +1709,7 @@ var ql = class {
         p && !this.pad[f] && this.press(u), this.pad[f] = p;
       }
     }
-    return { steer: i, throttle: r, hand: !!s, boost: !!o, analog: a, horn: !!(e.KeyH || t.horn || l?.connected && l.buttons[10]?.pressed) };
+    return { steer: i, throttle: r, hand: !!s, boost: !!o, analog: a, pop: !!(this.hyd && (e.ShiftLeft || e.ShiftRight || t.pop)), horn: !!(e.KeyH || t.horn || l?.connected && l.buttons[10]?.pressed) };
   }
 };
 var HORN = { city: [[587, 740], 0.1, 5200], sport: [[440, 554], 0.45, 4600], super: [[494, 622], 0.4, 5600], hyper: [[466, 587, 698], 0.45, 6e3], muscle: [[330, 415], 0.8, 3800], retro: [[370, 440], 0.5, 3200], pickup: [[262, 330], 1, 3e3], armor: [[139, 175, 208], 1.5, 2200] }, TONE = { city: 1.2, sport: 1, super: 1.1, hyper: 1.24, muscle: 0.76, retro: 0.92, pickup: 0.7, armor: 0.56 }, on = (n) => 440 * Math.pow(2, (n - 69) / 12), Yl = class {
@@ -1827,7 +1855,25 @@ var HORN = { city: [[587, 740], 0.1, 5200], sport: [[440, 554], 0.45, 4600], sup
     if (e.state !== "running") return;
     this.nextT < e.currentTime - 0.3 && (this.nextT = e.currentTime + 0.05);
     let t = 60 / 104 / 4;
-    for (; this.nextT < e.currentTime + 0.2; ) this.note(this.step, this.nextT - e.currentTime), this.step = (this.step + 1) % 256, this.nextT += t;
+    for (; this.nextT < e.currentTime + 0.2; ) this.dance ? this.groove(this.step, this.nextT - e.currentTime) : this.note(this.step, this.nextT - e.currentTime), this.step = (this.step + 1) % 256, this.nextT += t;
+  }
+  beat() {
+    return !this.ready || this.c.state !== "running" ? null : (this.step / 4 - (this.nextT - this.c.currentTime) / (60 / 104) + 64) % 64;
+  }
+  groove(e, t) {
+    let i = e % 16, r = [33, 33, 36, 31][Math.floor(e / 16) % 4];
+    i % 4 === 0 && this.tone(150, 0.2, "sine", 0.42, t, 42), (i === 4 || i === 12) && this.burst(1900, 0.14, 0.16, 0.7, "bandpass", t), i % 2 && this.burst(8500, 0.04, 0.045, 0.7, "highpass", t);
+    let s = [0, , , 0, , 12, 0, , 0, , 10, 0, , 12, , 7][i];
+    if (s !== void 0 && this.tone(on(r + 12 + s), 0.14, "sawtooth", 0.1, t), i % 4 === 2) for (let o of [0, 3, 7, 10]) this.tone(on(r + 36 + o), 0.12, "square", 0.022, t);
+  }
+  pump(e) {
+    this.tone(e ? 150 : 260, 0.16, "sawtooth", 0.07, 0, e ? 330 : 110), this.burst(e ? 1500 : 900, 0.2, 0.1, 1.4, "bandpass");
+  }
+  slam(e) {
+    this.tone(95, 0.22, "sine", 0.25 + e * 0.3, 0, 38), this.burst(1500, 0.16, 0.08 + e * 0.16, 1.1, "bandpass"), this.burst(5200, 0.1, 0.05 + e * 0.07, 1.4, "highpass");
+  }
+  leap() {
+    this.tone(170, 0.4, "triangle", 0.22, 0, 720), this.burst(1100, 0.32, 0.14, 0.8, "bandpass");
   }
   note(e, t) {
     if (this.mus < 0.01) return;
@@ -1904,7 +1950,8 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
 <div class="scr" id="crew">${t("crew")}<div class="cols"><p class="lab">${Ee("crewS")}</p>${[["abdulselam", "Abdulselam Kaya"], ["enes", "Serhat Enes Uçan"]].map(([id, name]) => `<figure class="dev hit"><span class="ph ph-${id}" role="img" aria-label="${name}"><i></i></span><figcaption>${name}</figcaption></figure>`).join("")}</div></div>
 <div class="scr" id="settings">${t("settings", "closeset")}<div class="cols"><div class="panel" id="opts"></div>
 ${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${Ee("controls")}</h2><div class="keys">${Ee("ctl").map((o, a) => a % 2 ? `<span>${o}</span>` : `<b>${o}</b>`).join("")}</div></div>`}</div></div>
-<div class="scr modal" id="pause"><div class="box"><h2>${Ee("paused")}</h2><div class="btns"><button class="p" data-a="resume">${Ee("resume")}</button><button class="rs" data-a="restart">${Ee("restart")}</button>${e.swap.button("cs")}<button data-a="settings">${Ee("settings")}</button><button data-a="quit">${Ee("menu")}</button></div></div></div>
+<div class="scr modal" id="pause"><div class="box"><h2>${Ee("paused")}</h2><div class="btns"><button class="p" data-a="resume">${Ee("resume")}</button><button class="rs" data-a="restart">${Ee("restart")}</button>${e.swap.button("cs")}${e.dev.button("ds", "dvT")}<button data-a="settings">${Ee("settings")}</button><button data-a="quit">${Ee("menu")}</button></div></div></div>
+<div class="scr" id="dev">${t("dvT", "d-close")}<div class="cols"></div></div>
 <div class="scr" id="swap">${t("swapT", "c-close")}<div class="cols"><p class="lab"></p><div class="cars"></div></div></div>
 <div class="scr modal" id="result"><div class="box"></div></div>
 <div class="wallet num"></div>
@@ -1927,7 +1974,7 @@ ${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${E
   show(e) {
     this.cur = e;
     for (let t of this.el.querySelectorAll(".scr")) t.classList.toggle("on", t.id === e);
-    at(".wallet").classList.toggle("on", ["home", "garage", "career", "result", "settings", "world", "rush", "lobby"].includes(e)), at("#pause .rs").style.display = this.g.duel ? "none" : "", at("#touch").classList.toggle("on", e === "hud"), this.wallet(), e === "home" && this.home(), e === "garage" && this.garage(), e === "career" && this.career(), e === "settings" && this.settings(), e === "world" && this.g.world.menu(), e === "rush" && this.g.arena.menu(), e === "lobby" && this.g.arena.lobby(), this.g.swap.show(e), this.g.mob.screen(e);
+    at(".wallet").classList.toggle("on", ["home", "garage", "career", "result", "settings", "world", "rush", "lobby", "dev"].includes(e)), at("#pause .rs").style.display = this.g.duel ? "none" : "", at("#touch").classList.toggle("on", e === "hud"), this.wallet(), e === "home" && this.home(), e === "garage" && this.garage(), e === "career" && this.career(), e === "settings" && this.settings(), e === "world" && this.g.world.menu(), e === "rush" && this.g.arena.menu(), e === "lobby" && this.g.arena.lobby(), this.g.swap.show(e), this.g.dev.show(e), this.g.mob.screen(e);
   }
   wallet() {
     let e = this.g.save.credits.toLocaleString(No() === "tr" ? "tr-TR" : "en-US"), t = at(".wallet");
@@ -1962,7 +2009,7 @@ ${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${E
   settings() {
     let e = this.g.save.set, t = (i, r) => `<div class="seg">${r.map(([s, o]) => `<button data-a="set" data-v="${i}:${s}" class="${String(e[i]) === String(s) ? "on" : ""}">${o}</button>`).join("")}</div>`;
     let m = this.g.state === "menu";
-    at("#opts").innerHTML = `${this.g.swap.here ? `<div class="opt"><span>${Ee("carT")}</span>${this.g.swap.button("sv")}</div>` : ""}<div class="opt"><span>${Ee("quality")}</span>${t("quality", ["auto", "low", "medium", "high", "ultra"].map((i) => [i, Ee(i)]))}</div>
+    at("#opts").innerHTML = `${this.g.swap.here ? `<div class="opt"><span>${Ee("carT")}</span>${this.g.swap.button("sv")}</div>` : ""}${this.g.save.dev.on ? `<div class="opt"><span>${Ee("dvL")}</span>${this.g.dev.button("sv", "dvO")}</div>` : ""}<div class="opt"><span>${Ee("quality")}</span>${t("quality", ["auto", "low", "medium", "high", "ultra"].map((i) => [i, Ee(i)]))}</div>
 <div class="opt"><label for="sfx">${Ee("sound")}</label><input id="sfx" type="range" min="0" max="1" step=".05" value="${e.sfx}" data-s="sfx"></div>
 <div class="opt"><label for="mus">${Ee("music")}</label><input id="mus" type="range" min="0" max="1" step=".05" value="${e.mus}" data-s="mus"></div>
 <div class="opt"><span>${Ee("guide")}</span>${t("guide", [[1, Ee("on")], [0, Ee("off")]])}</div>
@@ -2066,7 +2113,7 @@ ${e.rows ? `<div class="rows">${e.rows.map((s) => i(...s)).join("")}${i(Ee("earn
     }
   }
 };
-var n0 = "valet2099", Jl = 1 / 120, r0 = () => ({ credits: 0, owned: ["kite"], car: "kite", paint: {}, paints: [], neon: 3, plate: "VLT-2099", name: "", stars: pr.map(() => 0), best: pr.map(() => 0), rush: 0, race: { v: 2, top: 0, sprint: 0, lap: 0 }, set: { quality: "auto", sfx: 0.8, mus: 0.5, guide: 1, fx: 1, gear: "auto", steer: "slider", bsize: 1, bop: 0.8, world: "sky", lang: (navigator.language || "tr").startsWith("tr") ? "tr" : "en" } });
+var n0 = "valet2099", Jl = 1 / 120, r0 = () => ({ credits: 0, owned: ["kite"], car: "kite", paint: {}, paints: [], neon: 3, plate: "VLT-2099", name: "", stars: pr.map(() => 0), best: pr.map(() => 0), rush: 0, race: { v: 2, top: 0, sprint: 0, lap: 0 }, dev: { on: 0, nitro: 0, hydro: 0, rain: 0, jump: 0, grav: 0, drift: 0, speed: 1 }, set: { quality: "auto", sfx: 0.8, mus: 0.5, guide: 1, fx: 1, gear: "auto", steer: "slider", bsize: 1, bop: 0.8, world: "sky", lang: (navigator.language || "tr").startsWith("tr") ? "tr" : "en" } });
 var tidy = (n) => fix(n, r0(), { cars: mr.map((e) => e.id), paints: Xn.length, neons: Lo.length, themes: THEMES });
 function Uv() {
   let n = r0();
@@ -2079,7 +2126,7 @@ function Uv() {
 }
 var hh = class {
   constructor() {
-    this.save = Uv(), this.world = new World(this), this.swap = new Swap(this), this.arena = new Arena(this), lh(this.save.set.lang), this.input = new ql(), this.audio = new Yl(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.gfx = new El(document.getElementById("c")), this.scene = new nr(), this.time = { value: 0 }, this.rig = new Xl(innerWidth / innerHeight), this.mirror = new wl(), this.skies = /* @__PURE__ */ new Map(), this.hemi = new yo(), this.sun = new bo(), this.sun.castShadow = true;
+    this.save = Uv(), this.world = new World(this), this.swap = new Swap(this), this.dev = new Dev(this), this.arena = new Arena(this), lh(this.save.set.lang), this.input = new ql(), this.audio = new Yl(), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.gfx = new El(document.getElementById("c")), this.scene = new nr(), this.time = { value: 0 }, this.rig = new Xl(innerWidth / innerHeight), this.mirror = new wl(), this.skies = /* @__PURE__ */ new Map(), this.hemi = new yo(), this.sun = new bo(), this.sun.castShadow = true;
     let e = this.sun.shadow;
     e.camera.near = 1, e.camera.far = 90, e.bias = -5e-4, e.normalBias = 0.03, e.radius = 2, this.scene.add(this.hemi, this.sun, this.sun.target), this.state = "boot", this.spec = Do(this.save.car), this.view = this.spec, this.fx = new Vl(this.scene, [0.3, 0.32, 0.33]), this.guide = new Wl(this.scene), this.guide.mesh.visible = false, this.target = new Hl(this.time), this.target.group.visible = false, this.scene.add(this.target.group), this.arrow = this.makeArrow(), this.scene.add(this.arrow), this.rear = new Bt(78, 520 / 240, 0.05, 900), this.rear.layers.enable(1), this.menuCam = { p: new C(0, 1.4, 9), l: new C(0, 0.7, 0) }, this.menuYaw = -0.62, this.fade = 1, this.fadeTo = 0, this.v = new Bl(this.spec), this.mob = new Mobile(this), this.quality(), this.ui = new Zl(this), this.ui.bind(), this.events();
   }
@@ -2265,6 +2312,7 @@ var hh = class {
     if (this.busy) return;
     if (e === "settings") return this.closeSet();
     if (e === "swap") return this.swap.close();
+    if (e === "dev") return this.dev.close();
     if (e === "lobby") return this.arena.act("a-leave");
     this.state === "pause" || this.block ? this.resume() : this.state === "play" ? this.pause() : this.state === "menu" && e !== "home" && this.action("home");
   }
@@ -2290,6 +2338,7 @@ var hh = class {
       else if (e === "closeset") this.closeSet();
       else if (e.startsWith("m-")) this.mob.act(e);
       else if (e.startsWith("c-")) this.swap.act(e, t);
+      else if (e.startsWith("d-")) this.dev.act(e, t);
       else if (e.startsWith("a-")) this.arena.act(e, t);
       else if (e.startsWith("w-")) this.world.act(e, t);
       else if (e === "code") this.code(at("#code").value.trim());
@@ -2337,7 +2386,7 @@ var hh = class {
     i.textContent = e, i.classList.toggle("bad", !!t), i.scrollIntoView({ block: "nearest" });
   }
   code(e) {
-    if (e.toLowerCase() === "enes2027") return this.save.credits = 5555555, this.store(), this.ui.wallet(), this.audio.buy(), at("#code").value = "", this.codeNote(Ee("credOk"));
+    if (e.toLowerCase() === "enes2027") return this.save.credits = 5555555, this.dev.unlock(), this.store(), this.ui.wallet(), this.audio.buy(), this.ui.settings(), this.codeNote(`${Ee("credOk")}. ${Ee("dvOk")}`);
     let t = unpack(e);
     if (!t) return this.audio.deny(), this.codeNote(Ee("codeNo"), true);
     this.save = tidy(t), this.store(), lh(this.save.set.lang), this.audio.volumes(this.save.set.sfx, this.save.set.mus), this.quality(), this.spec = this.view = Do(this.save.car), this.setCar(this.spec), this.wallText(), this.ui.build(), this.ui.show("settings"), this.audio.buy(), this.codeNote(Ee("saveOk"));
@@ -2354,7 +2403,7 @@ var hh = class {
   }
   step(e, t) {
     let i = this.v;
-    this.prev.x = i.x, this.prev.z = i.z, this.prev.r = i.r;
+    this.prev.x = i.x, this.prev.z = i.z, this.prev.r = i.r, this.prev.y = i.y;
     let n = Math.max(1, Math.ceil(i.speed * e / 0.2));
     for (let r = 0; r < n; r++) this.sub(e / n, t);
   }
@@ -2363,6 +2412,7 @@ var hh = class {
     let far = this.free && this.world.out;
     i.step(e, t, this.free ? this.world.grip(this.theme.grip) : this.duel ? this.arena.grip(this.theme.grip) : this.theme.grip), this.cool -= e, this.zapC -= e, this.free && this.world.fence(e);
     if (!far) for (let r of this.boxes) {
+      if (i.y > 1.5 && r.kind === "car") continue;
       let s = sh(i, r);
       s.hit && (this.scrape(e, s), this.damage(zl(i, s), s.px, s.pz, s.nx, s.nz, r.kind));
     }
@@ -2371,7 +2421,7 @@ var hh = class {
       s.hit && this.damage(zl(i, s), s.px, s.pz, s.nx, s.nz, "pillar");
     }
     if (!far) for (let r of this.movers.items) {
-      if (!r.active) continue;
+      if (!r.active || i.y > 1.7) continue;
       let s = sh(i, r.box);
       if (!s.hit) continue;
       if (r.t === "laser") {
@@ -2383,7 +2433,7 @@ var hh = class {
     }
     this.duel && this.arena.contact(i);
     if (this.free) for (let r of this.world.rivals.values()) {
-      if (!r.seen || r.ghost) continue;
+      if (!r.seen || r.ghost || Math.abs(i.y - r.y) > 1.4) continue;
       let s = sh(i, r.box);
       s.hit && this.damage(zl(i, s, r.vx, r.vz) * 0.5, s.px, s.pz, s.nx, s.nz, "car");
     }
@@ -2441,31 +2491,33 @@ var hh = class {
     e.stars[i] = Math.max(o, s), e.best[i] = e.best[i] ? Math.min(e.best[i], t.time) : t.time, e.credits += l, this.store(), this.ui.result({ win: true, tag: `${i + 1}. ${this.def[No()]}`, stars: r, next: i < pr.length - 1, title: Ee(t.p > 0.8 ? "perfect" : "parked"), earned: l, rows: [[Ee("time"), `${Uo(t.time)} / ${Uo(this.def.par)}`], [Ee("precision"), "%" + Math.round(t.p * 100)], [Ee("hits"), this.hits], [Ee("style"), Math.round(this.style)], [Ee("chip"), `${this.got}/${this.chips.length}`]] });
   }
   play(e) {
-    this.v.man = this.input.man = this.save.set.gear === "man";
+    this.v.man = this.input.man = this.save.set.gear === "man", this.dev.pre();
     let t = this.v, i = this.input.read(), r = this.state === "play";
     this.input.horn = i.horn;
     for (r || Object.assign(i, { steer: 0, throttle: 0, boost: false, hand: true }), this.block && Object.assign(i, { steer: 0, throttle: 0, boost: false, hand: false }), (this.free && this.world.held || this.duel && this.arena.held) && Object.assign(i, { throttle: 0, boost: false, hand: true }), r && !this.started && (i.throttle || i.boost) && (this.started = true), this.draft(e), this.movers.update(e, t.x, t.z), this.acc += e; this.acc >= Jl; ) this.step(Jl, i), this.acc -= Jl;
     let s = this.acc / Jl, o = hi(this.prev.x, t.x, s), a = hi(this.prev.z, t.z, s), l = this.prev.r + fr(t.r - this.prev.r) * s, c = this.car;
     let sf = t.shifts !== this.shiftN && t.shifts > 0 && (t.man || t.vf > 13), df = t.downs !== this.downN && t.downs > 0 && (t.man || t.vf > 10);
     this.downN = t.downs, df && this.audio.down(t.rpm);
-    this.shiftN = t.shifts, this.flameT = (this.flameT || 0) - e, sf && (this.flameT = 0.1, this.audio.gear(t.rpm), this.rig.shake += 0.03 + bl(15, 60, t.vf) * 0.07), t.exit > 0 && (t.exit = 0, t.nitro = Math.min(1, t.nitro + 0.12), this.ui.pop(Ee("driftX"), "g"), this.audio.chip()), c.root.position.set(o, 0, a), c.root.rotation.y = l, c.update(e, { kick: sf ? 1 : 0, brake: t.braking || t.hand && t.speed > 0.3 || !r, boost: t.boost, lat: t.lat, lon: t.lon, steer: t.steer, v: t.vf, hand: t.hand });
-    let h = Math.sin(l), f = Math.cos(l), u = t.slip > 1.5 || t.hand && t.speed > 2.5;
+    this.shiftN = t.shifts, this.flameT = (this.flameT || 0) - e, sf && (this.flameT = 0.1, this.audio.gear(t.rpm), this.rig.shake += 0.03 + bl(15, 60, t.vf) * 0.07), t.exit > 0 && (t.exit = 0, t.nitro = Math.min(1, t.nitro + 0.12), this.ui.pop(Ee("driftX"), "g"), this.audio.chip()), this.dev.sim(e, i.pop);
+    let ry = hi(this.prev.y || 0, t.y, s);
+    c.root.position.set(o, ry, a), c.root.rotation.y = l, c.update(e, { h: this.dev.h, y: ry, kick: sf ? 1 : 0, brake: t.braking || t.hand && t.speed > 0.3 || !r, boost: t.boost, lat: t.lat, lon: t.lon, steer: t.steer, v: t.vf, hand: t.hand });
+    let h = Math.sin(l), f = Math.cos(l), u = !t.y && (t.slip > 1.5 || t.hand && t.speed > 2.5);
     for (let T = 0; T < 2; T++) {
       let S = (T ? -1 : 1) * (t.hw - 0.18), v = o + S * f - t.lr * h, E = a - S * h - t.lr * f;
       this.fx.skid(T, v, E, l, 0.14, u ? ht(t.slip * 0.12 + 0.12, 0, 0.5) : 0), u && Math.random() < e * (this.mob.on ? 30 : 46 + t.drift * 30) && this.fx.smoke(v, E, t.vx, t.vz, ht(t.slip * 0.3 + 0.2, 0, 1.2));
     }
-    if (this.flameT > 0 || t.boost > 0.5 && Math.random() < 0.4) {
-      let T = this.spec.exhaust[0], S = this.flameT > 0 ? 1 : 0.4;
-      for (let v of T[0] ? [-1, 1] : [0]) this.fx.flame(o - h * (t.hl + 0.12) + f * T[0] * v, T[1], a - f * (t.hl + 0.12) - h * T[0] * v, t.vx - h * 4, t.vz - f * 4, S);
+    if (this.flameT > 0 || t.boost > 0.5 && (t.mod?.nitro || Math.random() < 0.4)) {
+      let T = this.spec.exhaust[0], S = this.flameT > 0 || t.mod?.nitro ? 1 : 0.4;
+      for (let v of T[0] ? [-1, 1] : [0]) this.fx.flame(o - h * (t.hl + 0.12) + f * T[0] * v, T[1] + ry, a - f * (t.hl + 0.12) - h * T[0] * v, t.vx - h * 4, t.vz - f * 4, S);
     }
     if (t.boost > 0.3) {
       let T = c.neonC, S = this.spec.exhaust[0];
-      for (let v of S[0] ? [-1, 1] : [0]) Math.random() < 0.8 && this.fx.thrust(o - h * (t.hl + 0.1) + f * S[0] * v, S[1], a - f * (t.hl + 0.1) - h * S[0] * v, t.vx - h * 6, t.vz - f * 6, T.r * 2.4, T.g * 2.4, T.b * 2.4);
+      for (let v of S[0] ? [-1, 1] : [0]) Math.random() < 0.8 && this.fx.thrust(o - h * (t.hl + 0.1) + f * S[0] * v, S[1] + ry, a - f * (t.hl + 0.1) - h * S[0] * v, t.vx - h * 6, t.vz - f * 6, T.r * 2.4, T.g * 2.4, T.b * 2.4);
     }
     this.level.updateCones(e), this.fx.update(e), this.coins.tick(e, this.time.value);
     this.cabin(), this.cab && (sf && this.cab.shift(1), df && this.cab.shift(-1), this.cab.tick(e, t, { horn: this.hornOn, hand: i.hand && r }));
     let p = this.pv || (this.pv = Object.create(t));
-    if (Object.setPrototypeOf(p, t), p.x = o, p.z = a, p.r = l, this.rig.fx = !!this.save.set.fx, this.rig.update(e, p, this.time.value), this.audio.drive(true, t.vf, Math.abs(t.throttle), t.slip + (t.hand && t.speed > 2 ? 1.4 : 0), t.boost, t), !r) {
+    if (Object.setPrototypeOf(p, t), p.x = o, p.y = ry, p.z = a, p.r = l, this.rig.fx = !!this.save.set.fx, this.rig.update(e, p, this.time.value), this.audio.drive(true, t.vf, Math.abs(t.throttle), t.slip + (t.hand && t.speed > 2 ? 1.4 : 0), t.boost, t), !r) {
       this.endT += e, this.endT > (this.state === "done" ? 1.5 : 0.9) && !this.shown && (this.shown = true, this.showResult());
       return;
     }
@@ -2476,7 +2528,7 @@ var hh = class {
     this.nearC <= 0 && g < 0.5 && Math.abs(t.vf) > 6 && this.cool <= 0 && (this.nearP = 0.35, this.nearC = 1.4), this.nearP > 0 && (this.nearP -= e, this.nearP <= 0 && this.award("near", 40));
     if (this.duel) return this.arena.play(e, p);
     let x = this.st = e0(t, this.tg), d = t.speed < (this.rush ? 1.1 : 0.5);
-    if (x.ok && d ? this.hold += e / (this.rush ? 0.3 : 1) : this.hold = Math.max(0, this.hold - e * 3), this.target.update(e, this.rig.cam, this.time.value, x.ok ? 1 : 0, ht(this.hold, 0, 1), x.dist), this.hold >= 1 && (this.rush ? this.scored(x) : this.free ? this.world.parked(x) : this.finish()), this.state !== "play") return;
+    if (x.ok && d && !t.y ? this.hold += e / (this.rush ? 0.3 : 1) : this.hold = Math.max(0, this.hold - e * 3), this.target.update(e, this.rig.cam, this.time.value, x.ok ? 1 : 0, ht(this.hold, 0, 1), x.dist), this.hold >= 1 && (this.rush ? this.scored(x) : this.free ? this.world.parked(x) : this.finish()), this.state !== "play") return;
     if (this.shield <= 0) return this.free ? this.world.wreck() : this.fail("wreck");
     if (this.rush && this.clock <= 0) return this.fail("time");
     let m = Math.min(this.sens[0].d, this.sens[1].d, this.sens[2].d), _ = Math.min(this.sens[3].d, this.sens[4].d, this.sens[5].d), M = t.gear < 0 ? _ : m;
@@ -2576,4 +2628,4 @@ var hh = class {
     this.setCar(this.spec), this.target.paint(), await t(80), this.buildStudio(), this.state = "menu", this.fade = 1, this.fadeTo = 0, await this.prep(), await t(100), this.ui.show("home"), document.getElementById("load").classList.add("gone"), this.gfx.r.setAnimationLoop((i) => this.frame(i)), setTimeout(() => warm(this.gfx.r), 400);
   }
 }, Ov = new hh();
-export { Ov, Il, Do, Xn, Lo, Kc, mr, jm, sh, ht, Qt, fr, Ee, No, at, Hl, e0 }
+export { Ov, Il, Do, Xn, Lo, Kc, DROP, LIFT, mr, jm, sh, ht, Qt, fr, Ee, No, at, Hl, e0 }

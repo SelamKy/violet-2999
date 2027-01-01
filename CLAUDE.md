@@ -35,6 +35,7 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `ring.js`: ring road around the open world. `at(s, d)` / `loc(x, z)` map lap distance and lateral offset, `wall` / `fence` are its analytic barriers, `Track` counts checkpoints, `Ring` is the mesh, `RINGFLOOR` the road shader (built from the same constants).
 - `race.js`: `Race`, sprint and lap races, speed trap, results and its UI; owned by `World` as `world.race`. The host starts a race, each client times itself.
 - `swap.js`: `Swap`, `g.swap`, the in-world car picker (actions `c-`): side-view SVG previews drawn from the car data, free-spot search, swap without a level reload. `World.share` sends the new profile (`p`), `World.change` rebuilds that rival in place.
+- `dev.js`: `Dev`, `g.dev`, the developer panel unlocked by the `enes2027` code (actions `d-`, saved in `save.dev`). `live` is the single gate: open world, not in a race. `pre` sets `v.mod` (nitro, drift, speed, gravity) and `taint` (blocks records), `sim` runs the four hydraulic corner springs, `wire` adds height and corners to the `s` message.
 - `mobile.js`: `Mobile`, `g.mob`, everything for touch devices (`mob.on`, body class `tch`): touch controls (`data-k` held, `data-p` key press), steering types, race/room drawer, fullscreen, install, service worker. Inactive on desktop.
 - `mobile.css`: all touch styles, scoped under `.tch`; phones are `max-height:520px`.
 - `sw.js`: service worker template, network first; `pwa.mjs` fills in the build id.
@@ -71,14 +72,14 @@ Grep `<name> = class`, or `<name> = ` for data.
 - `state`: boot, menu, play, pause, done, fail. Modes: `free` = open world, `rush` = rush, `duel` = online Rush, otherwise career level `idx`.
 - Online (`g.online`) pause and settings never stop the game: `g.block` only mutes the driving input.
 - `start(index | 'rush' | 'world' | 'duel')` builds a level and `menu(screen)` returns to the menu; both go through the `go()` fade.
-- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`, `a-` to `Arena.act()`, `m-` to `Mobile.act()`, `c-` to `Swap.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
+- UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`, `a-` to `Arena.act()`, `m-` to `Mobile.act()`, `c-` to `Swap.act()`, `d-` to `Dev.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
 - The open world with theme `sky` renders as `day`. `vault` is career/rush only.
 - Render layers: 0 appears in the floor mirror, 1 does not.
 
 ## Car bodies
 
 - `jc(spec, hi)` in `game.js` builds the body, `Ll` a wheel; parked and traffic cars use the same code with `hi = false`.
-- `archOf` sizes each wheel arch from wheel radius, width, `LOCK` (largest drawn steering angle) and `DROP` (largest body drop). `jc` raises the fender over it, cuts the opening, builds the closed liner and keeps `zones` away from it. `Il.update` clamps steering and body drop to the same two constants, so change them there only.
+- `archOf` sizes each wheel arch from wheel radius, width, `LOCK` (largest drawn steering angle) and `DROP` (largest body drop). `jc` raises the fender over it, cuts the opening, builds the closed liner and keeps `zones` away from it. `Il.update` clamps steering and body drop to the same two constants, so change them there only. `Il.pose(h, y)` turns the corner heights into body tilt; `LIFT` is the suspension travel, beyond it the wheel leaves the ground. Arches are straight below the axle so the wheel can hang.
 - Optional look fields of a car: `flare`, `skirt`, `rim` (rim share of the wheel radius), `rimC`, `cal` (caliper colour), `grille` (slats on a face), `panels` (painted areas on the black front or rear face), `archW`, `archTrim`.
 - Slots are materials: only `paint` takes the player's colour. `trim` is the dark metal of grilles.
 
