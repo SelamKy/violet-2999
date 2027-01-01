@@ -173,8 +173,9 @@
 .tch .panel h2{font-size:17px}
 .tch .cols{gap:10px}
 .tch #settings .cols,.tch #rush .cols,.tch #world .cols{grid-template-columns:1fr 1fr}
-.tch #crew .cols{grid-template-columns:minmax(0,480px)}
-.tch #crew .panel h2{font-size:23px;padding-top:12px}
+.tch #crew .cols{--s:min(200px,40vh,30vw);max-width:640px;align-content:center}
+.tch .dev{padding:14px 12px 12px;gap:10px}
+.tch .dev figcaption{font-size:18px}
 .tch #lobby .cols{grid-template-columns:min(600px,62vw)}
 .tch #lobby .pl div{grid-template-columns:1fr auto 76px;gap:10px;padding:7px 12px}
 .tch .opt{grid-template-columns:1fr;gap:0}

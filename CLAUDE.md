@@ -42,6 +42,7 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `lang.js`: newer TR/EN strings, merged over `t0` in `game.js`.
 - `look.js`: `SIGN` colours and canvas-drawn textures (signs, turntable, plate), see-through shader.
 - `post.js`: post-processing GLSL (AO, final grade, output).
+- `img/`: processed `crew-*.jpg` photos of the Credits screen (384 px, inlined through `extra.css`). The `.jpeg` originals are not bundled and not committed.
 - `ui.css`: colour variables and most screens. `extra.css`: open-world menu, room/chat, code box.
 
 ## game.js symbol map
@@ -72,6 +73,13 @@ Grep `<name> = class`, or `<name> = ` for data.
 - UI: a button with `data-a="action" data-v="value"` reaches `hh.action()`. Actions starting with `w-` go to `World.act()`, `a-` to `Arena.act()`, `m-` to `Mobile.act()`. `Zl.build()` recreates all HTML on language change; `ui.show(id)` switches `.scr` screens.
 - The open world with theme `sky` renders as `day`. `vault` is career/rush only.
 - Render layers: 0 appears in the floor mirror, 1 does not.
+
+## Car bodies
+
+- `jc(spec, hi)` in `game.js` builds the body, `Ll` a wheel; parked and traffic cars use the same code with `hi = false`.
+- `archOf` sizes each wheel arch from wheel radius, width, `LOCK` (largest drawn steering angle) and `DROP` (largest body drop). `jc` raises the fender over it, cuts the opening, builds the closed liner and keeps `zones` away from it. `Il.update` clamps steering and body drop to the same two constants, so change them there only.
+- Optional look fields of a car: `flare`, `skirt`, `rim` (rim share of the wheel radius), `rimC`, `cal` (caliper colour), `grille` (slats on a face), `panels` (painted areas on the black front or rear face), `archW`, `archTrim`.
+- Slots are materials: only `paint` takes the player's colour. `trim` is the dark metal of grilles.
 
 ## Three.js aliases
 

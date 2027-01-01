@@ -97,10 +97,10 @@ h1,h2{font-weight:700;font-stretch:125%;line-height:1;text-transform:uppercase}
 .dist{position:relative;display:grid;grid-template-columns:250px 1fr;isolation:isolate;background:#12141a;overflow:hidden;border-radius:4px}
 .dist>div{padding:16px 22px;display:flex;flex-direction:column;justify-content:flex-end}
 .dist>div::before{content:"";position:absolute;inset:0 48% 0 0;z-index:-1;background:inherit;-webkit-mask:linear-gradient(90deg,#000 25%,#0000);mask:linear-gradient(90deg,#000 25%,#0000)}
-.d-neon::before{background:url(./img/neon.jpg) center/cover!important}
-.d-sky::before{background:url(./img/sky.jpg) center/cover!important}
-.d-vault::before{background:url(./img/vault.jpg) center/cover!important}
-.d-orbit::before{background:url(./img/orbit.jpg) center/cover!important}
+.d-neon::before{background:repeating-linear-gradient(104deg,#ffffff0d 0 2px,#0000 2px 16px),radial-gradient(120% 150% at 82% 8%,#ff5426a6,#0000 62%),linear-gradient(150deg,#3a1710,#12141a)!important}
+.d-sky::before{background:repeating-linear-gradient(104deg,#ffffff0d 0 2px,#0000 2px 16px),radial-gradient(120% 150% at 82% 8%,#ffb13d94,#0000 62%),linear-gradient(150deg,#4a2c1a,#17161a)!important}
+.d-vault::before{background:repeating-linear-gradient(104deg,#ffffff0d 0 2px,#0000 2px 16px),radial-gradient(120% 150% at 82% 8%,#a3a5ad66,#0000 62%),linear-gradient(150deg,#2b2d33,#101216)!important}
+.d-orbit::before{background:repeating-linear-gradient(104deg,#ffffff0d 0 2px,#0000 2px 16px),radial-gradient(120% 150% at 82% 8%,#ff8d5f6b,#0000 62%),linear-gradient(150deg,#2b2024,#0b0c10)!important}
 .dist>div::after{content:"";position:absolute;inset:0 60% 0 0;z-index:-1;background:linear-gradient(20deg,#090a0de6,#090a0d00 60%)}
 .dist.off>div::before{filter:grayscale(1) brightness(.5)}
 .dist>div b{font-weight:700;font-stretch:118%;font-size:20px;line-height:1.15}

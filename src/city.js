@@ -78,7 +78,7 @@ clearcoatRadiance=mix(clearcoatRadiance,min(textureLod(uProbe,pc,material.clearc
 }
 #endif`)
     if (flake) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-float fd=length(vViewPosition);normal=normalize(normal+(fl3(floor(vFl*420.))-.5)*.34*(1.-smoothstep(3.,8.5,fd))*metalness);`)
+float fd=length(vViewPosition);normal=normalize(normal+(fl3(floor(vFl*420.))-.5)*.24*(1.-smoothstep(2.5,6.5,fd))*metalness);`)
     o.fragmentShader = f
   }
   m.customProgramCacheKey = () => 'shine' + (flake ? 1 : 0)
