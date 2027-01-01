@@ -42,9 +42,9 @@ const manifest = {
   icons: [192, 512].flatMap(n => ['any', 'maskable'].map(purpose => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose })))
 }
 
-export async function pwa(page, dir) {
+export async function pwa(page, dir, pics) {
   const build = createHash('sha256').update(page).digest('hex').slice(0, 12)
-  const sw = (await readFile('src/sw.js', 'utf8')).replace('__BUILD__', build)
+  const sw = (await readFile('src/sw.js', 'utf8')).replace('__BUILD__', build).replace('[/*PICS*/]', JSON.stringify(pics))
   await Promise.all([
     writeFile(join(dir, 'sw.js'), sw),
     writeFile(join(dir, 'manifest.webmanifest'), JSON.stringify(manifest)),

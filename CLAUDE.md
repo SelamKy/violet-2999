@@ -54,7 +54,7 @@ Lines holding `km`, `pr`, `mr` and `t0` in `game.js` are 2-18 KB each. Pipe grep
 - `lang.js`: newer TR/EN strings, merged over `t0` in `game.js`.
 - `look.js`: `SIGN` colours and canvas-drawn textures (signs, turntable, plate), see-through shader.
 - `post.js`: post-processing GLSL (AO, final grade, output, upscaler, air, motion blur, depth of field).
-- `img/`: processed `crew-*.jpg` photos of the Credits screen (384 px, inlined through `extra.css`). The `.jpeg` originals are not bundled and not committed.
+- `img/`: processed `crew-*.jpg` photos of the Credits screen (384 px, `<img>` tags; the site build ships them as `img/name-hash.jpg` next to `index.html` and `sw.js` caches them, the root build inlines them). The `.jpeg` originals are not bundled and not committed.
 - `ui.css`: colour variables and most screens. `extra.css`: open-world menu, room/chat, code box.
 
 ## game.js symbol map
@@ -116,7 +116,7 @@ Import from `./three.js`, not `three`. If a class is missing, find its alias in 
 - Raise `PROTO` in `net.js` when a message format or the open-world map changes; validate new messages in `clean()`.
 - Escape player text (`ch()` or `textContent`) before it reaches HTML.
 - `game.js` and `world.js` import each other: use neither's imports at module top level.
-- Assets are inlined into the HTML: keep images small and load nothing from external URLs.
+- Assets are inlined into the HTML, except the `.jpg` files of the site build: keep images small and load nothing from external URLs.
 - Free GPU resources (`dispose`) for anything created per level.
 - No comments in the code. New modules follow `world.js` style: ES modules, no semicolons, single quotes, two spaces. In `game.js`, match the surrounding code and do not reformat or rename.
 - Look: car cockpit. Ember orange `--em` on near-black, segmented LED bars, slanted plates, wide Saira type. No blue interface, no lime-on-black. Use the variables in `ui.css`; canvas drawings use `SIGN` in `look.js`.

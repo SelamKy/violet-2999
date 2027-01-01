@@ -1,5 +1,5 @@
 const BUILD = '__BUILD__', CACHE = 'valet2099-' + BUILD
-const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']
+const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', ...[/*PICS*/]]
 const ROOT = new URL('./', self.location).pathname
 
 self.addEventListener('install', e => {

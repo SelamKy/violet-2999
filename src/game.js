@@ -5,6 +5,8 @@ import { CARS } from './cars.js'
 import { load, model, skins } from './models.js'
 import { Mobile } from './mobile.js'
 import { Live } from './live.js'
+import picA from './img/crew-abdulselam.jpg'
+import picE from './img/crew-enes.jpg'
 import { Swap } from './swap.js'
 import { Dev } from './dev.js'
 import { Coins } from './coin.js'
@@ -1715,7 +1717,7 @@ var at = (n, e = document) => e.querySelector(n), ch = (n) => String(n).replace(
 <div class="scr" id="world">${t("world")}<div class="cols"></div></div>
 <div class="scr" id="rush">${t("rush")}<div class="cols"></div></div>
 <div class="scr" id="lobby">${t("rushO", "a-leave")}<div class="cols"><div class="panel"></div></div></div>
-<div class="scr" id="crew">${t("crew")}<div class="cols"><p class="lab">${Ee("crewS")}</p>${[["abdulselam", "Abdulselam Kaya"], ["enes", "Serhat Enes Uçan"]].map(([id, name]) => `<figure class="dev hit"><span class="ph ph-${id}" role="img" aria-label="${name}"><i></i></span><figcaption>${name}</figcaption></figure>`).join("")}</div></div>
+<div class="scr" id="crew">${t("crew")}<div class="cols"><p class="lab">${Ee("crewS")}</p>${[[picA, "Abdulselam Kaya"], [picE, "Serhat Enes Uçan"]].map(([src, name]) => `<figure class="dev hit"><span class="ph"><i><img src="${src}" alt="${name}" width="384" height="384"></i></span><figcaption>${name}</figcaption></figure>`).join("")}</div></div>
 <div class="scr" id="settings">${t("settings", "closeset")}<div class="cols"><div class="panel" id="opts"></div>
 ${e.mob.on ? `<div class="panel" id="tset"></div>` : `<div class="panel"><h2>${Ee("controls")}</h2><div class="keys">${Ee("ctl").map((o, a) => a % 2 ? `<span>${o}</span>` : `<b>${o}</b>`).join("")}</div></div>`}</div></div>
 <div class="scr modal" id="pause"><div class="box"><h2>${Ee("paused")}</h2><div class="btns"><button class="p" data-a="resume">${Ee("resume")}</button><button class="rs" data-a="restart">${Ee("restart")}</button>${e.swap.button("cs")}${e.dev.button("ds", "dvT")}<button data-a="settings">${Ee("settings")}</button><button data-a="quit">${Ee("menu")}</button></div></div></div>

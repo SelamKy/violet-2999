@@ -47,8 +47,11 @@ export function unpack(b, cars) {
 export async function load() {
   const pics = Object.entries({ carbon, weave, grill }).map(async ([k, src]) => {
     const i = skins[k] = new Image()
-    i.src = src
-    await i.decode()
+    await new Promise((ok, no) => {
+      i.onload = ok
+      i.onerror = no
+      i.src = src
+    })
   })
   const s = new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
   Object.assign(geo, unpack(new Uint8Array(await new Response(s).arrayBuffer()), CAR))
