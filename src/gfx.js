@@ -193,7 +193,7 @@ export class Graphics {
     e.dir.set(Math.sin(yaw), -0.05, Math.cos(yaw)).normalize()
     e.head.copy(e.pos).addScaledVector(e.dir, v.hl)
     e.head.y = e.pos.y + 0.66
-    e.focus = g.rig.cam.position.distanceTo(e.pos)
+    e.focus = g.rig.cam.position.distanceTo(g.rims.open ? g.rims.l : e.pos)
   }
   skip(now) {
     if (this.dead) return true

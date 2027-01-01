@@ -1,7 +1,8 @@
 import { Peer } from 'peerjs'
 import { BOUND } from './ring.js'
+import { tidyWheels } from './wheels.js'
 
-const PROTO = 9, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const PROTO = 10, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('')
 
 export const tidyCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)
@@ -28,7 +29,7 @@ export const cleanMatch = d => {
   return { s: d.s, n: d.n, l: d.l, z: d.z, b: d.b.map(r => r.slice(0, 3)), i: d.i.map(r => r.slice(0, 2)), o: d.o.map(r => r.slice(0, 4)), p: d.p.map(r => r.slice(0, 6)) }
 }
 
-const cleanProf = d => d && typeof d === 'object' ? { n: String(d.n ?? '').slice(0, 14), c: String(d.c ?? '').slice(0, 12), p: int(d.p, 0, 99) ? d.p : 0, e: int(d.e, 0, 99) ? d.e : 0, l: String(d.l ?? '').slice(0, 9) } : null
+const cleanProf = d => d && typeof d === 'object' ? { n: String(d.n ?? '').slice(0, 14), c: String(d.c ?? '').slice(0, 12), p: int(d.p, 0, 99) ? d.p : 0, e: int(d.e, 0, 99) ? d.e : 0, l: String(d.l ?? '').slice(0, 9), w: tidyWheels(d.w) } : null
 
 export const clean = m => {
   if (!m || typeof m !== 'object') return null

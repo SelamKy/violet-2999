@@ -1,4 +1,5 @@
 import { sane, NAMES } from './gfx.js'
+import { tidyParts, tidySets } from './wheels.js'
 
 const num = (v, d = 0) => Number.isFinite(+v) && +v >= 0 ? +v : d
 const pick = (v, list, d) => list.includes(v) ? v : d
@@ -13,6 +14,8 @@ export function fix(e, n, { cars, paints, neons, themes }) {
     car: pick(e.car, owned, 'kite'),
     paint: Object.fromEntries(Object.entries(e.paint || {}).filter(([c, i]) => cars.includes(c) && okPaint(i))),
     paints: Array.isArray(e.paints) ? e.paints.filter(okPaint) : [],
+    wheels: tidySets(e.wheels, cars),
+    parts: tidyParts(e.parts),
     neon: Number.isInteger(e.neon) && e.neon >= 0 && e.neon < neons ? e.neon : 0,
     plate: String(e.plate || n.plate).slice(0, 9),
     name: String(e.name || '').slice(0, 14),

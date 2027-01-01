@@ -187,3 +187,23 @@
 .nogl{max-width:520px;margin:0;text-align:center;color:var(--white);font-size:17px;line-height:1.5}
 @media(max-width:640px){#gfx{background:#090a0dc7}#gfx .cols{left:16px;top:76px;bottom:16px;width:calc(100% - 32px)}#gfx .ghd,#gfx .gtab,#gfx .glist{padding-left:16px;padding-right:16px}}
 @media(max-height:480px){#gfx .cols{top:56px;left:20px;bottom:12px;grid-template-rows:none;display:block;overflow:auto}#gfx .glist{overflow:visible}}
+#garage .gp,.whl{display:grid;gap:inherit}
+#garage.wh .gp,#swap.wh .cars,#swap.wh .cols>.lab,.whl:empty{display:none}
+#garage.wh .side{max-height:calc(100% - 236px);overflow:auto;pointer-events:auto;align-content:start}
+#swap.wh{background:linear-gradient(90deg,#090a0de6,#090a0d00 62%)}
+#swap.wh .cols{width:min(380px,calc(100% - 88px));background:var(--ink);border-radius:4px;padding:22px;gap:20px}
+.whl .rims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.whl .rims button{position:relative;display:grid;justify-items:center;gap:4px;padding:9px 4px 7px;border-radius:3px;background:#ffffff0f;color:var(--mute);transition:background .12s,color .12s}
+.whl .rims button:hover,.whl .rims button:focus-visible{background:#ffffff1f;color:var(--white)}
+.whl .rims button.on{color:var(--white);box-shadow:inset 0 0 0 2px var(--em)}
+.whl .rims svg{width:46px;height:46px}
+.whl .rims b{font-size:13px;font-weight:600;line-height:1.2;text-align:center}
+.whl .rims .num{position:absolute;right:4px;top:4px;padding:2px 5px;border-radius:2px;background:#090a0de0;color:var(--white);font-size:12px;font-weight:650}
+.whl .sw,.whl .sw.n{grid-template-columns:repeat(5,1fr)}
+.whl .sw.n button{height:34px}
+.whl .seg{margin-top:4px}
+.whl .seg .num{margin-left:6px;color:var(--amber);font-size:13px}
+.whl .ft{position:sticky;bottom:-22px;display:grid;gap:8px;padding:12px 0 18px;background:linear-gradient(#0d0f1300,#0d0f13 14px)}
+.whl .ghost:disabled{opacity:.45;cursor:default}
+@media(max-width:640px){#garage.wh .side{max-height:46vh}#swap.wh{background:linear-gradient(0deg,#090a0de6,#090a0d00 72%)}#swap.wh .cols{top:auto;bottom:16px;width:auto;max-height:50vh}}
+@media(max-height:480px){#garage.wh .side{max-height:none}}

@@ -1,17 +1,18 @@
 import { Do, mr, Xn, Lo, Kc, sh, Ee, at } from './game.js'
 import { wall } from './ring.js'
+import { lookOf } from './wheels.js'
 
 const W = 5.7, H = 2.55, N = 44
 const css = c => '#' + c.toString(16).padStart(6, '0')
 const wide = () => at('#swap .cars')
 
-function side(s, paint, neon) {
+function side(s, paint, neon, rim) {
   const k = s.L / 2, [hi, mid, low, cab] = ['crest', 'ctr', 'yb', 'ct'].map(n => Kc(s[n])), [a, b] = s.cs
   const p = (z, y) => `${(z * k).toFixed(3)} ${(-y).toFixed(3)}`, run = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n))
   const top = z => Math.max(hi(z), mid(z)), body = [...run(N, t => p(t * 2 - 1, top(t * 2 - 1))), ...run(N, t => p(1 - t * 2, low(1 - t * 2)))]
   const roof = run(24, t => p(a + (b - a) * t, Math.max(cab(a + (b - a) * t), top(a + (b - a) * t) - 0.05)))
   const base = run(24, t => p(b + (a - b) * t, top(b + (a - b) * t) - 0.06))
-  const wheel = (z, r) => `<circle cx="${z}" cy="${-r}" r="${r + 0.05}" fill="#050608"/><circle cx="${z}" cy="${-r}" r="${r * 0.72}" fill="#8d949c"/><circle cx="${z}" cy="${-r}" r="${r * 0.56}" fill="#23262c"/><circle cx="${z}" cy="${-r}" r="${r * 0.16}" fill="#8d949c"/>`
+  const wheel = (z, r) => `<circle cx="${z}" cy="${-r}" r="${r + 0.05}" fill="#050608"/><circle cx="${z}" cy="${-r}" r="${r * 0.72}" fill="${rim}"/><circle cx="${z}" cy="${-r}" r="${r * 0.56}" fill="#23262c"/><circle cx="${z}" cy="${-r}" r="${r * 0.16}" fill="${rim}"/>`
   const w = s.wing, wing = w ? `<path d="M${w.z - w.chord / 2} ${-w.y - w.chord * 0.14}L${w.z + w.chord / 2} ${-w.y}M${w.z} ${-w.y}L${w.z + 0.08} ${-top(Math.max(-1, Math.min(1, w.z / k))) + 0.05}" stroke="#3b4049" stroke-width=".07" fill="none"/>` : ''
   return `<svg viewBox="${-W / 2} ${-H + 0.08} ${W} ${H}" aria-hidden="true">${wing}<path d="M${roof.join('L')}L${base.join('L')}Z" fill="${s.cls === 'armor' ? paint : '#1b2026'}" stroke="#ffffff38" stroke-width=".12"/><path d="M${roof.join('L')}" fill="none" stroke="${paint}" stroke-width=".07" stroke-linejoin="round"/><path d="M${body.join('L')}Z" fill="${paint}" stroke="#ffffff38" stroke-width=".025"/><path d="M${p(-0.97, top(-0.97) - 0.12)}L${p(-0.9, top(-0.9) - 0.12)}" stroke="#ff3348" stroke-width=".07"/><path d="M${p(0.9, top(0.9) - 0.1)}L${p(0.97, top(0.97) - 0.1)}" stroke="#fff" stroke-width=".07"/><path d="M${s.zr + s.rr + 0.12} ${-s.clear - 0.04}L${s.zf - s.rf - 0.12} ${-s.clear - 0.04}" stroke="${neon}" stroke-width=".05"/>${wheel(s.zr, s.rr)}${wheel(s.zf, s.rf)}</svg>`
 }
@@ -65,15 +66,16 @@ export class Swap {
   }
   draw() {
     const g = this.g, own = mr.filter(c => g.save.owned.includes(c.id)), neon = css(Lo[g.save.neon])
-    wide().innerHTML = own.map(c => `<button data-a="c-pick" data-v="${c.id}" class="${c === g.spec ? 'on' : ''}" aria-pressed="${c === g.spec}">${side(c, css(Xn[g.paintOf(c)].color), neon)}<b>${c.name}</b><span class="num">${Math.round(c.stats.vmax * 3.6)} km/h</span>${c === g.spec ? `<em>${Ee('swapNow')}</em>` : ''}</button>`).join('')
+    wide().innerHTML = own.map(c => `<button data-a="c-pick" data-v="${c.id}" class="${c === g.spec ? 'on' : ''}" aria-pressed="${c === g.spec}">${side(c, css(Xn[g.paintOf(c)].color), neon, css(lookOf(c, g.rims.of(c.id)).c))}<b>${c.name}</b><span class="num">${Math.round(c.stats.vmax * 3.6)} km/h</span>${c === g.spec ? `<em>${Ee('swapNow')}</em>` : ''}</button>`).join('')
     at('#swap .lab').textContent = Ee(own.length > 1 ? 'swapS' : 'swapOne')
-    const b = at('#swap .on')
+    g.rims.draw()
+    const b = at('#swap .cars .on')
     b?.scrollIntoView({ block: 'nearest' })
     setTimeout(() => g.ui.cur === 'swap' && b?.focus({ preventScroll: true }), 0)
   }
   key(e) {
     const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[e.code]
-    if (!d || this.g.ui.cur !== 'swap') return
+    if (!d || this.g.ui.cur !== 'swap' || this.g.rims.tab) return
     const l = [...wide().children], i = l.indexOf(document.activeElement), row = l.filter(b => b.offsetTop === l[0].offsetTop).length
     const n = i < 0 ? l.findIndex(b => b.classList.contains('on')) : i + (Math.abs(d) > 1 ? Math.sign(d) * row : d)
     e.preventDefault()

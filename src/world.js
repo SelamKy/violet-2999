@@ -1,3 +1,4 @@
+import { tidyWheels } from './wheels.js'
 import { Vi, kt, Fe, Mt, ct } from './three.js'
 import { Il, Do, Xn, Lo, mr, jm, sh, ht, Qt, fr, Ee, No, at } from './game.js'
 import { Net, tidyCode } from './net.js'
@@ -128,7 +129,7 @@ export class Rival {
     this.p = p
     this.buf = []
     this.seen = false
-    const s = this.spec = Do(p.c), c = this.car = new Il(s)
+    const s = this.spec = Do(p.c), c = this.car = new Il(s, false, p.w)
     c.setPaint(Xn[p.p])
     c.setNeon(Lo[p.e])
     c.setPlate(p.l)
@@ -272,12 +273,12 @@ export class World {
   }
   self() {
     const s = this.g.save
-    return this.prof({ n: s.name || s.plate, c: s.car, p: this.g.paintOf(this.g.spec), e: s.neon, l: s.plate })
+    return this.prof({ n: s.name || s.plate, c: s.car, p: this.g.paintOf(this.g.spec), e: s.neon, l: s.plate, w: this.g.rims.of(s.car) })
   }
   prof(p) {
     p = p && typeof p === 'object' ? p : {}
     const n = String(p.n || '').replace(/\s+/g, ' ').trim().slice(0, 14)
-    return { n: n || 'VALE', c: mr.some(m => m.id === p.c) ? p.c : 'kite', p: Xn[p.p] ? p.p : 0, e: Lo[p.e] ? p.e : 0, l: String(p.l || 'VLT-2099').slice(0, 9) }
+    return { n: n || 'VALE', c: mr.some(m => m.id === p.c) ? p.c : 'kite', p: Xn[p.p] ? p.p : 0, e: Lo[p.e] ? p.e : 0, l: String(p.l || 'VLT-2099').slice(0, 9), w: tidyWheels(p.w) }
   }
   act(e, v) {
     const g = this.g
