@@ -1,7 +1,7 @@
 import { Ee, Do, mr, at } from './game.js'
 import { Track, at as spot, loc, slot, onRing, LEN, START, SPRINT, TRAP } from './ring.js'
 
-const COUNT = 4, LATE = [25, 60], NAMES = ['sprint', 'lap']
+const COUNT = 4, LATE = [40, 120], NAMES = ['sprint', 'lap']
 const lapse = v => {
   const t = Math.round(v * 100) / 100, m = Math.floor(t / 60)
   return `${m}:${(t - m * 60).toFixed(2).padStart(5, '0')}`

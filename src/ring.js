@@ -1,10 +1,10 @@
 import { At, Fe, Ui, nt, ke, Ri, ct, Vi, kt, ve, Pe, ei, Mt, C } from './three.js'
 import { SIGN } from './look.js'
 
-const HX = 500, HZ = 350, R = 180, HW = 18, AX = HX - R, AZ = HZ - R, ARC = R * Math.PI / 2
+const HX = 1200, HZ = 600, R = 450, HW = 18, AX = HX - R, AZ = HZ - R, ARC = R * Math.PI / 2
 const C1 = AX * 2, C2 = C1 + ARC, C3 = C2 + AZ * 2, HALF = C3 + ARC
-const GC = 28.25, RW = 9.75, FIL = 60, STEP = 6
-export const LEN = HALF * 2, EDGE = 132.65, START = 15, SPRINT = 620, TRAP = 520, BOUND = [530, 380]
+const GC = 28.25, RW = 9.75, FIL = 60, STEP = 8, PARTS = 16, SPANS = 104
+export const LEN = HALF * 2, EDGE = 132.65, START = 15, SPRINT = 1400, TRAP = 1250, BOUND = [HX + 30, HZ + 30]
 export const GATES = { e: GC, w: GC, n: -GC, s: GC, hw: RW }
 
 const mod = (v, n) => (v % n + n) % n
@@ -80,11 +80,15 @@ export function fence(v, dt) {
   const n = v.vx * m.nx + v.vz * m.nz
   m.v = Math.max(0, -n)
   if (n < 0) {
-    const k = 1 - Math.min(0.12, -n * 0.004)
+    const k = 1 - Math.min(0.2, -n * 0.006)
     v.vx = (v.vx - m.nx * n * 1.04) * k
     v.vz = (v.vz - m.nz * n * 1.04) * k
   }
-  if (Math.hypot(v.vx, v.vz) > 4) {
+  const sp = Math.hypot(v.vx, v.vz)
+  if (sp > 4) {
+    const q = Math.max(0, 1 - 5 * dt / sp)
+    v.vx *= q
+    v.vz *= q
     const a = wrap(Math.atan2(v.vx, v.vz) + (v.vf < 0 ? Math.PI : 0) - v.r)
     v.r = wrap(v.r + Math.max(-3 * dt, Math.min(3 * dt, a)))
     if (v.w * a < 0) v.w *= Math.max(0, 1 - 12 * dt)
@@ -124,8 +128,8 @@ export function ringMap(x, k, c) {
     x.stroke()
   }
   const loop = () => {
-    for (let i = 0; i <= 160; i++) {
-      const p = at(i / 160 * LEN)
+    for (let i = 0; i <= 200; i++) {
+      const p = at(i / 200 * LEN)
       x[i ? 'lineTo' : 'moveTo'](...c(p.x, p.z))
     }
   }
@@ -135,8 +139,8 @@ export function ringMap(x, k, c) {
       x.lineTo(...c(r.x - r.nx * r.len, r.z - r.nz * r.len))
     }
   }
-  line(RW * 2 * k, '#7d8792', ramps)
-  line(HW * 2 * k, '#c3cad1', loop)
+  line(Math.max(3, RW * 2 * k), '#7d8792', ramps)
+  line(Math.max(4.5, HW * 2 * k), '#c3cad1', loop)
   const [a, b] = c(EDGE, EDGE), [d, e] = c(-EDGE, -EDGE)
   x.fillStyle = '#2f343d'
   x.fillRect(a, b, d - a, e - b)
@@ -264,7 +268,7 @@ function panel(g, p, y, w, h, uv, back) {
   quad(g, [v(-1, -1), v(1, -1), v(1, 1), v(-1, 1)], [n, n, n, n], uv)
 }
 
-const TINT = { neon: [0x2b3136, 0x101315, 2.6, 700], sky: [0xc8c6c2, 0x2a2e34, 1.5, 1600], orbit: [0xa6adb5, 0x1a1d21, 2.4, 1600] }
+const TINT = { neon: [0x2b3136, 0x101315, 2.6, 700], sky: [0xc8c6c2, 0x2a2e34, 1.5, 3200], orbit: [0xa6adb5, 0x1a1d21, 2.4, 3200] }
 
 export class Ring {
   constructor(theme, floor) {
@@ -304,10 +308,12 @@ export class Ring {
     }
     this.floor = mesh(road, floor, false, true)
 
-    const walls = Array.from({ length: 8 }, (_, i) => line(LEN * i / 8, LEN * (i + 1) / 8, HW))
+    const walls = Array.from({ length: PARTS }, (_, i) => line(LEN * i / PARTS, LEN * (i + 1) / PARTS, HW))
     RAMPS.forEach((r, i) => {
       const n = RAMPS[(i + 1) % 4], m = RW + FIL, end = n.s < r.s ? n.s + LEN : n.s
-      walls.push([...side(r, 1), ...line(r.s + m, end - m, -HW).map(flip), ...side(n, -1).reverse()])
+      const a = r.s + m, z = end - m, c = Math.ceil((z - a) / 400)
+      walls.push(side(r, 1), side(n, -1).reverse())
+      for (let j = 0; j < c; j++) walls.push(line(a + (z - a) * j / c, a + (z - a) * (j + 1) / c, -HW).map(flip))
     })
     for (const w of walls) {
       const b = raw(), e = raw()
@@ -320,8 +326,8 @@ export class Ring {
 
     const M = new Pe(), S = new Pe(), open = s => RAMPS.some(r => Math.abs(mod(s - r.s + LEN / 2, LEN) - LEN / 2) < RW + FIL + 2)
     const inst = (g, m, list, shadow) => {
-      const geo = build(g), sets = Array.from({ length: 8 }, () => [])
-      for (const o of list) sets[Math.min(7, Math.floor(mod(o.s, LEN) / LEN * 8))].push(o)
+      const geo = build(g), sets = Array.from({ length: PARTS }, () => [])
+      for (const o of list) sets[Math.min(PARTS - 1, Math.floor(mod(o.s, LEN) / LEN * PARTS))].push(o)
       for (const set of sets) if (set.length) {
         const q = new Ui(geo, m, set.length)
         set.forEach((o, i) => {
@@ -337,8 +343,8 @@ export class Ring {
     const box = (g, x, y, z, w, h, d) => put(g, new ei(w, h, d), new Pe().makeTranslation(x, y, z))
 
     const spots = []
-    for (let i = 0; i < 50; i++) {
-      const s = LEN * i / 50
+    for (let i = 0; i < SPANS; i++) {
+      const s = LEN * i / SPANS
       if (!open(s) && ![START, START + SPRINT, TRAP].some(v => Math.abs(s - v) < 14)) spots.push({ s, p: at(s) })
     }
     const gs = raw(), gl = raw(), ge = raw()
@@ -353,16 +359,16 @@ export class Ring {
     inst(ge, ember, spots)
 
     const ticks = [], chev = []
-    for (let i = 0; i < 200; i++) {
-      const s = LEN * i / 200
+    for (let i = 0; i < 416; i++) {
+      const s = LEN * i / 416
       ticks.push({ s, p: at(s, HW + 0.31) })
       if (!open(s)) ticks.push({ s, p: at(s, -HW - 0.31) })
     }
     const tk = raw()
     box(tk, 0, 1.12, 0, 0.12, 0.34, 0.5)
     inst(tk, white, ticks)
-    for (const a of [C1, C3, HALF + C1, HALF + C3]) for (let i = 0; i < 18; i++) {
-      const s = a + ARC * (i + 0.5) / 18
+    for (const a of [C1, C3, HALF + C1, HALF + C3]) for (let i = 0; i < 44; i++) {
+      const s = a + ARC * (i + 0.5) / 44
       chev.push({ s, p: at(s, HW + 1), a: -Math.PI / 2, y: 2.1 })
     }
     const cv = raw(), cb = raw()
@@ -377,10 +383,26 @@ export class Ring {
     inst(cb, steel, chev, true)
 
     const masts = [], tw = raw(), te = raw()
-    for (let i = 0; i < 44; i++) {
-      const s = LEN * (i + 0.5) / 44, k = (i * 0.618034 + 0.2) % 1, j = (i * 0.414214 + 0.6) % 1
-      masts.push({ s, p: at(s, 62 + k * 95), k: [8 + j * 9, 95 + k * 85, 8 + k * 8], y: -55 })
+    for (let i = 0; i < 150; i++) {
+      const s = LEN * (i + 0.5) / 150, k = (i * 0.618034 + 0.2) % 1, j = (i * 0.414214 + 0.6) % 1, p = at(s, i % 3 ? 62 + k * 95 : -62 - k * 70)
+      if (clearOf(p.x, p.z, 16)) masts.push({ s, p, k: [8 + j * 9, 95 + k * 85, 8 + k * 8], y: -55 })
     }
+    const poles = [], pg = raw(), pe = raw()
+    for (let i = 0; i < SPANS * 2; i++) {
+      const s = LEN * (i + 0.5) / SPANS / 2
+      if ([START, START + SPRINT, TRAP].some(v => Math.abs(s - v) < 10)) continue
+      poles.push({ s, p: at(s, HW + 0.9) })
+      if (!open(s)) poles.push({ s, p: at(s, -HW - 0.9), a: Math.PI })
+    }
+    for (const r of RAMPS) for (let t = FIL + 20, q = Math.atan2(r.nx, r.nz), g = Math.cos(q) * r.dx - Math.sin(q) * r.dz; t < r.len - 15; t += 32) for (const k of [-1, 1]) {
+      poles.push({ s: r.s, p: { x: r.x - r.nx * t + r.dx * k * (RW + 0.9), z: r.z - r.nz * t + r.dz * k * (RW + 0.9), r: q + (g * k > 0 ? Math.PI : 0) } })
+    }
+    box(pg, 0, 2.2, 0, 0.16, 7.6, 0.16)
+    box(pg, 0.75, 6, 0, 1.6, 0.1, 0.2)
+    box(pe, 0.95, 5.92, 0, 1.2, 0.05, 0.16)
+    box(pe, 0.1, 2.6, 0, 0.04, 2.6, 0.06)
+    inst(pg, steel, poles)
+    inst(pe, white, poles)
     box(tw, 0, 0.5, 0, 1, 1, 1)
     for (const k of [-0.46, 0.46]) for (const z of [-0.505, 0.505]) box(te, k, 0.5, z, 0.03, 0.98, 0.01)
     box(te, 0.505, 0.5, 0, 0.01, 0.98, 0.03)
@@ -472,15 +494,17 @@ export class Ring {
 
 export const slot = i => at(START - 6, ([3, 4, 2, 5, 1, 6, 0, 7][i % 8] - 3.5) * 4.2)
 
-export const RINGFLOOR = `vec2 p=vWP.xz,rq=abs(p)-vec2(320.,170.);float fwm=max(fwidth(p.x),fwidth(p.y));
+const F = v => v.toFixed(4)
+
+export const RINGFLOOR = `vec2 p=vWP.xz,rq=abs(p)-vec2(${F(AX)},${F(AZ)});float fwm=max(fwidth(p.x),fwidth(p.y));
 #define LN(d,w) (1.-smoothstep((w),(w)+fwm*1.1,abs(d)))
 #define BT(v,l,h) (smoothstep((l)-fwm*.6,(l)+fwm*.6,v)*(1.-smoothstep((h)-fwm*.6,(h)+fwm*.6,v)))
 #define DS(v,l,k) (smoothstep(0.,fwm/(l)+.001,fract((v)/(l)))*(1.-smoothstep((k),(k)+fwm/(l)+.001,fract((v)/(l)))))
-float rd=length(max(rq,0.))+min(max(rq.x,rq.y),0.)-180.;
+float rd=length(max(rq,0.))+min(max(rq.x,rq.y),0.)-${F(R)};
 bool cr=rq.x>0.&&rq.y>0.,hz=!cr&&rq.y>rq.x;float sf=(hz?p.y:p.x)<0.?-1.:1.;vec2 mp=p*sf;
-float run=cr?(mp.y>0.?640.+180.*atan(mp.x-320.,mp.y-170.):1262.743+180.*atan(-mp.y-170.,mp.x-320.)):hz?mp.x+320.:1092.743-mp.y;
+float run=cr?(mp.y>0.?${F(C1)}+${F(R)}*atan(mp.x-${F(AX)},mp.y-${F(AZ)}):${F(C3)}+${F(R)}*atan(-mp.y-${F(AZ)},mp.x-${F(AX)})):hz?mp.x+${F(AX)}:${F(C2 + AZ)}-mp.y;
 bool onr=rd>-18.;bool ew=abs(p.x)>134.9;
-float rt=ew?482.-abs(p.x):332.-abs(p.y),lat=ew?p.y-28.25:p.y>0.?p.x+28.25:p.x-28.25;
+float rt=ew?${F(HX - HW)}-abs(p.x):${F(HZ - HW)}-abs(p.y),lat=ew?p.y-28.25:p.y>0.?p.x+28.25:p.x-28.25;
 float ed=rt<60.?length(vec2(60.-rt,max(69.75-abs(lat),0.)))-60.:9.75-abs(lat);
 bool mo=!cr&&(hz?abs(p.x+sign(p.y)*28.25):abs(p.y-28.25))<69.75;
 float gr=n0.a*.55+n1.a*.45;
@@ -493,7 +517,7 @@ mk=max(LN(rd,.09),LN(abs(rd)-9.,.09))*DS(run,18.,.36);
 mk=max(mk,LN(17.1-rd,.11));mk=max(mk,LN(rd+17.1,.11)*(mo?DS(run,4.,.5):1.));
 gl=LN(17.72-rd,.05)+(mo?0.:LN(rd+17.72,.05));
 if(cr){float cb=BT(rd,14.6,16.6)*DS(run-rd*1.2,5.,.5);base=mix(base,vec3(.85,.16,.05),cb*.85);}
-if(p.y>300.){for(int i=0;i<2;i++){float cx=p.x+(i==0?305.:-315.);mk=max(mk,BT(cx,0.,2.4)*mix(.5,step(.25,fract((floor(cx/1.2)+floor(p.y/1.2))*.5)),1.-smoothstep(.4,1.2,fwm)));}}
+if(p.y>${F(HZ - 40)}){for(int i=0;i<2;i++){float cx=p.x+(i==0?${F(AX - START)}:${F(AX - START - SPRINT)});mk=max(mk,BT(cx,0.,2.4)*mix(.5,step(.25,fract((floor(cx/1.2)+floor(p.y/1.2))*.5)),1.-smoothstep(.4,1.2,fwm)));}}
 }else{
 mk=max(LN(lat,.08)*DS(rt,9.,.4)*step(20.,rt),LN(ed-.9,.1));gl=LN(ed-.28,.05);}
 mk*=.68+.32*smoothstep(.25,.5,n0.a+n1.a*.4);
@@ -509,6 +533,6 @@ float h2=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5);float tt=fract(uTime*(1.1
 vec2 o=f-(vec2(h2,fract(h2*17.))-.5)*.4;float dd=length(o);float w=sin((dd-tt*.45)*62.)*smoothstep(.08,.0,abs(dd-tt*.45))*(1.-tt);
 rp+=o/max(dd,.001)*w;}
 nrm+=rp*.055*uRain*(.35+.65*pud);
-float pl=onr?abs(fract((run+(sf<0.?1545.487:0.))/61.8195+.5)-.5)*61.8195/12.:9.;
+float pl=onr?abs(fract((run+(sf<0.?${F(HALF)}:0.))/${F(LEN / SPANS)}+.5)-.5)*${F(LEN / SPANS)}/12.:9.;
 vec3 emi=vec3(2.4,.5,.16)*gl+base*vec3(1.,.97,.9)*1.5*exp(-pl*pl);
 float met=0.;`

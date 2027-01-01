@@ -6,7 +6,7 @@ const slit = z => ({ slot: 'black', s: [0.07, 0.17, 0.52], p: [0.955, 1.98, z] }
 export const CARS = [
   {
     id: 'pico', name: 'Pico', cls: 'city', price: 900,
-    stats: { vmax: 108 / 3.6, low: 24, pull: 6.5, acc: 12.4, grip: 1.3, steer: 0.75, mass: 0.62 },
+    stats: { vmax: 165 / 3.6, low: 24, pull: 0.8, acc: 12.4, grip: 1.3, steer: 0.75, mass: 0.62 },
     paint: 5, wheel: 'aero', L: 2.9, W: 1.66, clear: 0.15, zf: 0.96, zr: -0.96, rf: 0.28, rr: 0.28, wf: 0.19, wr: 0.19,
     hw: [[-1, 0.7], [-0.67, 0.82], [-0.3, 0.79], [0, 0.78], [0.3, 0.79], [0.67, 0.82], [1, 0.68]],
     crest: [[-1, 0.84], [-0.67, 0.88], [0, 0.85], [0.67, 0.83], [1, 0.64]],
@@ -38,7 +38,7 @@ export const CARS = [
   },
   {
     id: 'torque', name: 'Torque 77', cls: 'muscle', price: 5200,
-    stats: { vmax: 182 / 3.6, low: 30, pull: 15, acc: 14.4, grip: 0.9, steer: 0.56, mass: 1.45 },
+    stats: { vmax: 300 / 3.6, low: 30, pull: 1.02, acc: 14.4, grip: 0.9, steer: 0.56, mass: 1.45 },
     paint: 4, wheel: 'twin', L: 4.9, W: 2.02, clear: 0.14, zf: 1.5, zr: -1.4, rf: 0.355, rr: 0.38, wf: 0.26, wr: 0.35,
     hw: [[-1, 0.93], [-0.8, 0.98], [-0.57, 1], [-0.3, 0.94], [0, 0.92], [0.35, 0.94], [0.61, 0.98], [0.85, 0.96], [1, 0.9]],
     crest: [[-1, 0.94], [-0.8, 0.98], [-0.57, 1.01], [-0.25, 0.91], [0.1, 0.9], [0.61, 0.95], [0.85, 0.91], [1, 0.83]],
@@ -74,7 +74,7 @@ export const CARS = [
   },
   {
     id: 'vektor', name: 'Vektor 84', cls: 'retro', price: 4200,
-    stats: { vmax: 160 / 3.6, low: 27, pull: 11.6, acc: 11.7, grip: 1.28, steer: 0.61, mass: 0.9 },
+    stats: { vmax: 260 / 3.6, low: 27, pull: 0.88, acc: 11.7, grip: 1.28, steer: 0.61, mass: 0.9 },
     paint: 2, wheel: 'star', L: 4.38, W: 1.98, clear: 0.11, zf: 1.3, zr: -1.24, rf: 0.32, rr: 0.34, wf: 0.24, wr: 0.33,
     hw: [[-1, 0.94], [-0.57, 0.97], [0, 0.94], [0.59, 0.95], [1, 0.87]],
     crest: [[-1, 0.97], [-0.57, 0.95], [-0.1, 0.85], [0.59, 0.77], [1, 0.42]],
@@ -106,7 +106,7 @@ export const CARS = [
   },
   {
     id: 'atlas', name: 'Atlas EX', cls: 'pickup', price: 4800,
-    stats: { vmax: 136 / 3.6, low: 25, pull: 10, acc: 12.6, grip: 1.05, steer: 0.6, mass: 1.75 },
+    stats: { vmax: 216 / 3.6, low: 25, pull: 0.85, acc: 12.6, grip: 1.05, steer: 0.6, mass: 1.75 },
     paint: 6, wheel: 'mesh', L: 5.2, W: 2.08, clear: 0.29, zf: 1.62, zr: -1.55, rf: 0.43, rr: 0.43, wf: 0.3, wr: 0.3,
     hw: [[-1, 0.99], [-0.6, 1.02], [0, 0.98], [0.62, 1.02], [1, 0.94]],
     crest: [[-1, 1.15], [-0.6, 1.17], [0, 1.14], [0.62, 1.11], [1, 0.98]],
@@ -146,7 +146,7 @@ export const CARS = [
   },
   {
     id: 'bastion', name: 'Bastion', cls: 'armor', price: 7500,
-    stats: { vmax: 102 / 3.6, low: 20, pull: 5, acc: 7.4, grip: 1.12, steer: 0.54, mass: 2.8 },
+    stats: { vmax: 154 / 3.6, low: 20, pull: 0.5, acc: 7.4, grip: 1.12, steer: 0.54, mass: 2.8 },
     paint: 7, wheel: 'star', L: 5.5, W: 2.26, clear: 0.32, zf: 1.72, zr: -1.6, rf: 0.5, rr: 0.5, wf: 0.34, wr: 0.36,
     hw: [[-1, 1.08], [-0.58, 1.1], [0, 1.09], [0.625, 1.1], [1, 1.02]],
     crest: [[-1, 1.5], [0, 1.49], [0.35, 1.47], [0.625, 1.41], [1, 1.25]],
@@ -184,7 +184,7 @@ export const CARS = [
   },
   {
     id: 'seraph', name: 'Seraph', cls: 'hyper', price: 24000,
-    stats: { vmax: 212 / 3.6, low: 36, pull: 19, acc: 16.4, grip: 1.36, steer: 0.6, mass: 1.02 },
+    stats: { vmax: 355 / 3.6, low: 36, pull: 1.04, acc: 16.4, grip: 1.36, steer: 0.6, mass: 1.02 },
     paint: 8, wheel: 'turbine', L: 4.82, W: 2.1, clear: 0.08, zf: 1.5, zr: -1.42, rf: 0.35, rr: 0.38, wf: 0.27, wr: 0.38,
     hw: [[-1, 0.72], [-0.79, 0.95], [-0.59, 1.05], [-0.3, 0.84], [0, 0.71], [0.3, 0.8], [0.622, 1.03], [0.84, 0.92], [1, 0.5]],
     crest: [[-1, 0.72], [-0.79, 0.88], [-0.59, 0.94], [-0.25, 0.7], [0.05, 0.57], [0.35, 0.68], [0.622, 0.85], [0.84, 0.62], [1, 0.3]],

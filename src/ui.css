@@ -168,6 +168,12 @@ input[type=range]::-moz-range-thumb{width:12px;height:24px;border-radius:2px;bac
 #hud .spd{position:absolute;right:34px;bottom:28px;width:290px}
 .tach{height:34px;background:#ffffff2e;clip-path:polygon(0 72%,100% 0,100% 100%,0 100%);-webkit-mask:var(--led);mask:var(--led)}
 .tach i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--white) 0,var(--white) 130px,var(--em) 215px)}
+.tach.red{filter:brightness(1.5)}
+.tach.red i{background:var(--red)}
+#hud .tow{position:absolute;left:50%;bottom:28px;transform:translate(-50%);width:220px;padding:9px 16px 12px;background:var(--plate);border-radius:4px;font-weight:650;font-stretch:112%;font-size:16px;text-align:center;color:var(--amber);opacity:0;transition:opacity .15s}
+#hud .tow.on{opacity:1}
+#hud .tow i{display:block;height:8px;margin-top:7px;background:#ffffff26;-webkit-mask:var(--led);mask:var(--led)}
+#hud .tow b{display:block;height:100%;width:0;background:var(--amber)}
 #hud .spd .v{display:flex;align-items:flex-end;gap:9px;margin-top:12px}
 #hud .spd .v>b{font-weight:600;font-stretch:125%;font-size:70px;line-height:.76}
 #hud .spd .v>small{color:#d0d0d4;font-size:15px;line-height:1}

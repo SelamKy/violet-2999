@@ -142,7 +142,9 @@ export class Rival {
     g.scene.add(c.root, this.tag.mesh)
   }
   push(d) {
-    this.buf.push({ t: performance.now(), d: [ht(d[0], -BOUND[0], BOUND[0]), ht(d[1], -BOUND[1], BOUND[1]), ...d.slice(2)] })
+    const now = performance.now(), lag = now - d[10]
+    this.lag = this.lag === undefined || Math.abs(lag - this.lag) > 1500 ? lag : Math.min(this.lag + 0.15, lag)
+    this.buf.push({ t: Math.max(this.lag + d[10], (this.buf.at(-1)?.t ?? -1e9) + 1), d: [ht(d[0], -BOUND[0], BOUND[0]), ht(d[1], -BOUND[1], BOUND[1]), ...d.slice(2)] })
     if (this.buf.length > 20) this.buf.shift()
   }
   tick(dt, now) {
@@ -152,7 +154,7 @@ export class Rival {
     if (!a) return
     let [x, z, r, , , fl, vx, vz, lat, lon] = a.d
     if (c) {
-      const far = Math.hypot(c.d[0] - x, c.d[1] - z) > 40, k = far ? 1 : ht((T - a.t) / Math.max(1, c.t - a.t), 0, 1), m = i => a.d[i] + (c.d[i] - a.d[i]) * k
+      const far = Math.hypot(c.d[0] - x, c.d[1] - z) > 110, k = far ? 1 : ht((T - a.t) / Math.max(1, c.t - a.t), 0, 1), m = i => a.d[i] + (c.d[i] - a.d[i]) * k
       x = m(0)
       z = m(1)
       r += fr(c.d[2] - r) * k
@@ -162,12 +164,12 @@ export class Rival {
       lat = m(8)
       lon = m(9)
     }
-    const e = ht((T - (c ? Math.max(c.t, a.t) : a.t)) / 1000, 0, 0.25)
+    const e = ht((T - (c ? Math.max(c.t, a.t) : a.t)) / 1000, 0, 0.4)
     x += vx * e
     z += vz * e
-    if (e >= 0.25) vx = vz = 0
+    if (e >= 0.4) vx = vz = 0
     const p = this.pose
-    if (!p || Math.hypot(x - p.x, z - p.z) > 25) this.pose = { x, z, r, v: 0, steer: 0 }
+    if (!p || Math.hypot(x - p.x, z - p.z) > Math.max(25, Math.hypot(vx, vz) * 0.7)) this.pose = { x, z, r, v: 0, steer: 0 }
     else if (dt > 0) {
       const q = 1 - Math.exp(-16 * dt), px = p.x, pz = p.z, pr = p.r
       p.x += vx * dt
@@ -192,7 +194,7 @@ export class Rival {
       this.g.fx.smoke(x + sx + Math.sin(r) * this.spec.zr, z + sz + Math.cos(r) * this.spec.zr, vx, vz, 0.7)
     }
     this.seen = true
-    this.car.root.visible = this.tag.mesh.visible = Math.hypot(x - this.g.rig.cam.position.x, z - this.g.rig.cam.position.z) < 700
+    this.car.root.visible = this.tag.mesh.visible = Math.hypot(x - this.g.rig.cam.position.x, z - this.g.rig.cam.position.z) < 1300
     this.tag.tick(x, this.top, z, this.g.rig.cam)
   }
   dispose() {
@@ -235,7 +237,7 @@ export class World {
     const g = this.g, h = fence(g.v, dt)
     if (!h) return
     g.damage(h.v * 0.32, h.px, h.pz, h.nx, h.nz, 'wall')
-    if (g.v.speed > 9 && Math.random() < dt * 34) g.fx.sparks(h.px, h.pz, h.nx, h.nz, 2)
+    g.scrape(dt, h)
   }
   raceInfo() {
     return this.race.info()
@@ -557,9 +559,9 @@ export class World {
       for (const m of g.movers.items) if (m.t === 'spin') m.a = 0.4 + m.v * t
       this.sendT -= dt
       if (this.sendT <= 0) {
-        this.sendT = 1 / 15
+        this.sendT = 1 / 18
         const fl = (v.braking ? 1 : 0) | (v.boost > 0.3 ? 2 : 0) | (v.hand ? 4 : 0) | (v.slip > 1.5 ? 8 : 0)
-        this.net.send({ k: 's', d: [v.x, v.z, v.r, live ? v.vf : 0, v.steer, fl, live ? v.vx : 0, live ? v.vz : 0, v.lat, v.lon].map(r3) })
+        this.net.send({ k: 's', d: [v.x, v.z, v.r, live ? v.vf : 0, v.steer, fl, live ? v.vx : 0, live ? v.vz : 0, v.lat, v.lon, now].map(r3) })
       }
     }
     for (const r of this.rivals.values()) {

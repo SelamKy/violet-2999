@@ -48,7 +48,9 @@
 .tch #hud .clock{top:calc(var(--t) + 2px);right:calc(var(--r) + 110px)}
 .tch #hud .clock::before{right:-190px}
 .tch #map{display:block;left:var(--l);top:calc(var(--t) + 62px);transform-origin:0 0}
-.tch #pad,.tch .tach,.tch #duel .it{display:none}
+.tch #pad,.tch #duel .it,.tch #hud .gr em:not(.on){display:none}
+.tch .tach{height:9px;margin-bottom:7px;clip-path:none}
+.tch .tach i{background:linear-gradient(90deg,var(--white) 0,var(--white) 80px,var(--em) 140px)}
 .tch #hud .spd{left:50%;right:auto;bottom:calc(var(--b) + 2px);width:170px;transform:translate(-50%)}
 .tch #hud .spd::before{inset:-10px -14px -40px}
 .tch #hud .spd .v{margin-top:0}
@@ -57,7 +59,7 @@
 .tch #hud .bar{margin-top:6px;font-size:13px}
 .tch #hud .gr{gap:6px}
 .tch #hud .gr em{font-size:14px;padding-bottom:3px}
-.tch #hud .hold,.tch #hud .hint{bottom:calc(var(--b) + 104px)}
+.tch #hud .hold,.tch #hud .hint,.tch #hud .tow{bottom:calc(var(--b) + 112px)}
 .tch #hud .hold{min-width:200px}
 .tch #hud .hint{display:block;width:max-content;max-width:min(300px,38vw);font-size:15px;line-height:1.3;padding:8px 14px}
 .tch #hud .cam{top:var(--t)}
@@ -208,7 +210,8 @@
 .tch #hud .spd .v>b{font-size:36px}
 .tch #hud .spd .v>small{font-size:12px}
 .tch #hud .bar{grid-template-columns:42px 1fr;gap:8px;font-size:12px}
-.tch #hud .hold,.tch #hud .hint{bottom:calc(var(--b) + 92px)}
+.tch #hud .hold,.tch #hud .hint,.tch #hud .tow{bottom:calc(var(--b) + 102px)}
+.tch #hud .tow{width:170px;font-size:13px;padding:6px 12px 9px}
 .tch #hud .hold{font-size:15px;padding:8px 14px 11px}
 .tch #hud .hold i{margin-top:7px}
 .tch #hud .hint{font-size:13px;padding:7px 12px;max-width:min(270px,34vw)}

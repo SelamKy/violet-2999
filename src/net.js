@@ -1,12 +1,12 @@
 import { Peer } from 'peerjs'
 import { BOUND } from './ring.js'
 
-const PROTO = 5, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const PROTO = 6, MAX = 8, PRE = 'valet2099-oda-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('')
 
 export const tidyCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5)
 
-const LIM = [...BOUND, 7, 130, 3, 15, 130, 130, 9999, 9999]
+const LIM = [...BOUND, 7, 160, 3, 15, 160, 160, 9999, 9999, 1e11]
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b
 const near = (v, a, b) => Number.isFinite(v) && v >= a && v <= b
 
@@ -32,7 +32,7 @@ const cleanProf = d => d && typeof d === 'object' ? { n: String(d.n ?? '').slice
 
 export const clean = m => {
   if (!m || typeof m !== 'object') return null
-  if (m.k === 's') return Array.isArray(m.d) && m.d.length === 10 && m.d.every((v, i) => near(v, -LIM[i], LIM[i])) ? { k: 's', d: m.d } : null
+  if (m.k === 's') return Array.isArray(m.d) && m.d.length === LIM.length && m.d.every((v, i) => near(v, -LIM[i], LIM[i])) ? { k: 's', d: m.d } : null
   if (m.k === 'c') {
     const d = String(m.d ?? '').replace(/\s+/g, ' ').trim().slice(0, 80)
     return d ? { k: 'c', d } : null

@@ -22,7 +22,7 @@ for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 t=texture2D(tex,vUv+vec2(float
 float k=max(0.,1.-abs(t.g-c.g)/(.06*c.g+.05))+1e-4;s+=t.r*k;w+=k;}
 gl_FragColor=vec4(s/w,c.g,0.,1.);}`
 
-export const FINAL = `varying vec2 vUv;uniform sampler2D tex,bloom,ao;uniform float exposure,bloomAmt,ca,sat,aoK;uniform vec3 tint,shadow;
+export const FINAL = `varying vec2 vUv;uniform sampler2D tex,bloom,ao;uniform float exposure,bloomAmt,ca,sat,aoK,spd,mb,time;uniform vec3 tint,shadow;
 vec3 aces(vec3 c){
 const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);
 const mat3 B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
@@ -32,8 +32,13 @@ vec2 q=vUv-.5;float r=dot(q,q);
 vec2 o=q*r*ca;
 vec3 c=vec3(texture2D(tex,vUv+o).r,texture2D(tex,vUv).g,texture2D(tex,vUv-o).b);
 c=min(c,vec3(80.));
+float eg=smoothstep(.1,.42,r);
+if(mb>.002&&eg>0.){for(int i=1;i<5;i++)c+=min(texture2D(tex,vUv-q*mb*eg*float(i)).rgb,vec3(12.));c*=.2;}
 if(aoK>0.){float a=texture2D(ao,vUv).r;c*=mix(1.,a,aoK*(1.-smoothstep(.7,2.4,max(c.r,max(c.g,c.b)))));}
 c+=texture2D(bloom,vUv).rgb*bloomAmt;
+if(spd>.01&&r>.11){float an=atan(q.y,q.x)*28.,id=floor(an),h1=fract(sin(id*91.7)*4375.5),h2=fract(h1*37.3);
+float ph=fract(sqrt(r)*1.1-time*(1.6+h1*1.4)+h2);
+c+=vec3(.8,.86,.92)*step(.62,h1)*smoothstep(.5,.0,abs(fract(an)-.5))*smoothstep(.0,.5,ph)*smoothstep(1.,.7,ph)*smoothstep(.12,.46,r)*spd*.2;}
 c*=exposure*tint;
 c=aces(c*1.0333);
 float l=dot(c,vec3(.2126,.7152,.0722));

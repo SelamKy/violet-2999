@@ -701,7 +701,7 @@ export class Arena {
   }
   pose() {
     const v = this.g.v, fl = (v.braking ? 1 : 0) | (v.boost > 0.3 ? 2 : 0) | (v.hand ? 4 : 0) | (v.slip > 1.5 ? 8 : 0)
-    this.net?.send({ k: 's', d: [v.x, v.z, v.r, v.vf, v.steer, fl, v.vx, v.vz, v.lat, v.lon].map(r3) })
+    this.net?.send({ k: 's', d: [v.x, v.z, v.r, v.vf, v.steer, fl, v.vx, v.vz, v.lat, v.lon, performance.now()].map(r3) })
   }
   tick(dt) {
     if (!this.on || !this.st) return
